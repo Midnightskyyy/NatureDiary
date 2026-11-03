@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3">
+    <h1 class="display-5 fw-bold">Добро пожаловать в Природный дневник!</h1>
+    <p class="col-md-8 fs-4">Изучай флору и фауну, проходи тесты и делись своими наблюдениями.</p>
+    <a href="{% url 'catalog' %}" class="btn btn-success btn-lg">Перейти в каталог</a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <h3>Статистика</h3>
+        <ul>
+            <li>Всего видов в базе: <strong>{{ total_species }}</strong></li>
+            <li>Сделано наблюдений: <strong>{{ total_observations }}</strong></li>
+        </ul>
+    </div>
+    <div class="col-md-6">
+        <h3>Последние добавленные</h3>
+        <ul>
+            {% for species in recent_species %}
+                <li><a href="{% url 'species_detail' species.pk %}">{{ species.name }}</a> ({{ species.category.name }})</li>
+            {% empty %}
+                <li>Пока пусто</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

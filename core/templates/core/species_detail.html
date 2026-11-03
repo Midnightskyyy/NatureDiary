@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'catalog' %}">Каталог</a></li>
+    <li class="breadcrumb-item active">{{ species.name }}</li>
+  </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-5">
+        {% if species.image %}
+            <img src="{{ species.image.url }}" class="img-fluid rounded" alt="{{ species.name }}">
+        {% else %}
+            <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded" style="height: 300px;">Фото отсутствует</div>
+        {% endif %}
+    </div>
+    <div class="col-md-7">
+        <h2>{{ species.name }}</h2>
+        <span class="badge bg-success mb-3">{{ species.category.name }}</span>
+        <p>{{ species.description }}</p>
+        
+                <hr>
+        <h4>Наблюдения пользователей ({{ observations.count }})</h4>
+        <div class="row">
+            {% for obs in observations %}
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        {% if obs.photo %}
+                            <img src="{{ obs.photo.url }}" class="card-img-top" alt="Фото наблюдения" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">Без фото</div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-2 text-muted">Наблюдатель: {{ obs.user.username }}</h6>
+                            <p class="card-text">
+                                <strong>Место:</strong> {{ obs.location|default:"Не указано" }}<br>
+                                <small class="text-muted">{{ obs.observed_at|date:"d M Y" }}</small>
+                            </p>
+                            {% if obs.notes %}
+                                <p class="card-text"><small>{{ obs.notes }}</small></p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p>Пока никто не добавил наблюдений.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
