@@ -5,6 +5,7 @@
     <div class="col-md-8">
         <h2>Добавить наблюдение</h2>
         <p class="text-muted">Зафиксируйте встречу с представителем флоры или фауны и получите 15 баллов!</p>
+        <a href="{% url 'create_species' %}" class="btn btn-outline-primary mb-3">+ Создать новый вид</a>
         
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}

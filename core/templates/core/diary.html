@@ -1,0 +1,52 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<h2>Мой дневник наблюдений</h2>
+<a href="{% url 'add_observation' %}" class="btn btn-success mb-4">+ Добавить наблюдение</a>
+
+<!-- Содержание -->
+<div class="card mb-4">
+    <div class="card-header">Содержание</div>
+    <ul class="list-group list-group-flush">
+        {% for obs in page_obj.paginator.object_list %}
+            <li class="list-group-item d-flex justify-content-between">
+                <a href="?page={{ forloop.counter }}">{{ obs.species.name }}</a>
+                <span class="text-muted">Стр. {{ forloop.counter }}</span>
+            </li>
+        {% empty %}
+            <li class="list-group-item">Дневник пуст.</li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% if page_obj.object_list %}
+    {% with obs=page_obj.object_list.0 %}
+        <div class="card">
+            {% if obs.photo %}
+                <img src="{{ obs.photo.url }}" class="card-img-top" style="max-height: 400px; object-fit: cover;">
+            {% elif obs.species.image %}
+                <img src="{{ obs.species.image.url }}" class="card-img-top" style="max-height: 400px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <h4><a href="{% url 'species_detail' obs.species.pk %}">{{ obs.species.name }}</a></h4>
+                <p><strong>Классификация:</strong> {{ obs.species.classification.as_string }}</p>
+                <p><strong>Редкость:</strong> {{ obs.species.rarity }}/10</p>
+                <p><strong>Место:</strong> {{ obs.location|default:"Не указано" }}</p>
+                <p><strong>Заметка:</strong> {{ obs.notes|default:"—" }}</p>
+                <a href="{% url 'delete_observation' obs.pk %}" class="btn btn-danger">Удалить наблюдение</a>
+            </div>
+        </div>
+    {% endwith %}
+
+    <div class="d-flex justify-content-between mt-3">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-secondary">← Назад</a>
+        {% else %}<span></span>{% endif %}
+        <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-secondary">Вперед →</a>
+        {% else %}<span></span>{% endif %}
+    </div>
+{% endif %}
+
+<a href="{% url 'diary' %}" class="btn btn-secondary mt-3">Вернуться к содержанию</a>
+{% endblock %}

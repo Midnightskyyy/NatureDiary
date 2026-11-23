@@ -7,23 +7,100 @@
     <a href="{% url 'catalog' %}" class="btn btn-success btn-lg">Перейти в каталог</a>
 </div>
 
+<!-- Статистика -->
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3>{{ total_species }}</h3>
+                <p class="text-muted">Видов в базе</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3>{{ total_users }}</h3>
+                <p class="text-muted">Пользователей</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3>{{ total_observations }}</h3>
+                <p class="text-muted">Наблюдений</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние добавленные -->
+<h3>Последние добавленные</h3>
+<div class="row mb-5">
+    {% for species in recent_species %}
+        <div class="col-md-3 mb-3">
+            <div class="card h-100">
+                {% if species.image %}
+                    <img src="{{ species.image.url }}" class="card-img-top" alt="{{ species.name }}" style="height: 150px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 150px;">Нет фото</div>
+                {% endif %}
+                <div class="card-body">
+                    <h6 class="card-title">{{ species.name }}</h6>
+                    <p class="card-text small">{{ species.short_description|truncatechars:60 }}</p>
+                    <a href="{% url 'species_detail' species.pk %}" class="btn btn-sm btn-outline-success">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>Пока пусто</p>
+    {% endfor %}
+</div>
+
+<!-- Чаще всего наблюдают -->
+<h3>Чаще всего наблюдают</h3>
+<div class="row mb-5">
+    {% for species in most_observed %}
+        <div class="col-md-3 mb-3">
+            <div class="card h-100">
+                {% if species.image %}
+                    <img src="{{ species.image.url }}" class="card-img-top" alt="{{ species.name }}" style="height: 150px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 150px;">Нет фото</div>
+                {% endif %}
+                <div class="card-body">
+                    <h6 class="card-title">{{ species.name }}</h6>
+                    <p class="card-text small">Наблюдений: {{ species.observation_count }}</p>
+                    <a href="{% url 'species_detail' species.pk %}" class="btn btn-sm btn-outline-success">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>Пока нет наблюдений</p>
+    {% endfor %}
+</div>
+
+<!-- Реже всего наблюдают -->
+<h3>Реже всего наблюдают</h3>
 <div class="row">
-    <div class="col-md-6">
-        <h3>Статистика</h3>
-        <ul>
-            <li>Всего видов в базе: <strong>{{ total_species }}</strong></li>
-            <li>Сделано наблюдений: <strong>{{ total_observations }}</strong></li>
-        </ul>
-    </div>
-    <div class="col-md-6">
-        <h3>Последние добавленные</h3>
-        <ul>
-            {% for species in recent_species %}
-                <li><a href="{% url 'species_detail' species.pk %}">{{ species.name }}</a> ({{ species.category.name }})</li>
-            {% empty %}
-                <li>Пока пусто</li>
-            {% endfor %}
-        </ul>
-    </div>
+    {% for species in least_observed %}
+        <div class="col-md-3 mb-3">
+            <div class="card h-100">
+                {% if species.image %}
+                    <img src="{{ species.image.url }}" class="card-img-top" alt="{{ species.name }}" style="height: 150px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 150px;">Нет фото</div>
+                {% endif %}
+                <div class="card-body">
+                    <h6 class="card-title">{{ species.name }}</h6>
+                    <p class="card-text small">Наблюдений: {{ species.observation_count }}</p>
+                    <a href="{% url 'species_detail' species.pk %}" class="btn btn-sm btn-outline-success">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>Пока нет наблюдений</p>
+    {% endfor %}
 </div>
 {% endblock %}

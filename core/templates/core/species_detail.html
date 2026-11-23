@@ -19,35 +19,96 @@
     <div class="col-md-7">
         <h2>{{ species.name }}</h2>
         <span class="badge bg-success mb-3">{{ species.category.name }}</span>
-        <p>{{ species.description }}</p>
-        
-                <hr>
-        <h4>Наблюдения пользователей ({{ observations.count }})</h4>
-        <div class="row">
-            {% for obs in observations %}
-                <div class="col-md-6 mb-3">
-                    <div class="card">
-                        {% if obs.photo %}
-                            <img src="{{ obs.photo.url }}" class="card-img-top" alt="Фото наблюдения" style="height: 200px; object-fit: cover;">
-                        {% else %}
-                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">Без фото</div>
-                        {% endif %}
-                        <div class="card-body">
-                            <h6 class="card-subtitle mb-2 text-muted">Наблюдатель: {{ obs.user.username }}</h6>
-                            <p class="card-text">
-                                <strong>Место:</strong> {{ obs.location|default:"Не указано" }}<br>
-                                <small class="text-muted">{{ obs.observed_at|date:"d M Y" }}</small>
-                            </p>
-                            {% if obs.notes %}
-                                <p class="card-text"><small>{{ obs.notes }}</small></p>
-                            {% endif %}
-                        </div>
-                    </div>
+        <p><strong>Редкость:</strong> {{ species.rarity }}/10</p>
+        <p><strong>Наблюдений:</strong> {{ species.observation_count }}</p>
+
+        <h4>Классификация</h4>
+        <ul>
+            <li><strong>Царство:</strong> {{ species.classification.kingdom }}</li>
+            <li><strong>Тип/Отдел:</strong> {{ species.classification.phylum }}</li>
+            <li><strong>Класс:</strong> {{ species.classification.class_name }}</li>
+            <li><strong>Отряд/Порядок:</strong> {{ species.classification.order }}</li>
+            <li><strong>Семейство:</strong> {{ species.classification.family }}</li>
+            <li><strong>Род:</strong> {{ species.classification.genus }}</li>
+            <li><strong>Вид:</strong> {{ species.classification.species_name }}</li>
+        </ul>
+
+        <h4>Ареал обитания</h4>
+        <p><strong>Континенты:</strong>
+            {% for c in species.continents.all %}
+                {{ c.name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+        <p><strong>Среды обитания:</strong>
+            {% for h in species.habitats.all %}
+                {{ h.name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+        <p><strong>Страны:</strong>
+            {% for c in species.countries.all %}
+                {{ c.name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+
+        <a href="{% url 'add_observation' %}?species={{ species.pk }}" class="btn btn-success mb-3">Добавить в дневник</a>
+
+        <h4>Подробное описание</h4>
+        <p>{{ species.full_description }}</p>
+    </div>
+</div>
+
+<hr>
+
+<h3>Обсуждение</h3>
+
+{% if user.is_authenticated %}
+    <form method="post" enctype="multipart/form-data" class="mb-4">
+        {% csrf_token %}
+        <div class="mb-3">{{ form.text }}</div>
+        <div class="mb-3">{{ form.photo }}</div>
+        <button type="submit" class="btn btn-success">Добавить сообщение</button>
+    </form>
+{% else %}
+    <p class="text-muted">Войдите, чтобы оставить сообщение.</p>
+{% endif %}
+
+{% for post in discussion_posts %}
+    <div class="card mb-3" id="post-{{ post.id }}">
+        <div class="card-body">
+            <div class="d-flex align-items-center mb-2">
+                {% if post.user.profile.avatar %}
+                    <img src="{{ post.user.profile.avatar.url }}" class="rounded-circle me-2" width="40" height="40">
+                {% else %}
+                    <img src="https://ui-avatars.com/api/?name={{ post.user.username }}&background=6c757d&color=fff&size=40" class="rounded-circle me-2" width="40" height="40">
+                {% endif %}
+                <a href="{% url 'user_profile' post.user.username %}" class="text-decoration-none"><strong>{{ post.user.username }}</strong></a>
+                <small class="text-muted ms-2">{{ post.created_at|date:"d M Y H:i" }}</small>
+            </div>
+            {% if post.photo %}<img src="{{ post.photo.url }}" class="img-fluid rounded mb-2" style="max-height: 300px;">{% endif %}
+            {% if post.text %}<p>{{ post.text }}</p>{% endif %}
+            {% if user.is_authenticated %}
+                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#reply-{{ post.id }}">Ответить</button>
+            {% endif %}
+            <div class="collapse mt-2" id="reply-{{ post.id }}">
+                <form method="post" action="{% url 'species_detail' species.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="parent_id" value="{{ post.id }}">
+                    <textarea name="text" class="form-control mb-2" placeholder="Ваш ответ..."></textarea>
+                    <button type="submit" class="btn btn-sm btn-success">Отправить</button>
+                </form>
+            </div>
+
+            <!-- Ответы на этот пост -->
+            {% for reply in post.replies.all %}
+                <div class="ms-4 mt-2 p-2 border-start" id="post-{{ reply.id }}">
+                    <strong>{{ reply.user.username }}</strong>
+                    <small class="text-muted">{{ reply.created_at|date:"d M Y H:i" }}</small>
+                    <p>{{ reply.text }}</p>
                 </div>
-            {% empty %}
-                <p>Пока никто не добавил наблюдений.</p>
             {% endfor %}
         </div>
     </div>
-</div>
+{% empty %}
+    <p>Пока нет сообщений.</p>
+{% endfor %}
 {% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h2>Результаты поиска по организмам: "{{ query }}"</h2>
+<div class="row">
+    {% for species in results %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                {% if species.image %}
+                    <img src="{{ species.image.url }}" class="card-img-top" alt="{{ species.name }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">Нет фото</div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ species.name }}</h5>
+                    <p class="card-text small">{{ species.short_description|truncatechars:80 }}</p>
+                    <a href="{% url 'species_detail' species.pk %}" class="btn btn-outline-success">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>Ничего не найдено.</p>
+    {% endfor %}
+</div>
+{% endblock %}

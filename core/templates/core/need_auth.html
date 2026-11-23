@@ -1,0 +1,10 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h2>Требуется авторизация</h2>
+    <p>Чтобы просмотреть эту страницу, войдите в аккаунт.</p>
+    <a href="{% url 'login' %}" class="btn btn-success">Войти</a>
+    <a href="{% url 'register' %}" class="btn btn-outline-success">Зарегистрироваться</a>
+</div>
+{% endblock %}

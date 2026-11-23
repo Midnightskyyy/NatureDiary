@@ -1,0 +1,22 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<h2>Подборки</h2>
+<div class="row">
+    {% for c in collections %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                {% if c.image %}
+                    <img src="{{ c.image.url }}" class="card-img-top" style="height: 150px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ c.name }}</h5>
+                    <p class="card-text">{{ c.description }}</p>
+                    <a href="{% url 'collection_detail' c.pk %}" class="btn btn-outline-success">Смотреть</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>Подборок пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}
