@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h2>Мои достижения</h2>
+<p class="text-muted">Выполняйте задания, копите баллы и получайте награды!</p>
+
+<div class="row mt-4">
+    {% for ach in achievements %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 {% if ach.id in user_achievements %}border-success{% else %}bg-light text-muted{% endif %}">
+                <div class="card-body text-center">
+                    <div class="display-4 mb-2 {% if ach.id not in user_achievements %}opacity-50{% endif %}">{{ ach.icon }}</div>
+                    <h5 class="card-title">{{ ach.name }}</h5>
+                    <p class="card-text">{{ ach.description }}</p>
+                    <small>Требуется баллов: {{ ach.points_required }}</small>
+                    {% if ach.id in user_achievements %}
+                        <div class="badge bg-success mt-2">Получено</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>Достижения пока не настроены.</p>
+    {% endfor %}
+</div>
+{% endblock %}

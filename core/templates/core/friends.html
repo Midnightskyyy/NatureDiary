@@ -1,0 +1,40 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h2>Мои друзья ({{ my_friends.count }})</h2>
+<div class="row mb-5">
+    {% for friend in my_friends %}
+        <div class="col-md-3 mb-2">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ friend.user.username }}</h5>
+                    <p class="text-muted">Баллы: {{ friend.points }}</p>
+                    <!-- НОВАЯ КНОПКА -->
+                    <a href="{% url 'chat_view' friend.user.id %}" class="btn btn-sm btn-success mt-2">Написать 💬</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>У вас пока нет друзей. Найдите единомышленников ниже!</p>
+    {% endfor %}
+</div>
+
+<hr>
+<h2>Все пользователи</h2>
+<div class="row">
+    {% for u in users %}
+        {% if u.profile not in my_friends %}
+            <div class="col-md-3 mb-2">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ u.username }}</h5>
+                        <p class="text-muted">Баллы: {{ u.profile.points }}</p>
+                        <a href="{% url 'send_friend_request' u.id %}" class="btn btn-sm btn-outline-success">Добавить в друзья</a>
+<a href="{% url 'chat_view' u.id %}" class="btn btn-sm btn-outline-primary mt-1">Написать 💬</a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endblock %}

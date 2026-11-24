@@ -1,0 +1,10 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<h2>Удалить наблюдение?</h2>
+<p>Вы уверены, что хотите удалить наблюдение "{{ observation.species.name }}"? За это будут списаны баллы.</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a href="{% url 'diary' %}" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}

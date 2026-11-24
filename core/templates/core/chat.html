@@ -1,0 +1,71 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- Левая панель: список чатов -->
+    <div class="col-md-4">
+        <h5>Чаты</h5>
+        <div class="list-group">
+            {% for item in chats_data %}
+                <a href="{% url 'chat_view' item.other.id %}"
+                   class="list-group-item list-group-item-action {% if item.other == friend %}active{% endif %} d-flex align-items-center">
+                    {% if item.other.profile.avatar %}
+                        <img src="{{ item.other.profile.avatar.url }}" class="rounded-circle me-2" width="40" height="40">
+                    {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ item.other.username }}&background=6c757d&color=fff&size=40" class="rounded-circle me-2" width="40" height="40">
+                    {% endif %}
+                    <div class="flex-grow-1">
+                        <strong>{{ item.other.username }}</strong>
+                        {% if item.last_msg %}
+                            <p class="mb-0 small text-muted">{{ item.last_msg.text|truncatechars:30 }}</p>
+                        {% endif %}
+                    </div>
+                    {% if item.unread > 0 %}
+                        <span class="badge bg-danger">{{ item.unread }}</span>
+                    {% endif %}
+                </a>
+            {% empty %}
+                <p>Нет чатов.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Правая панель: выбранный чат -->
+    <div class="col-md-8">
+        <div class="card">
+           <div class="card-header bg-success text-white d-flex align-items-center">
+                <a href="{% url 'user_profile' friend.username %}" class="d-flex align-items-center text-white text-decoration-none">
+                    {% if friend.profile.avatar %}
+                        <img src="{{ friend.profile.avatar.url }}" class="rounded-circle me-2" width="35" height="35">
+                    {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ friend.username }}&background=6c757d&color=fff&size=35" class="rounded-circle me-2" width="35" height="35">
+                    {% endif %}
+                    <h5 class="mb-0">{{ friend.username }}</h5>
+                </a>
+            </div>
+            <div class="card-body" style="height: 400px; overflow-y: scroll; background-color: #f8f9fa;">
+                {% for msg in messages_list %}
+                    <div class="mb-3 {% if msg.sender == request.user %}text-end{% endif %}">
+                        <div class="d-inline-block p-2 rounded {% if msg.sender == request.user %}bg-success text-white{% else %}bg-white border{% endif %}" style="max-width: 75%; text-align: left;">
+                            <small class="d-block text-muted mb-1" style="font-size: 0.75em;">
+                                {{ msg.sender.username }} • {{ msg.sent_at|date:"H:i" }}
+                            </small>
+                            {{ msg.text }}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-center text-muted mt-5">Начните общение первым!</p>
+                {% endfor %}
+            </div>
+            <div class="card-footer">
+                <form method="post" class="d-flex">
+                    {% csrf_token %}
+                    <input type="text" name="text" class="form-control me-2" placeholder="Напишите сообщение..." required autocomplete="off">
+                    <button type="submit" class="btn btn-success">Отправить</button>
+                </form>
+            </div>
+        </div>
+        <button onclick="history.back()" class="btn btn-secondary mt-3">← Назад</button>
+    </div>
+</div>
+{% endblock %}

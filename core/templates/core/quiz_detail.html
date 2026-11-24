@@ -1,0 +1,36 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h2>{{ quiz.title }}</h2>
+<form method="post">
+    {% csrf_token %}
+    {% for question in questions %}
+        <div class="card mb-3">
+            <div class="card-header">
+                Вопрос {{ forloop.counter }}
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">{{ question.text }}</h5>
+                
+                <!-- ВОТ ЭТА ЧАСТЬ ДОБАВЛЕНА ДЛЯ КАРТИНКИ -->
+                {% if question.image %}
+                    <div class="text-center my-3">
+                        <img src="{{ question.image.url }}" class="img-fluid rounded" alt="Изображение к вопросу" style="max-height: 300px; object-fit: contain;">
+                    </div>
+                {% endif %}
+                <!-- КОНЕЦ ДОБАВЛЕННОЙ ЧАСТИ -->
+
+                {% for answer in question.answers.all %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="answer_{{ answer.id }}" value="{{ answer.id }}" required>
+                        <label class="form-check-label" for="answer_{{ answer.id }}">
+                            {{ answer.text }}
+                        </label>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-success btn-lg">Завершить тест</button>
+</form>
+{% endblock %}

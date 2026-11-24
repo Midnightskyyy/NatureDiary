@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Природный дневник</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        html, body { height: 100%; margin: 0; }
+        body { display: flex; flex-direction: column; min-height: 100vh; }
+        .content-wrapper { flex: 1 0 auto; padding-bottom: 40px; }
+        footer { flex-shrink: 0; margin-top: auto; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <div class="dropdown me-2">
+                <button class="btn btn-success dropdown-toggle" type="button" id="sectionsMenu" data-bs-toggle="dropdown">☰ Разделы</button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'catalog' %}">Каталог</a></li>
+                    <li><a class="dropdown-item" href="{% url 'collections' %}">Подборки</a></li>
+                    <li><a class="dropdown-item" href="{% url 'quiz_list' %}">Тесты</a></li>
+                    <li><a class="dropdown-item" href="{% url 'chat_list' %}">Общение</a></li>
+                    <li><a class="dropdown-item" href="{% url 'achievements' %}">Достижения</a></li>
+                </ul>
+            </div>
+            <a class="navbar-brand" href="{% url 'home' %}">🌿 Природный дневник</a>
+            <form class="d-flex me-2" method="get" action="{% url 'search' %}">
+                <select name="type" class="form-select me-1" style="width: auto;">
+                    <option value="species" {% if request.GET.type == 'species' %}selected{% endif %}>Организмы</option>
+                    <option value="users" {% if request.GET.type == 'users' %}selected{% endif %}>Пользователи</option>
+                </select>
+                <input class="form-control me-2" type="search" name="q" placeholder="Поиск..." value="{{ request.GET.q|default:'' }}">
+                <button class="btn btn-outline-light" type="submit">🔍</button>
+            </form>
+            <div class="dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileMenu" data-bs-toggle="dropdown">
+                    {% if user.is_authenticated and user.profile.avatar %}
+                        <img src="{{ user.profile.avatar.url }}" class="rounded-circle me-1" width="35" height="35">
+                    {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ user.username|default:'?' }}&background=6c757d&color=fff&size=35" class="rounded-circle me-1" width="35" height="35">
+                    {% endif %}
+                    {% if user.is_authenticated %}<span class="text-white small">{{ user.username }}</span>{% endif %}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    {% if user.is_authenticated %}
+                        <li><a class="dropdown-item" href="{% url 'profile' %}">Мой профиль</a></li>
+                        <li><a class="dropdown-item" href="{% url 'friends_list' %}">Друзья</a></li>
+                        <li><a class="dropdown-item" href="{% url 'point_history' %}">История баллов</a></li>
+                        <li><a class="dropdown-item" href="{% url 'diary' %}">Мой дневник</a></li>
+                        <li><a class="dropdown-item" href="{% url 'add_observation' %}">Добавить наблюдение</a></li>
+                        <li><a class="dropdown-item" href="{% url 'notifications' %}">Оповещения</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="{% url 'logout' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item">Выйти</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li><a class="dropdown-item" href="{% url 'login' %}">Войти</a></li>
+                        <li><a class="dropdown-item" href="{% url 'register' %}">Зарегистрироваться</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="content-wrapper">
+        <div class="container mt-4">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-3">
+        <p class="mb-0">© 2026 Природный дневник. Контакт: student@example.com</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

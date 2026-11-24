@@ -1,0 +1,68 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+{% if collection %}
+    <a href="{% url 'collections' %}" class="btn btn-secondary mb-3">← Назад к подборкам</a>
+{% endif %}
+
+<h2>{% if collection %}{{ collection.name }}{% else %}Каталог организмов{% endif %}</h2>
+
+<form method="get" class="mb-4">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <select name="category" class="form-select" onchange="this.form.submit()">
+                <option value="">Все категории</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="class_name" class="form-select" onchange="this.form.submit()">
+                <option value="">Все классы</option>
+                {% for cls in all_classes %}
+                    <option value="{{ cls }}" {% if selected_class == cls %}selected{% endif %}>{{ cls }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="sort" class="form-select" onchange="this.form.submit()">
+                <option value="name" {% if sort == 'name' %}selected{% endif %}>По алфавиту</option>
+                <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
+                <option value="old" {% if sort == 'old' %}selected{% endif %}>Сначала старые</option>
+                <option value="common" {% if sort == 'common' %}selected{% endif %}>Сначала распространённые</option>
+                <option value="rare" {% if sort == 'rare' %}selected{% endif %}>Сначала редкие</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="q" class="form-control" placeholder="Поиск по названию или классификации" value="{{ search_query }}">
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-success w-100">🔍</button>
+        </div>
+    </div>
+</form>
+
+<div class="row">
+    {% for species in species_list %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                {% if species.image %}
+                    <img src="{{ species.image.url }}" class="card-img-top" alt="{{ species.name }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">Нет фото</div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ species.name }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{ species.category.name }}</h6>
+                    <p class="card-text small">{{ species.short_description|truncatechars:80 }}</p>
+                    <a href="{% url 'species_detail' species.pk %}" class="btn btn-outline-success">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>Ничего не найдено.</p>
+    {% endfor %}
+</div>
+{% endblock %}

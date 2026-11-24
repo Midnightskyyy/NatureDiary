@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1>Результат теста: {{ quiz.title }}</h1>
+    <div class="display-1 text-success my-4">
+        {{ score }} / {{ total }}
+    </div>
+    <p class="fs-4">Правильных ответов</p>
+    {% if user.is_authenticated %}
+        <p>Вы заработали <strong>{{ earned_points }}</strong> баллов!</p>
+    {% endif %}
+    <a href="{% url 'quiz_list' %}" class="btn btn-primary mt-3">К списку тестов</a>
+</div>
+{% endblock %}

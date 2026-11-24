@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h2>Доступные тесты</h2>
+
+<form method="get" class="mb-4">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <select name="sort" class="form-select" onchange="this.form.submit()">
+                <option value="title" {% if sort == 'title' %}selected{% endif %}>По алфавиту</option>
+                <option value="easy" {% if sort == 'easy' %}selected{% endif %}>Сначала легкие</option>
+                <option value="hard" {% if sort == 'hard' %}selected{% endif %}>Сначала сложные</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="passed" class="form-select" onchange="this.form.submit()">
+                <option value="" {% if passed == '' %}selected{% endif %}>Все тесты</option>
+                <option value="yes" {% if passed == 'yes' %}selected{% endif %}>Только пройденные</option>
+                <option value="no" {% if passed == 'no' %}selected{% endif %}>Только непройденные</option>
+            </select>
+        </div>
+    </div>
+</form>
+
+<div class="row">
+    {% for item in quiz_data %}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                {% if item.quiz.image %}
+                    <img src="{{ item.quiz.image.url }}" class="card-img-top" alt="{{ item.quiz.title }}" style="height: 150px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ item.quiz.title }}</h5>
+                    <p class="card-text">{{ item.quiz.description }}</p>
+                    <p class="text-muted">Вопросов: {{ item.quiz.questions.count }} | Лучший результат: {{ item.best }}</p>
+                    <a href="{% url 'quiz_detail' item.quiz.pk %}" class="btn btn-primary">Пройти тест</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>Тесты не найдены.</p>
+    {% endfor %}
+</div>
+{% endblock %}
