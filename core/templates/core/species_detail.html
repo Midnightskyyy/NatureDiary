@@ -19,7 +19,10 @@
     <div class="col-md-7">
         <h2>{{ species.name }}</h2>
         <span class="badge bg-success mb-3">{{ species.category.name }}</span>
-        <p><strong>Редкость:</strong> {{ species.rarity }}/10</p>
+        <p>Добавлен {{ species.created_at|date:"d.m.Y" }}</p>
+        {% if user.is_authenticated %}<p>{% if studied %}Изучен{% else %}Не изучен{% endif %}</p>{% endif %}
+        <p><strong>Редкость по шкале дневника:</strong> {{ species.rarity }}/10</p>
+        <small>Ориентир для полевого дневника: 0–2 — обычная встреча в подходящем месте, 3–4 — важны место или сезон, 5–6 — скрытный вид или узкий ареал, 7–10 — локальные популяции или высокая угроза исчезновения.</small>
         <p><strong>Наблюдений:</strong> {{ species.observation_count }}</p>
 
         <h4>Классификация</h4>
@@ -44,16 +47,17 @@
                 {{ h.name }}{% if not forloop.last %}, {% endif %}
             {% endfor %}
         </p>
-        <p><strong>Страны:</strong>
+        <p><strong>Страны, где встречается вид (примеры):</strong>
             {% for c in species.countries.all %}
                 {{ c.name }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
+            {% empty %}Страны не указаны{% endfor %}
         </p>
 
         <a href="{% url 'add_observation' %}?species={{ species.pk }}" class="btn btn-success mb-3">Добавить в дневник</a>
 
         <h4>Подробное описание</h4>
         <p>{{ species.full_description }}</p>
+        {% if species.source_url %}<a href="{{ species.source_url }}">Справка о виде</a>{% endif %}
     </div>
 </div>
 
@@ -64,7 +68,7 @@
 {% if user.is_authenticated %}
     <form method="post" enctype="multipart/form-data" class="mb-4">
         {% csrf_token %}
-        <div class="mb-3">{{ form.text }}</div>
+        <div class="mb-3">{{ form.non_field_errors }}{{ form.text.errors }}{{ form.text }}</div>
         <div class="mb-3">{{ form.photo }}</div>
         <button type="submit" class="btn btn-success">Добавить сообщение</button>
     </form>

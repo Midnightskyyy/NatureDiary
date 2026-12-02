@@ -4,6 +4,7 @@
 <h2>{{ quiz.title }}</h2>
 <form method="post">
     {% csrf_token %}
+    <input type="hidden" name="attempt" value="{{ attempt }}">
     {% for question in questions %}
         <div class="card mb-3">
             <div class="card-header">
@@ -11,6 +12,15 @@
             </div>
             <div class="card-body">
                 <h5 class="card-title">{{ question.text }}</h5>
+                
+                <!-- ВОТ ЭТА ЧАСТЬ ДОБАВЛЕНА ДЛЯ КАРТИНКИ -->
+                {% if question.image %}
+                    <div class="text-center my-3">
+                        <img src="{{ question.image.url }}" class="img-fluid rounded" alt="Изображение к вопросу" style="max-height: 300px; object-fit: contain;">
+                    </div>
+                {% endif %}
+                <!-- КОНЕЦ ДОБАВЛЕННОЙ ЧАСТИ -->
+
                 {% for answer in question.answers.all %}
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="answer_{{ answer.id }}" value="{{ answer.id }}" required>
@@ -24,4 +34,28 @@
     {% endfor %}
     <button type="submit" class="btn btn-success btn-lg">Завершить тест</button>
 </form>
+<script>
+const form = document.querySelector('form[method="post"] .card')?.closest('form');
+if (form) {
+    const cards = [...form.querySelectorAll('.card')];
+    const finish = form.querySelector('[type=submit]');
+    const back = document.createElement('button'), next = document.createElement('button');
+    for (const [button, label] of [[back, 'Назад'], [next, 'Далее']]) {
+        button.type = 'button'; button.className = 'btn btn-secondary'; button.textContent = label;
+        finish.before(button);
+    }
+    let page = 0;
+    function show() {
+        cards.forEach((card, i) => { card.hidden = i !== page; });
+        back.hidden = page === 0;
+        next.hidden = page === cards.length - 1;
+        finish.hidden = !next.hidden;
+    }
+    back.onclick = () => { page--; show(); };
+    next.onclick = () => {
+        if (cards[page].querySelector('input').reportValidity()) { page++; show(); }
+    };
+    show();
+}
+</script>
 {% endblock %}

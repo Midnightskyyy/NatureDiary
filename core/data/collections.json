@@ -1,0 +1,72 @@
+[
+  {
+    "name": "Все птицы",
+    "description": "Сравните клювы, оперение и гнёзда птиц, которых можно заметить с тропинки или из окна.",
+    "image": "collections/all_animals.jpeg",
+    "criterion_type": "category",
+    "criterion_value": "Птицы"
+  },
+  {
+    "name": "Все млекопитающие",
+    "description": "От ночного ежа до лося: узнайте зверей по следам, пище и убежищам.",
+    "image": "collections/all_mammals.jpeg",
+    "criterion_type": "category",
+    "criterion_value": "Млекопитающие"
+  },
+  {
+    "name": "Все насекомые",
+    "description": "Присмотритесь к обитателям травы: одни опыляют цветы, другие охотятся или строят целые поселения.",
+    "image": "collections/all_insects.jpeg",
+    "criterion_type": "category",
+    "criterion_value": "Насекомые"
+  },
+  {
+    "name": "Все растения",
+    "description": "Пройдите от луговых трав до лесного полога и узнайте растения по листьям, цветкам и плодам.",
+    "image": "collections/all_plants.jpeg",
+    "criterion_type": "category",
+    "criterion_value": "Растения"
+  },
+  {
+    "name": "Все грибы",
+    "description": "Загляните под берёзу и на старый пень: узнайте, где появляются плодовые тела и как грибы связаны с деревьями.",
+    "image": "collections/all_mushrooms.jpeg",
+    "criterion_type": "category",
+    "criterion_value": "Грибы"
+  },
+  {
+    "name": "Лесные обитатели",
+    "description": "Кто оставил следы под деревом и что растёт у его корней? Исследуйте виды, для которых лес служит домом.",
+    "image": "collections/forest.jpeg",
+    "criterion_type": "habitat",
+    "criterion_value": "Лес"
+  },
+  {
+    "name": "Обитатели Евразии",
+    "description": "От европейских лугов до азиатских степей: познакомьтесь с видами, встречающимися в Евразии.",
+    "image": "collections/eurasia.jpeg",
+    "criterion_type": "continent",
+    "criterion_value": "Евразия"
+  },
+  {
+    "name": "Редкие виды",
+    "description": "Отметка от 3 из 10: познакомьтесь с видами, для встречи с которыми часто приходится выбирать место или сезон.",
+    "image": "collections/rare.jpeg",
+    "criterion_type": "by_rarity",
+    "criterion_value": "3"
+  },
+  {
+    "name": "Все животные",
+    "criterion_type": "category",
+    "criterion_value": "Животные",
+    "description": "От паука на лесной тропинке до щуки в камышах: исследуйте птиц, зверей и других животных дневника.",
+    "image": "collections/all_animals.jpeg"
+  },
+  {
+    "name": "Очень редкие виды",
+    "criterion_type": "by_rarity",
+    "criterion_value": "7",
+    "description": "Отметка 7–10 по шкале дневника. Узнайте, почему одни виды сохранились лишь в отдельных местах и что помогает их беречь.",
+    "image": "collections/rare.jpeg"
+  }
+]

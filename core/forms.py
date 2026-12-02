@@ -50,7 +50,22 @@ class ObservationForm(forms.ModelForm):
         self.fields['species'].queryset = Species.objects.all().order_by('name')
 
 
-class SpeciesCreateForm(forms.ModelForm):
+class AreaForm(forms.Form):
+    continents = forms.ModelMultipleChoiceField(
+        queryset=Continent.objects.order_by('name'), required=False, label="Континенты",
+        widget=forms.CheckboxSelectMultiple
+    )
+    habitats = forms.ModelMultipleChoiceField(
+        queryset=Habitat.objects.order_by('name'), required=False, label="Среды обитания",
+        widget=forms.CheckboxSelectMultiple
+    )
+    countries = forms.ModelMultipleChoiceField(
+        queryset=Country.objects.order_by('name'), required=False, label="Страны",
+        widget=forms.CheckboxSelectMultiple
+    )
+
+
+class SpeciesCreateForm(AreaForm, forms.ModelForm):
     kingdom = forms.CharField(max_length=100, required=False, label="Царство", widget=forms.TextInput(attrs={'class': 'form-control'}))
     phylum = forms.CharField(max_length=100, required=False, label="Тип/Отдел", widget=forms.TextInput(attrs={'class': 'form-control'}))
     class_name = forms.CharField(max_length=100, required=False, label="Класс", widget=forms.TextInput(attrs={'class': 'form-control'}))
@@ -58,19 +73,6 @@ class SpeciesCreateForm(forms.ModelForm):
     family = forms.CharField(max_length=100, required=False, label="Семейство", widget=forms.TextInput(attrs={'class': 'form-control'}))
     genus = forms.CharField(max_length=100, required=False, label="Род", widget=forms.TextInput(attrs={'class': 'form-control'}))
     species_name = forms.CharField(max_length=100, required=False, label="Вид (латинское название)", widget=forms.TextInput(attrs={'class': 'form-control'}))
-
-    continents = forms.ModelMultipleChoiceField(
-        queryset=Continent.objects.all(), required=False, label="Континенты",
-        widget=forms.CheckboxSelectMultiple
-    )
-    habitats = forms.ModelMultipleChoiceField(
-        queryset=Habitat.objects.all(), required=False, label="Среды обитания",
-        widget=forms.CheckboxSelectMultiple
-    )
-    countries = forms.ModelMultipleChoiceField(
-        queryset=Country.objects.all(), required=False, label="Страны",
-        widget=forms.CheckboxSelectMultiple
-    )
 
     class Meta:
         model = Species
@@ -117,6 +119,13 @@ class DiscussionPostForm(forms.ModelForm):
         labels = {'text': 'Сообщение', 'photo': 'Прикрепить фото'}
 
 
+    def clean(self):
+        data = super().clean()
+        if not (data.get('text') or data.get('photo')):
+            raise forms.ValidationError('Напишите сообщение или прикрепите фотографию.')
+        return data
+
+
 class ProfileEditForm(forms.ModelForm):
     username = forms.CharField(max_length=150, required=True, label="Имя пользователя", widget=forms.TextInput(attrs={'class': 'form-control'}))
 
@@ -130,6 +139,12 @@ class ProfileEditForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if self.instance and self.instance.user:
             self.fields['username'].initial = self.instance.user.username
+
+    def clean_username(self):
+        name = self.cleaned_data['username']
+        if User.objects.exclude(pk=self.instance.user_id).filter(username=name).exists():
+            raise forms.ValidationError('Это имя уже занято.')
+        return name
 
     def save(self, commit=True):
         profile = super().save(commit=False)

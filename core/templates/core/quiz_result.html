@@ -8,7 +8,7 @@
     </div>
     <p class="fs-4">Правильных ответов</p>
     {% if user.is_authenticated %}
-        <p>Вы заработали <strong>{{ score|add:"0" }}</strong> баллов! (Начислено: {{ score }} * 10)</p>
+        <p>Вы заработали <strong>{{ earned_points }}</strong> баллов!</p>
     {% endif %}
     <a href="{% url 'quiz_list' %}" class="btn btn-primary mt-3">К списку тестов</a>
 </div>

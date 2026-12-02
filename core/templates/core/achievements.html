@@ -12,7 +12,7 @@
                     <div class="display-4 mb-2 {% if ach.id not in user_achievements %}opacity-50{% endif %}">{{ ach.icon }}</div>
                     <h5 class="card-title">{{ ach.name }}</h5>
                     <p class="card-text">{{ ach.description }}</p>
-                    <small>Требуется баллов: {{ ach.points_required }}</small>
+                    
                     {% if ach.id in user_achievements %}
                         <div class="badge bg-success mt-2">Получено</div>
                     {% endif %}

@@ -32,7 +32,7 @@
                 <div class="card-body">
                     <h5 class="card-title">{{ item.quiz.title }}</h5>
                     <p class="card-text">{{ item.quiz.description }}</p>
-                    <p class="text-muted">Вопросов: {{ item.quiz.questions.count }} | Лучший результат: {{ item.best }}</p>
+                    <p class="text-muted">{{ item.quiz.get_difficulty_display }} | Вопросов: {{ item.quiz.questions.count }} | Лучший результат: {{ item.best }}</p>
                     <a href="{% url 'quiz_detail' item.quiz.pk %}" class="btn btn-primary">Пройти тест</a>
                 </div>
             </div>

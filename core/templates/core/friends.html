@@ -29,7 +29,7 @@
                     <div class="card-body">
                         <h5 class="card-title">{{ u.username }}</h5>
                         <p class="text-muted">Баллы: {{ u.profile.points }}</p>
-                        <a href="{% url 'add_friend' u.id %}" class="btn btn-sm btn-outline-success">Добавить в друзья</a>
+                        <form method="post" action="{% url 'send_friend_request' u.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-success">Добавить в друзья</button></form>
 <a href="{% url 'chat_view' u.id %}" class="btn btn-sm btn-outline-primary mt-1">Написать 💬</a>
                     </div>
                 </div>

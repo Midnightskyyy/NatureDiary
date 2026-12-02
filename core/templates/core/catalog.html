@@ -10,7 +10,7 @@
 
 <form method="get" class="mb-4">
     <div class="row g-2">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <select name="category" class="form-select" onchange="this.form.submit()">
                 <option value="">Все категории</option>
                 {% for cat in categories %}
@@ -18,7 +18,7 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-2">
             <select name="sort" class="form-select" onchange="this.form.submit()">
                 <option value="name" {% if sort == 'name' %}selected{% endif %}>По алфавиту</option>
                 <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
@@ -27,11 +27,18 @@
                 <option value="rare" {% if sort == 'rare' %}selected{% endif %}>Сначала редкие</option>
             </select>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <input type="text" name="q" class="form-control" placeholder="Поиск по названию или классификации" value="{{ search_query }}">
         </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-success w-100" aria-label="Применить фильтры">🔍</button>
+        </div>
     </div>
+    <div class="row">{% for field in area_form %}<div class="col-md-4">
+        {% include 'core/area_field.html' %}{{ field.errors }}
+    </div>{% endfor %}</div>
 </form>
+{% load static %}<script src="{% static 'core/area_select.js' %}" defer></script>
 
 <div class="row">
     {% for species in species_list %}
@@ -45,6 +52,8 @@
                 <div class="card-body">
                     <h5 class="card-title">{{ species.name }}</h5>
                     <h6 class="card-subtitle mb-2 text-muted">{{ species.category.name }}</h6>
+                    {% if user.is_authenticated %}<p>{% if species.studied %}Изучен{% else %}Не изучен{% endif %}</p>{% endif %}
+        <small>Редкость {{ species.rarity }}/10</small>
                     <p class="card-text small">{{ species.short_description|truncatechars:80 }}</p>
                     <a href="{% url 'species_detail' species.pk %}" class="btn btn-outline-success">Подробнее</a>
                 </div>

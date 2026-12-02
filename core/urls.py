@@ -1,4 +1,6 @@
 from django.urls import path
+from django.conf import settings
+from django.conf.urls.static import static
 from . import views
 
 urlpatterns = [
@@ -12,6 +14,7 @@ urlpatterns = [
     path('diary/', views.diary, name='diary'),
     path('diary/add/', views.add_observation, name='add_observation'),
     path('diary/delete/<int:pk>/', views.delete_observation, name='delete_observation'),
+    path('quizzes/results/<int:pk>/', views.quiz_result, name='quiz_result'),
     path('quizzes/', views.quiz_list, name='quiz_list'),
     path('quizzes/<int:pk>/', views.quiz_detail, name='quiz_detail'),
     path('friends/', views.friends_list, name='friends_list'),
@@ -28,3 +31,5 @@ urlpatterns = [
     path('profile/points/', views.point_history, name='point_history'),
     path('profile/<str:username>/', views.profile_view, name='user_profile'),
 ]
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,3 +1,4 @@
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 from django.db.models import Q
 from django.contrib.auth.models import User
@@ -19,15 +20,14 @@ class Profile(models.Model):
 def create_user_profile(sender, instance, created, **kwargs):
     if created:
         Profile.objects.create(user=instance)
-
-
-@receiver(post_save, sender=User)
-def save_user_profile(sender, instance, **kwargs):
-    instance.profile.save()
+        for badge in Achievement.objects.filter(criterion='registration'):
+            UserAchievement.objects.get_or_create(user=instance, achievement=badge)
 
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
+    parent = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name='subcategories')
 
     class Meta:
         verbose_name = "Категория"
@@ -35,6 +35,14 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+    def members(self):
+        ids = {self.pk}
+        pending = ids
+        while pending:
+            pending = set(Category.objects.filter(parent_id__in=pending).values_list('pk', flat=True)) - ids
+            ids.update(pending)
+        return Species.objects.filter(Q(category_id__in=ids) | Q(classification__kingdom=self.name))
 
 
 class Continent(models.Model):
@@ -89,10 +97,11 @@ class Classification(models.Model):
 class Species(models.Model):
     name = models.CharField(max_length=200)
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='species')
+    source_url = models.URLField(blank=True, max_length=500)
     short_description = models.TextField(blank=True, verbose_name="Краткое описание")
     full_description = models.TextField(blank=True, verbose_name="Подробное описание")
     image = models.ImageField(upload_to='species/', null=True, blank=True)
-    rarity = models.IntegerField(default=0, verbose_name="Редкость (0-10)")
+    rarity = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(10)], verbose_name="Редкость (0-10)")
     created_at = models.DateTimeField(auto_now_add=True)
     added_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
 
@@ -147,7 +156,7 @@ class DiscussionPost(models.Model):
 
 
 class Quiz(models.Model):
-    DIFFICULTY_CHOICES = [('easy', 'Легкий'), ('medium', 'Средний'), ('hard', 'Сложный')]
+    DIFFICULTY_CHOICES = [('intro', '1 · Начальный'), ('easy', '2 · Базовый'), ('medium', '3 · Средний'), ('hard', '4 · Продвинутый'), ('expert', '5 · Экспертный')]
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     image = models.ImageField(upload_to='quizzes/', null=True, blank=True)
@@ -176,6 +185,7 @@ class Answer(models.Model):
 
 
 class QuizResult(models.Model):
+    attempt = models.UUIDField(null=True, unique=True, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='quiz_results')
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='results')
     score = models.IntegerField(default=0)
@@ -195,6 +205,10 @@ class Achievement(models.Model):
     name = models.CharField(max_length=100)
     description = models.CharField(max_length=255)
     icon = models.CharField(max_length=50, default='🏆')
+    criterion = models.CharField(max_length=16, default='points', choices=[
+        ('points', 'Баллы'), ('registration', 'Регистрация'), ('observations', 'Наблюдения'),
+        ('quizzes', 'Разные тесты'), ('friends', 'Друзья')])
+    activity_required = models.PositiveIntegerField(default=1)
     points_required = models.IntegerField(default=0)
 
     def __str__(self):
@@ -232,6 +246,8 @@ class PointHistory(models.Model):
 
 class Collection(models.Model):
     CRITERION_CHOICES = [
+        ('category', 'Категория и подкатегории'),
+        ('habitat', 'Среда обитания'), ('continent', 'Континент'),
         ('by_text', 'По тексту (название, классификация, ареал)'),
         ('by_rarity', 'По редкости (минимальное значение)'),
     ]
@@ -260,6 +276,13 @@ class Collection(models.Model):
         if not value:
             return Species.objects.none()
 
+        if self.criterion_type == 'category':
+            category = Category.objects.filter(name=value).first()
+            return category.members() if category else Species.objects.none()
+        if self.criterion_type == 'habitat':
+            return Species.objects.filter(habitats__name=value)
+        if self.criterion_type == 'continent':
+            return Species.objects.filter(continents__name=value)
         if self.criterion_type == 'by_text':
             return Species.objects.filter(
                 Q(name__icontains=value) |
