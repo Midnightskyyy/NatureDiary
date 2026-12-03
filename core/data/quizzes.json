@@ -231,7 +231,7 @@
     "title": "Мир насекомых",
     "description": "Узнайте больше о насекомых, их роли в природе и жизни человека.",
     "difficulty": "easy",
-    "image": "quizzes/quiz_insects.jpeg",
+    "image": "quizzes/world_ant.jpg",
     "questions": [
       {
         "text": "Сколько точек у семиточечной божьей коровки?",
@@ -1126,7 +1126,7 @@
     "title": "Хищники Евразии",
     "description": "Проверьте знания о хищных животных Евразии.",
     "difficulty": "medium",
-    "image": "quizzes/quiz_animals.jpeg",
+    "image": "quizzes/predators.jpeg",
     "questions": [
       {
         "text": "Какой из этих хищников устраивает берлогу для зимовки?",
@@ -1372,7 +1372,7 @@
     "title": "Красная книга: экспертный уровень",
     "description": "Сложные вопросы о редких видах и их охране.",
     "difficulty": "expert",
-    "image": "quizzes/quiz_red_book.jpeg",
+    "image": "quizzes/red_book_top.jpeg",
     "questions": [
       {
         "text": "Река перегорожена ниже нерестилища атлантического осетра. Какой этап жизненного цикла нарушен?",
