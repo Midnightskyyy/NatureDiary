@@ -1,57 +1,100 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Каталог — Природный дневник{% endblock %}
 
 {% block content %}
+<div class="nd-page-header">
+    <div>
+        <h1 class="nd-page-title">Каталог организмов</h1>
+        <p class="nd-page-subtitle">Исследуйте флору и фауну, открывайте новые виды</p>
+    </div>
+    {% if not collection %}
+        <a href="{% url 'collections' %}" class="nd-btn nd-btn-text">Подборки →</a>
+    {% endif %}
+</div>
 
-{% if collection %}
-    <a href="{% url 'collections' %}" class="btn btn-secondary mb-3">← Назад к подборкам</a>
-{% endif %}
+<!-- Фильтры -->
+<form method="get" class="nd-filter-panel">
+    <div class="nd-filter-row">
+        <select name="category" class="nd-form-select">
+            <option value="">Все категории</option>
+            {% for cat in categories %}
+                <option value="{{ cat.pk }}" {% if selected_category == cat.pk %}selected{% endif %}>
+                    {{ cat.name }}
+                </option>
+            {% endfor %}
+        </select>
 
-<h2>{% if collection %}{{ collection.name }}{% else %}Каталог организмов{% endif %}</h2>
+        <select name="sort" class="nd-form-select">
+            <option value="name" {% if sort == 'name' %}selected{% endif %}>По алфавиту</option>
+            <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
+            <option value="old" {% if sort == 'old' %}selected{% endif %}>Сначала старые</option>
+            <option value="common" {% if sort == 'common' %}selected{% endif %}>Сначала распространённые</option>
+            <option value="rare" {% if sort == 'rare' %}selected{% endif %}>Сначала редкие</option>
+        </select>
 
-<form method="get" class="mb-4">
-    <div class="row g-2">
-        <div class="col-md-4">
-            <select name="category" class="form-select" onchange="this.form.submit()">
-                <option value="">Все категории</option>
-                {% for cat in categories %}
-                    <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-md-4">
-            <select name="sort" class="form-select" onchange="this.form.submit()">
-                <option value="name" {% if sort == 'name' %}selected{% endif %}>По алфавиту</option>
-                <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
-                <option value="old" {% if sort == 'old' %}selected{% endif %}>Сначала старые</option>
-                <option value="common" {% if sort == 'common' %}selected{% endif %}>Сначала распространённые</option>
-                <option value="rare" {% if sort == 'rare' %}selected{% endif %}>Сначала редкие</option>
-            </select>
-        </div>
-        <div class="col-md-4">
-            <input type="text" name="q" class="form-control" placeholder="Поиск по названию или классификации" value="{{ search_query }}">
-        </div>
+        <input type="text" name="q" class="nd-form-control" placeholder="Поиск по названию..." value="{{ search_query }}">
+
+        <button type="submit" class="nd-btn nd-btn-primary">Применить</button>
+        <a href="{% url 'catalog' %}" class="nd-btn nd-btn-text">Сбросить</a>
     </div>
 </form>
 
-<div class="row">
+<!-- Панель инструментов: счётчик + переключатель вида -->
+<div class="nd-catalog-toolbar">
+    <div class="nd-catalog-count">Найдено: {{ page_obj.paginator.count|default:species_list|length }}</div>
+    <div class="nd-view-toggle" role="group" aria-label="Вид отображения">
+        <button type="button" class="nd-view-btn nd-view-btn--grid active" data-view="grid" aria-label="Сетка" aria-pressed="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        </button>
+        <button type="button" class="nd-view-btn nd-view-btn--list" data-view="list" aria-label="Список" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+        </button>
+    </div>
+</div>
+
+<!-- Сетка видов -->
+<div class="nd-species-grid nd-stagger" id="catalog-grid">
     {% for species in species_list %}
-        <div class="col-md-4 mb-3">
-            <div class="card h-100">
-                {% if species.image %}
-                    <img src="{{ species.image.url }}" class="card-img-top" alt="{{ species.name }}" style="height: 200px; object-fit: cover;">
-                {% else %}
-                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">Нет фото</div>
-                {% endif %}
-                <div class="card-body">
-                    <h5 class="card-title">{{ species.name }}</h5>
-                    <h6 class="card-subtitle mb-2 text-muted">{{ species.category.name }}</h6>
-                    <p class="card-text small">{{ species.short_description|truncatechars:80 }}</p>
-                    <a href="{% url 'species_detail' species.pk %}" class="btn btn-outline-success">Подробнее</a>
-                </div>
+    <a href="{% url 'species_detail' species.pk %}" class="nd-species-card">
+        <div class="nd-species-card-image">
+            {% if species.image %}
+                <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
+            {% else %}
+                <div class="nd-image-fallback">🌿</div>
+            {% endif %}
+        </div>
+        <div class="nd-species-card-body">
+            <h3 class="nd-species-card-title">{{ species.name }}</h3>
+            <div class="nd-species-card-category">{{ species.category.name }}</div>
+            <p class="nd-species-card-desc">{{ species.short_description|truncatechars:100 }}</p>
+            <div class="nd-species-card-footer">
+                <span class="nd-rarity-badge nd-rarity-common">Редкость {{ species.rarity }}/10</span>
+                <span class="nd-species-btn">Подробнее</span>
             </div>
         </div>
+    </a>
     {% empty %}
-        <p>Ничего не найдено.</p>
+    <div class="nd-empty-state nd-empty-state-full">
+        <span class="nd-empty-state-icon">🔍</span>
+        <h3 class="nd-empty-state-title">Ничего не найдено</h3>
+        <p class="nd-empty-state-desc">Попробуйте изменить фильтры или поисковый запрос</p>
+        <a href="{% url 'catalog' %}" class="nd-btn nd-btn-primary">Сбросить фильтры</a>
+    </div>
     {% endfor %}
 </div>
+
+<!-- Пагинация -->
+{% if page_obj.has_other_pages %}
+<div class="nd-pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="nd-pagination-btn">← Назад</a>
+    {% endif %}
+    <span class="nd-pagination-info">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="nd-pagination-btn">Вперёд →</a>
+    {% endif %}
+</div>
+{% endif %}
 {% endblock %}

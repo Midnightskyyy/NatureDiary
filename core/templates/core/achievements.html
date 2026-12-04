@@ -1,26 +1,38 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Достижения — Природный дневник{% endblock %}
 
 {% block content %}
-<h2>Мои достижения</h2>
-<p class="text-muted">Выполняйте задания, копите баллы и получайте награды!</p>
+<div class="nd-page-header">
+    <div>
+        <h1 class="nd-page-title">Мои достижения</h1>
+        <p class="nd-page-subtitle">Выполняйте задания, копите баллы и получайте награды!</p>
+    </div>
+</div>
 
-<div class="row mt-4">
+<div class="nd-achievements-grid nd-stagger">
     {% for ach in achievements %}
-        <div class="col-md-4 mb-3">
-            <div class="card h-100 {% if ach.id in user_achievements %}border-success{% else %}bg-light text-muted{% endif %}">
-                <div class="card-body text-center">
-                    <div class="display-4 mb-2 {% if ach.id not in user_achievements %}opacity-50{% endif %}">{{ ach.icon }}</div>
-                    <h5 class="card-title">{{ ach.name }}</h5>
-                    <p class="card-text">{{ ach.description }}</p>
-                    <small>Требуется баллов: {{ ach.points_required }}</small>
-                    {% if ach.id in user_achievements %}
-                        <div class="badge bg-success mt-2">Получено</div>
-                    {% endif %}
-                </div>
+        <div class="nd-achievement-card {% if ach.id not in user_achievements %}locked{% endif %} nd-animate-fade-up">
+            {% if ach.id in user_achievements %}
+                <div class="nd-achievement-badge" aria-label="Получено">✓</div>
+            {% endif %}
+
+            <span class="nd-achievement-icon" aria-hidden="true">{{ ach.icon }}</span>
+            <h3 class="nd-achievement-name">{{ ach.name }}</h3>
+            <p class="nd-achievement-desc">{{ ach.description }}</p>
+
+            <div class="nd-achievement-progress" role="progressbar" aria-valuenow="{{ user.profile.points|default:0 }}" aria-valuemin="0" aria-valuemax="{{ ach.points_required }}">
+                <div class="nd-achievement-progress-fill" style="width: {% widthratio user.profile.points|default:0 ach.points_required 100 %}%;"></div>
             </div>
+            <div class="nd-achievement-points">Требуется: {{ ach.points_required }} баллов</div>
         </div>
     {% empty %}
-        <p>Достижения пока не настроены.</p>
+        <div class="nd-empty-state nd-empty-state-full">
+            <span class="nd-empty-state-icon">🏆</span>
+            <h3 class="nd-empty-state-title">Достижения пока не настроены</h3>
+            <p class="nd-empty-state-desc">Скоро появятся новые достижения!</p>
+        </div>
     {% endfor %}
 </div>
 {% endblock %}

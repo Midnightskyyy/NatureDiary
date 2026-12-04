@@ -1,114 +1,191 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ species.name }} — Природный дневник{% endblock %}
 
 {% block content %}
-<nav aria-label="breadcrumb">
-  <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{% url 'catalog' %}">Каталог</a></li>
-    <li class="breadcrumb-item active">{{ species.name }}</li>
-  </ol>
+<nav class="nd-breadcrumb" aria-label="Хлебные крошки">
+    <a href="{% url 'catalog' %}">Каталог</a>
+    <span class="nd-breadcrumb-separator" aria-hidden="true">/</span>
+    <span>{{ species.name }}</span>
 </nav>
 
-<div class="row">
-    <div class="col-md-5">
+<div class="nd-species-hero">
+    <div class="nd-species-hero-image">
         {% if species.image %}
-            <img src="{{ species.image.url }}" class="img-fluid rounded" alt="{{ species.name }}">
+            <img src="{{ species.image.url }}" alt="{{ species.name }}">
         {% else %}
-            <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded" style="height: 300px;">Фото отсутствует</div>
+            <div class="nd-image-fallback nd-image-fallback-lg">🌿</div>
         {% endif %}
+        <div class="nd-species-hero-badge">Редкость {{ species.rarity }}/10</div>
     </div>
-    <div class="col-md-7">
-        <h2>{{ species.name }}</h2>
-        <span class="badge bg-success mb-3">{{ species.category.name }}</span>
-        <p><strong>Редкость:</strong> {{ species.rarity }}/10</p>
-        <p><strong>Наблюдений:</strong> {{ species.observation_count }}</p>
 
-        <h4>Классификация</h4>
-        <ul>
-            <li><strong>Царство:</strong> {{ species.classification.kingdom }}</li>
-            <li><strong>Тип/Отдел:</strong> {{ species.classification.phylum }}</li>
-            <li><strong>Класс:</strong> {{ species.classification.class_name }}</li>
-            <li><strong>Отряд/Порядок:</strong> {{ species.classification.order }}</li>
-            <li><strong>Семейство:</strong> {{ species.classification.family }}</li>
-            <li><strong>Род:</strong> {{ species.classification.genus }}</li>
-            <li><strong>Вид:</strong> {{ species.classification.species_name }}</li>
-        </ul>
-
-        <h4>Ареал обитания</h4>
-        <p><strong>Континенты:</strong>
-            {% for c in species.continents.all %}
-                {{ c.name }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
-        </p>
-        <p><strong>Среды обитания:</strong>
-            {% for h in species.habitats.all %}
-                {{ h.name }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
-        </p>
-        <p><strong>Страны:</strong>
-            {% for c in species.countries.all %}
-                {{ c.name }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
-        </p>
-
-        <a href="{% url 'add_observation' %}?species={{ species.pk }}" class="btn btn-success mb-3">Добавить в дневник</a>
-
-        <h4>Подробное описание</h4>
-        <p>{{ species.full_description }}</p>
+    <div class="nd-species-hero-info">
+        <h1 class="nd-species-hero-name">{{ species.name }}</h1>
+        <div class="nd-species-hero-meta">
+            <span class="nd-species-hero-meta-item">📂 {{ species.category.name }}</span>
+            <span class="nd-species-hero-meta-item">👁️ {{ species.observation_count }} наблюдений</span>
+            <span class="nd-species-hero-meta-item">📅 {{ species.created_at|date:"d M Y" }}</span>
+        </div>
+        <div class="nd-species-hero-actions">
+            <a href="{% url 'add_observation' %}?species={{ species.pk }}" class="nd-btn nd-btn-primary">Добавить в дневник</a>
+        </div>
     </div>
 </div>
 
-<hr>
+<div class="nd-tabs" role="tablist">
+    <button class="nd-tab active" role="tab" aria-selected="true" data-tab="description">Описание</button>
+    <button class="nd-tab" role="tab" aria-selected="false" data-tab="classification">Классификация</button>
+    <button class="nd-tab" role="tab" aria-selected="false" data-tab="range">Ареал</button>
+</div>
 
-<h3>Обсуждение</h3>
+<div class="nd-tab-panel active" id="description" role="tabpanel">
+    <div class="nd-info-section">
+        <h2 class="nd-info-section-title">Описание</h2>
+        <div class="nd-description">
+            {{ species.full_description|linebreaks }}
+        </div>
+    </div>
+</div>
 
-{% if user.is_authenticated %}
-    <form method="post" enctype="multipart/form-data" class="mb-4">
-        {% csrf_token %}
-        <div class="mb-3">{{ form.text }}</div>
-        <div class="mb-3">{{ form.photo }}</div>
-        <button type="submit" class="btn btn-success">Добавить сообщение</button>
-    </form>
-{% else %}
-    <p class="text-muted">Войдите, чтобы оставить сообщение.</p>
-{% endif %}
+<div class="nd-tab-panel" id="classification" role="tabpanel">
+    <div class="nd-info-section">
+        <h2 class="nd-info-section-title">Классификация</h2>
+        <table class="nd-classification-table">
+            <tr><td>Царство</td><td>{{ species.classification.kingdom|default:"—" }}</td></tr>
+            <tr><td>Тип/Отдел</td><td>{{ species.classification.phylum|default:"—" }}</td></tr>
+            <tr><td>Класс</td><td>{{ species.classification.class_name|default:"—" }}</td></tr>
+            <tr><td>Отряд/Порядок</td><td>{{ species.classification.order|default:"—" }}</td></tr>
+            <tr><td>Семейство</td><td>{{ species.classification.family|default:"—" }}</td></tr>
+            <tr><td>Род</td><td>{{ species.classification.genus|default:"—" }}</td></tr>
+            <tr><td>Вид</td><td>{{ species.classification.species_name|default:"—" }}</td></tr>
+        </table>
+    </div>
+</div>
 
-{% for post in discussion_posts %}
-    <div class="card mb-3" id="post-{{ post.id }}">
-        <div class="card-body">
-            <div class="d-flex align-items-center mb-2">
-                {% if post.user.profile.avatar %}
-                    <img src="{{ post.user.profile.avatar.url }}" class="rounded-circle me-2" width="40" height="40">
-                {% else %}
-                    <img src="https://ui-avatars.com/api/?name={{ post.user.username }}&background=6c757d&color=fff&size=40" class="rounded-circle me-2" width="40" height="40">
-                {% endif %}
-                <a href="{% url 'user_profile' post.user.username %}" class="text-decoration-none"><strong>{{ post.user.username }}</strong></a>
-                <small class="text-muted ms-2">{{ post.created_at|date:"d M Y H:i" }}</small>
-            </div>
-            {% if post.photo %}<img src="{{ post.photo.url }}" class="img-fluid rounded mb-2" style="max-height: 300px;">{% endif %}
-            {% if post.text %}<p>{{ post.text }}</p>{% endif %}
-            {% if user.is_authenticated %}
-                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#reply-{{ post.id }}">Ответить</button>
-            {% endif %}
-            <div class="collapse mt-2" id="reply-{{ post.id }}">
-                <form method="post" action="{% url 'species_detail' species.pk %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="parent_id" value="{{ post.id }}">
-                    <textarea name="text" class="form-control mb-2" placeholder="Ваш ответ..."></textarea>
-                    <button type="submit" class="btn btn-sm btn-success">Отправить</button>
-                </form>
-            </div>
+<div class="nd-tab-panel" id="range" role="tabpanel">
+    <div class="nd-info-section">
+        <h2 class="nd-info-section-title">Ареал обитания</h2>
 
-            <!-- Ответы на этот пост -->
-            {% for reply in post.replies.all %}
-                <div class="ms-4 mt-2 p-2 border-start" id="post-{{ reply.id }}">
-                    <strong>{{ reply.user.username }}</strong>
-                    <small class="text-muted">{{ reply.created_at|date:"d M Y H:i" }}</small>
-                    <p>{{ reply.text }}</p>
-                </div>
+        <h3>Континенты</h3>
+        <div class="nd-range-list">
+            {% for c in species.continents.all %}
+                <span class="nd-range-badge">🌍 {{ c.name }}</span>
+            {% empty %}
+                <span class="nd-text-muted">Данные не указаны</span>
+            {% endfor %}
+        </div>
+
+        <h3 class="nd-mt-4">Среды обитания</h3>
+        <div class="nd-range-list">
+            {% for h in species.habitats.all %}
+                <span class="nd-range-badge">🌿 {{ h.name }}</span>
+            {% empty %}
+                <span class="nd-text-muted">Данные не указаны</span>
+            {% endfor %}
+        </div>
+
+        <h3 class="nd-mt-4">Страны</h3>
+        <div class="nd-range-list">
+            {% for c in species.countries.all %}
+                <span class="nd-range-badge">🏳️ {{ c.name }}</span>
+            {% empty %}
+                <span class="nd-text-muted">Данные не указаны</span>
             {% endfor %}
         </div>
     </div>
-{% empty %}
-    <p>Пока нет сообщений.</p>
-{% endfor %}
+</div>
+
+<section class="nd-discussion">
+    <div class="nd-discussion-header">
+        <h2 class="nd-discussion-title">Обсуждение</h2>
+    </div>
+
+    {% if user.is_authenticated %}
+        <form method="post" enctype="multipart/form-data" class="nd-discussion-form">
+            {% csrf_token %}
+            {{ form.text }}
+            {{ form.photo }}
+            <button type="submit" class="nd-btn nd-btn-primary">Добавить сообщение</button>
+        </form>
+    {% else %}
+        <div class="nd-empty-state">
+            <p>Войдите, чтобы оставить сообщение.</p>
+        </div>
+    {% endif %}
+
+    {% for post in discussion_posts %}
+        <article class="nd-discussion-post" id="post-{{ post.id }}">
+            <div class="nd-discussion-post-header">
+                {% if post.user.profile.avatar %}
+                    <img src="{{ post.user.profile.avatar.url }}" alt="" class="nd-discussion-avatar">
+                {% else %}
+                    <img src="https://ui-avatars.com/api/?name={{ post.user.username }}&background=6c757d&color=fff&size=40" alt="" class="nd-discussion-avatar">
+                {% endif %}
+                <a href="{% url 'user_profile' post.user.username %}" class="nd-discussion-author">{{ post.user.username }}</a>
+                <time class="nd-discussion-time" datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"d M Y H:i" }}</time>
+            </div>
+
+            <div class="nd-discussion-content">
+                {% if post.photo %}
+                    <img src="{{ post.photo.url }}" alt="" class="nd-discussion-image">
+                {% endif %}
+                {% if post.text %}
+                    <p class="nd-discussion-text">{{ post.text }}</p>
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                    <button class="nd-discussion-reply-btn" data-post-id="{{ post.id }}">Ответить</button>
+                {% endif %}
+
+                <div class="nd-discussion-replies">
+                    <form method="post" enctype="multipart/form-data" class="nd-discussion-form nd-hidden" data-reply-form="{{ post.id }}">
+                        {% csrf_token %}
+                        <input type="hidden" name="parent_id" value="{{ post.id }}">
+                        <textarea name="text" rows="2" placeholder="Ваш ответ..."></textarea>
+                        <button type="submit" class="nd-btn nd-btn-primary nd-btn-sm">Отправить</button>
+                    </form>
+
+                    {% for reply in post.replies.all %}
+                        <div class="nd-discussion-reply" id="post-{{ reply.id }}">
+                            <div class="nd-discussion-reply-header">
+                                <span class="nd-discussion-reply-author">{{ reply.user.username }}</span>
+                                <time class="nd-discussion-reply-time" datetime="{{ reply.created_at|date:'c' }}">{{ reply.created_at|date:"d M Y H:i" }}</time>
+                            </div>
+                            <p class="nd-discussion-reply-text">{{ reply.text }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="nd-empty-state">
+            <p>Пока нет сообщений.</p>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.nd-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.nd-tab').forEach(t => {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.nd-tab-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+});
+
+document.querySelectorAll('.nd-discussion-reply-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const form = document.querySelector(`[data-reply-form="${btn.dataset.postId}"]`);
+        if (form) form.classList.toggle('nd-hidden');
+    });
+});
+</script>
 {% endblock %}

@@ -1,89 +1,168 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Природный дневник</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        html, body { height: 100%; margin: 0; }
-        body { display: flex; flex-direction: column; min-height: 100vh; }
-        .content-wrapper { flex: 1 0 auto; padding-bottom: 40px; }
-        footer { flex-shrink: 0; margin-top: auto; }
-    </style>
+    <title>{% block title %}Природный дневник{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Образовательная платформа для изучения флоры и фауны{% endblock %}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
+
+    <link rel="stylesheet" href="{% static 'css/reset.css' %}">
+    <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+
+    <link rel="stylesheet" href="{% static 'css/pages/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/auth.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/species.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/diary.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/quiz.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/achievements.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/chat.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/collections.css' %}">
+
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
-        <div class="container">
-            <div class="dropdown me-2">
-                <button class="btn btn-success dropdown-toggle" type="button" id="sectionsMenu" data-bs-toggle="dropdown">☰ Разделы</button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="{% url 'catalog' %}">Каталог</a></li>
-                    <li><a class="dropdown-item" href="{% url 'collections' %}">Подборки</a></li>
-                    <li><a class="dropdown-item" href="{% url 'quiz_list' %}">Тесты</a></li>
-                    <li><a class="dropdown-item" href="{% url 'chat_list' %}">Общение</a></li>
-                    <li><a class="dropdown-item" href="{% url 'achievements' %}">Достижения</a></li>
-                </ul>
-            </div>
-            <a class="navbar-brand" href="{% url 'home' %}">🌿 Природный дневник</a>
-            <form class="d-flex me-2" method="get" action="{% url 'search' %}">
-                <select name="type" class="form-select me-1" style="width: auto;">
-                    <option value="species" {% if request.GET.type == 'species' %}selected{% endif %}>Организмы</option>
-                    <option value="users" {% if request.GET.type == 'users' %}selected{% endif %}>Пользователи</option>
+    <a href="#main-content" class="skip-link">Перейти к основному содержимому</a>
+
+    <nav class="nd-navbar" aria-label="Основная навигация">
+        <div class="nd-navbar-inner">
+            <a href="{% url 'home' %}" class="nd-brand" aria-label="Природный дневник — на главную">
+                <span class="nd-brand-logo" aria-hidden="true">🌿</span>
+                <span class="nd-brand-text">Природный дневник</span>
+            </a>
+
+            <ul class="nd-nav-links">
+                <li><a href="{% url 'catalog' %}" class="nd-nav-link {% if request.resolver_match.url_name == 'catalog' %}active{% endif %}" {% if request.resolver_match.url_name == 'catalog' %}aria-current="page"{% endif %}>Каталог</a></li>
+                <li><a href="{% url 'quiz_list' %}" class="nd-nav-link {% if request.resolver_match.url_name == 'quiz_list' %}active{% endif %}" {% if request.resolver_match.url_name == 'quiz_list' %}aria-current="page"{% endif %}>Тесты</a></li>
+                <li><a href="{% url 'diary' %}" class="nd-nav-link {% if request.resolver_match.url_name == 'diary' %}active{% endif %}" {% if request.resolver_match.url_name == 'diary' %}aria-current="page"{% endif %}>Дневник</a></li>
+            </ul>
+
+            <form class="nd-nav-search" action="{% url 'search' %}" method="get" role="search">
+                <select name="type" aria-label="Тип поиска">
+                    <option value="species">Организмы</option>
+                    <option value="users">Пользователи</option>
                 </select>
-                <input class="form-control me-2" type="search" name="q" placeholder="Поиск..." value="{{ request.GET.q|default:'' }}">
-                <button class="btn btn-outline-light" type="submit">🔍</button>
+                <input type="search" name="q" placeholder="Поиск..." aria-label="Поисковый запрос">
+                <button type="submit" aria-label="Найти">Найти</button>
             </form>
-            <div class="dropdown">
-                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileMenu" data-bs-toggle="dropdown">
-                    {% if user.is_authenticated and user.profile.avatar %}
-                        <img src="{{ user.profile.avatar.url }}" class="rounded-circle me-1" width="35" height="35">
-                    {% else %}
-                        <img src="https://ui-avatars.com/api/?name={{ user.username|default:'?' }}&background=6c757d&color=fff&size=35" class="rounded-circle me-1" width="35" height="35">
-                    {% endif %}
-                    {% if user.is_authenticated %}<span class="text-white small">{{ user.username }}</span>{% endif %}
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    {% if user.is_authenticated %}
-                        <li><a class="dropdown-item" href="{% url 'profile' %}">Мой профиль</a></li>
-                        <li><a class="dropdown-item" href="{% url 'point_history' %}">История баллов</a></li>
-                        <li><a class="dropdown-item" href="{% url 'diary' %}">Мой дневник</a></li>
-                        <li><a class="dropdown-item" href="{% url 'add_observation' %}">Добавить наблюдение</a></li>
-                        <li><a class="dropdown-item" href="{% url 'notifications' %}">Оповещения</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <form method="post" action="{% url 'logout' %}" class="d-inline">
-                                {% csrf_token %}
-                                <button type="submit" class="dropdown-item">Выйти</button>
-                            </form>
-                        </li>
-                    {% else %}
-                        <li><a class="dropdown-item" href="{% url 'login' %}">Войти</a></li>
-                        <li><a class="dropdown-item" href="{% url 'register' %}">Зарегистрироваться</a></li>
-                    {% endif %}
-                </ul>
+
+            <div class="nd-nav-actions">
+                <button class="nd-theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему">
+                    <span class="theme-icon-light" aria-hidden="true">&#9790;</span>
+                    <span class="theme-icon-dark" style="display: none;" aria-hidden="true">&#9788;</span>
+                </button>
+
+                {% if user.is_authenticated %}
+                    <div class="nd-dropdown">
+                        <button class="nd-profile-btn" aria-expanded="false" aria-haspopup="true">
+                            <span class="nd-profile-avatar-wrap">
+                                {% if user.profile.avatar %}
+                                    <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}">
+                                {% else %}
+                                    <img src="https://ui-avatars.com/api/?name={{ user.username|default:'?' }}&background=15803d&color=fff&size=68" alt="">
+                                {% endif %}
+                                {% if notifications_total > 0 %}
+                                    <span class="nd-notif-badge" aria-label="{{ notifications_total }} непрочитанных">
+                                        {{ notifications_total }}
+                                    </span>
+                                {% endif %}
+                            </span>
+                            <span class="nd-profile-name">{{ user.username|default:'?' }}</span>
+                        </button>
+                        <ul class="nd-dropdown-menu" role="menu">
+                            <li role="none"><a href="{% url 'profile' %}" class="nd-dropdown-item" role="menuitem">Мой профиль</a></li>
+                            <li role="none"><a href="{% url 'point_history' %}" class="nd-dropdown-item" role="menuitem">История баллов</a></li>
+                            <li role="none"><a href="{% url 'diary' %}" class="nd-dropdown-item" role="menuitem">Мой дневник</a></li>
+                            <li role="none"><a href="{% url 'achievements' %}" class="nd-dropdown-item" role="menuitem">Достижения</a></li>
+                            <li role="none"><a href="{% url 'friends_list' %}" class="nd-dropdown-item" role="menuitem">Друзья</a></li>
+                            <li role="none"><a href="{% url 'chat_list' %}" class="nd-dropdown-item" role="menuitem">Чаты</a></li>
+                            <li role="none"><a href="{% url 'notifications' %}" class="nd-dropdown-item" role="menuitem">Оповещения</a></li>
+                            <li role="none"><a href="{% url 'add_observation' %}" class="nd-dropdown-item" role="menuitem">Добавить наблюдение</a></li>
+                            <li role="none"><hr class="nd-dropdown-divider"></li>
+                            <li role="none">
+                                <form method="post" action="{% url 'logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="nd-dropdown-item" role="menuitem">Выйти</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="nd-btn nd-btn-text">Войти</a>
+                    <a href="{% url 'register' %}" class="nd-btn nd-btn-primary">Зарегистрироваться</a>
+                {% endif %}
             </div>
+
+            <button class="nd-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">☰</button>
+        </div>
+
+        <div class="nd-mobile-menu">
+            <ul class="nd-nav-links">
+                <li><a href="{% url 'home' %}" class="nd-nav-link">Главная</a></li>
+                <li><a href="{% url 'catalog' %}" class="nd-nav-link">Каталог</a></li>
+                <li><a href="{% url 'quiz_list' %}" class="nd-nav-link">Тесты</a></li>
+                <li><a href="{% url 'diary' %}" class="nd-nav-link">Дневник</a></li>
+            </ul>
+
+            <form class="nd-nav-search" action="{% url 'search' %}" method="get" role="search">
+                <select name="type" aria-label="Тип поиска">
+                    <option value="species">Организмы</option>
+                    <option value="users">Пользователи</option>
+                </select>
+                <input type="search" name="q" placeholder="Поиск..." aria-label="Поисковый запрос">
+                <button type="submit" aria-label="Найти">Найти</button>
+            </form>
+
+            {% if user.is_authenticated %}
+                <ul class="nd-nav-links">
+                    <li><a href="{% url 'profile' %}" class="nd-nav-link">Профиль</a></li>
+                    <li><a href="{% url 'achievements' %}" class="nd-nav-link">Достижения</a></li>
+                    <li><a href="{% url 'friends_list' %}" class="nd-nav-link">Друзья</a></li>
+                    <li><a href="{% url 'chat_list' %}" class="nd-nav-link">Чаты</a></li>
+                    <li><a href="{% url 'notifications' %}" class="nd-nav-link">Оповещения</a></li>
+                    <li><a href="{% url 'add_observation' %}" class="nd-nav-link">+ Добавить наблюдение</a></li>
+                    <li>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="nd-nav-link">Выйти</button>
+                        </form>
+                    </li>
+                </ul>
+            {% else %}
+                <ul class="nd-nav-links">
+                    <li><a href="{% url 'login' %}" class="nd-nav-link">Войти</a></li>
+                    <li><a href="{% url 'register' %}" class="nd-nav-link">Зарегистрироваться</a></li>
+                </ul>
+            {% endif %}
         </div>
     </nav>
 
-    <div class="content-wrapper">
-        <div class="container mt-4">
+    <main id="main-content" class="nd-main">
+        <div class="nd-container">
             {% if messages %}
                 {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
+                    <div class="nd-toast {{ message.tags }}" role="alert">{{ message }}</div>
                 {% endfor %}
             {% endif %}
+
             {% block content %}{% endblock %}
         </div>
-    </div>
+    </main>
 
-    <footer class="bg-dark text-white text-center py-3">
-        <p class="mb-0">© 2026 Природный дневник. Контакт: student@example.com</p>
+    <footer class="nd-footer">
+        <div class="nd-container">
+            <p>© 2026 Природный дневник. Контакт: student@example.com</p>
+        </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

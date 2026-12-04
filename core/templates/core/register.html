@@ -1,16 +1,69 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Регистрация — Природный дневник{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <div class="card shadow">
-            <div class="card-body">
-                <h3 class="card-title text-center mb-4">Регистрация</h3>
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="btn btn-success w-100 mt-3">Зарегистрироваться</button>
-                </form>
-                <p class="text-center mt-3"><a href="{% url 'login' %}">Уже есть аккаунт? Войти</a></p>
+<div class="nd-auth-page">
+    <div class="nd-auth-container">
+        <div class="nd-auth-card">
+            <div class="nd-auth-header">
+                <div class="nd-auth-icon"><i data-lucide="user-plus"></i></div>
+                <h1 class="nd-auth-title">Регистрация</h1>
+                <p class="nd-auth-subtitle">Создайте аккаунт и начните изучать природу!</p>
+            </div>
+
+            <form method="post" class="nd-auth-form">
+                {% csrf_token %}
+
+                <div class="nd-auth-form-group">
+                    <label for="id_username">Имя пользователя</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="nd-auth-error">{{ form.username.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="nd-auth-form-group">
+                    <label for="id_email">Email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="nd-auth-error">{{ form.email.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="nd-auth-form-group">
+                    <label for="id_password1">Пароль</label>
+                    {{ form.password1 }}
+                    <div class="nd-password-strength" data-strength="0" id="password-strength">
+                        <div class="nd-password-strength-bar">
+                            <div class="nd-password-strength-fill"></div>
+                        </div>
+                        <div class="nd-password-strength-text" id="password-strength-text"></div>
+                    </div>
+                    {% if form.password1.errors %}
+                        <div class="nd-auth-error">{{ form.password1.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="nd-auth-form-group">
+                    <label for="id_password2">Подтверждение пароля</label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <div class="nd-auth-error">{{ form.password2.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="nd-auth-error">{{ form.non_field_errors.0 }}</div>
+                {% endif %}
+
+                <button type="submit" class="nd-auth-btn">Зарегистрироваться</button>
+            </form>
+
+            <div class="nd-auth-footer">
+                <p class="nd-auth-footer-text">Уже есть аккаунт?</p>
+                <a href="{% url 'login' %}" class="nd-auth-footer-link">Войти</a>
             </div>
         </div>
     </div>

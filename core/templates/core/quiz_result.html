@@ -1,15 +1,111 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Результат — {{ quiz.title }}{% endblock %}
 
 {% block content %}
-<div class="text-center mt-5">
-    <h1>Результат теста: {{ quiz.title }}</h1>
-    <div class="display-1 text-success my-4">
-        {{ score }} / {{ total }}
+<div class="nd-result">
+    <div class="nd-result-icon">
+        {% if percentage >= 80 %}
+            🏆
+        {% elif percentage >= 50 %}
+            👍
+        {% else %}
+            📚
+        {% endif %}
     </div>
-    <p class="fs-4">Правильных ответов</p>
+    <h1 class="nd-result-title">Результат теста: {{ quiz.title }}</h1>
+    <div class="nd-result-score">{{ score }}</div>
+    <div class="nd-result-total">/ {{ total }} правильных ответов</div>
+
     {% if user.is_authenticated %}
-        <p>Вы заработали <strong>{{ score|add:"0" }}</strong> баллов! (Начислено: {{ score }} * 10)</p>
+        <div class="nd-result-points">
+            {% if percentage >= 50 %}
+                Вы заработали {{ points_earned }} баллов!
+            {% else %}
+                Для получения баллов нужно набрать хотя бы 50% правильных ответов.
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="nd-result-points">
+            Войдите, чтобы сохранять результаты и получать баллы.
+        </div>
     {% endif %}
-    <a href="{% url 'quiz_list' %}" class="btn btn-primary mt-3">К списку тестов</a>
+
+    <div class="nd-result-stats">
+        <div class="nd-result-stat">
+            <div class="nd-result-stat-value">{{ percentage|floatformat:0 }}%</div>
+            <div class="nd-result-stat-label">Процент правильных</div>
+        </div>
+        <div class="nd-result-stat">
+            <div class="nd-result-stat-value">{{ total }}</div>
+            <div class="nd-result-stat-label">Всего вопросов</div>
+        </div>
+        {% if user.is_authenticated and percentage >= 50 %}
+            <div class="nd-result-stat">
+                <div class="nd-result-stat-value nd-points-positive">+{{ points_earned }}</div>
+                <div class="nd-result-stat-label">Баллов начислено</div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="nd-result-actions">
+        <a href="{% url 'quiz_list' %}" class="nd-btn nd-btn-secondary">← К списку тестов</a>
+        <a href="{% url 'quiz_detail' quiz.pk %}" class="nd-btn nd-btn-primary">Пройти ещё раз</a>
+    </div>
 </div>
+
+<!-- ========== НОВЫЙ БЛОК: РАЗБОР ОТВЕТОВ ========== -->
+{% if review_data %}
+<section class="nd-review-section">
+    <h2 class="nd-review-title">Разбор ответов</h2>
+    <p class="nd-review-subtitle">Посмотрите, где вы ошиблись, и узнайте правильные ответы</p>
+
+    <div class="nd-review-list">
+        {% for item in review_data %}
+        <div class="nd-review-card {% if item.is_correct %}nd-review-correct{% else %}nd-review-wrong{% endif %}">
+            <div class="nd-review-header">
+                <div class="nd-review-number">Вопрос {{ forloop.counter }}</div>
+                <div class="nd-review-status">
+                    {% if item.is_correct %}
+                        <span class="nd-review-badge nd-review-badge-success">✓ Верно</span>
+                    {% else %}
+                        <span class="nd-review-badge nd-review-badge-error">✗ Неверно</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="nd-review-question">{{ item.question.text }}</div>
+
+            {% if item.question.image %}
+                <img src="{{ item.question.image.url }}" alt="" class="nd-review-image">
+            {% endif %}
+
+            <div class="nd-review-answers">
+                {% for answer in item.question.answers.all %}
+                    <div class="nd-review-answer
+                        {% if answer.is_correct %}nd-review-answer-correct{% endif %}
+                        {% if answer == item.user_answer and not answer.is_correct %}nd-review-answer-user-wrong{% endif %}
+                    ">
+                        <span class="nd-review-answer-text">{{ answer.text }}</span>
+                        {% if answer.is_correct %}
+                            <span class="nd-review-answer-icon">✓ Правильный ответ</span>
+                        {% elif answer == item.user_answer %}
+                            <span class="nd-review-answer-icon">← Ваш ответ</span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                {% if not item.user_answer %}
+                    <div class="nd-review-answer nd-review-answer-skipped">
+                        <span class="nd-review-answer-text">Вы пропустили этот вопрос</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+<!-- ========== /РАЗБОР ОТВЕТОВ ========== -->
 {% endblock %}

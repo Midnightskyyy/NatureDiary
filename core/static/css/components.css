@@ -1,0 +1,386 @@
+/* ============================================================
+Nature Diary — Reusable Components
+============================================================ */
+/* ---------- Card ---------- */
+.nd-card {
+    background: var(--nd-surface);
+    border-radius: var(--nd-radius-lg);
+    border: 1px solid var(--nd-border);
+    overflow: hidden;
+    transition: box-shadow var(--nd-transition-base), transform var(--nd-transition-fast);
+}
+.nd-card:hover {
+    box-shadow: var(--nd-shadow-md);
+    transform: translateY(-2px);
+}
+.nd-card-header {
+    padding: var(--nd-space-5) var(--nd-space-6);
+    border-bottom: 1px solid var(--nd-border);
+}
+.nd-card-body { padding: var(--nd-space-6); }
+.nd-card-footer {
+    padding: var(--nd-space-5) var(--nd-space-6);
+    border-top: 1px solid var(--nd-border);
+}
+.nd-card-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    transition: transform var(--nd-transition-base);
+}
+.nd-card:hover .nd-card-image { transform: scale(1.05); }
+
+/* ---------- Badge ---------- */
+.nd-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--nd-space-1) var(--nd-space-3);
+    border-radius: var(--nd-radius-full);
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.nd-badge-primary,
+.nd-badge-success { background: var(--nd-badge-common-bg); color: var(--nd-badge-common-text); }
+.nd-badge-secondary,
+.nd-badge-warning { background: var(--nd-badge-rare-bg); color: var(--nd-badge-rare-text); }
+.nd-badge-accent,
+.nd-badge-info { background: var(--nd-badge-epic-bg); color: var(--nd-badge-epic-text); }
+.nd-badge-error {
+    background: var(--nd-error-bg);
+    color: var(--nd-error-dark);
+    border: 1px solid var(--nd-error-border);
+}
+.nd-badge-outline {
+    background: transparent;
+    border: 1px solid currentColor;
+    color: currentColor;
+}
+
+/* ---------- Buttons ----------
+Every variant declares its color in BOTH base and hover state,
+so no external rule can ever make text match the background. */
+.nd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--nd-space-2);
+    padding: var(--nd-space-3) var(--nd-space-6);
+    border-radius: var(--nd-radius-md);
+    font-family: var(--nd-font-body);
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-medium);
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background var(--nd-transition-fast), color var(--nd-transition-fast),
+                transform var(--nd-transition-fast), box-shadow var(--nd-transition-fast),
+                border-color var(--nd-transition-fast);
+    white-space: nowrap;
+}
+.nd-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--nd-shadow-sm);
+    text-decoration: none;
+}
+.nd-btn:active { transform: translateY(0); }
+.nd-btn:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+}
+.nd-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.nd-btn-primary {
+    background: var(--nd-green-btn);
+    color: var(--nd-text-inverse);
+}
+.nd-btn-primary:hover {
+    background: var(--nd-green-btn-hover);
+    color: var(--nd-text-inverse);
+}
+
+.nd-btn-secondary {
+    background: var(--nd-amber-btn);
+    color: var(--nd-text-inverse);
+}
+.nd-btn-secondary:hover {
+    background: var(--nd-amber-btn-hover);
+    color: var(--nd-text-inverse);
+}
+
+.nd-btn-success {
+    background: var(--nd-badge-common-bg);
+    color: var(--nd-badge-common-text);
+}
+.nd-btn-success:hover {
+    background: var(--nd-green-200);
+    color: var(--nd-badge-common-text);
+}
+
+.nd-btn-warning {
+    background: var(--nd-badge-rare-bg);
+    color: var(--nd-badge-rare-text);
+}
+.nd-btn-warning:hover {
+    background: var(--nd-amber-200);
+    color: var(--nd-badge-rare-text);
+}
+
+.nd-btn-error {
+    background: var(--nd-error-bg);
+    color: var(--nd-error-dark);
+    border: 1px solid var(--nd-error-border);
+}
+.nd-btn-error:hover {
+    background: var(--nd-error-bg);
+    color: var(--nd-error-dark);
+    border-color: var(--nd-error-dark);
+}
+
+.nd-btn-danger {
+    background: var(--nd-error);
+    color: #ffffff;
+}
+.nd-btn-danger:hover {
+    background: var(--nd-error-dark);
+    color: #ffffff;
+}
+
+.nd-btn-text {
+    background: transparent;
+    padding: var(--nd-space-2) var(--nd-space-4);
+    color: var(--nd-green-btn);
+}
+.nd-btn-text:hover {
+    background: var(--nd-hover-bg);
+    color: var(--nd-green-btn-hover);
+}
+
+.nd-btn-sm {
+    padding: var(--nd-space-2) var(--nd-space-4);
+    font-size: var(--nd-text-xs);
+}
+
+/* ---------- Form controls ---------- */
+.nd-form-control,
+.nd-form-select,
+.nd-auth-input {
+    width: 100%;
+    padding: var(--nd-space-3) var(--nd-space-4);
+    font-size: var(--nd-text-base);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-md);
+    background: var(--nd-surface);
+    color: var(--nd-text);
+    transition: border-color var(--nd-transition-fast), box-shadow var(--nd-transition-fast);
+}
+.nd-form-control:focus,
+.nd-form-select:focus,
+.nd-auth-input:focus {
+    border-color: var(--nd-green-btn);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(21 128 61 / 0.2);
+}
+.nd-form-control::placeholder,
+.nd-auth-input::placeholder {
+    color: var(--nd-text-subtle);
+}
+.nd-form-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24'%3E%3Cpath stroke='%234b5563' stroke-width='2' d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+}
+.nd-form-checkbox {
+    width: auto;
+    margin-right: var(--nd-space-2);
+    accent-color: var(--nd-green-btn);
+}
+.nd-form-checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nd-space-2);
+}
+.nd-form-checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: var(--nd-space-2);
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text);
+    cursor: pointer;
+    margin-bottom: 0;
+}
+
+/* ---------- Progress ring ---------- */
+.nd-progress-ring {
+    position: relative;
+    width: 64px;
+    height: 64px;
+}
+.nd-progress-ring svg { transform: rotate(-90deg); }
+.nd-progress-ring-bg {
+    fill: none;
+    stroke: var(--nd-gray-200);
+    stroke-width: 8;
+}
+.nd-progress-ring-fill {
+    fill: none;
+    stroke: var(--nd-green-btn);
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset var(--nd-transition-base);
+}
+
+/* ---------- Empty state ---------- */
+.nd-empty-state {
+    text-align: center;
+    padding: var(--nd-space-10) var(--nd-space-5);
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+}
+.nd-empty-state-icon {
+    font-size: 3rem;
+    margin-bottom: var(--nd-space-4);
+    display: block;
+}
+.nd-empty-state-title {
+    font-size: var(--nd-text-xl);
+    font-weight: var(--nd-weight-semibold);
+    margin: 0 0 var(--nd-space-2) 0;
+    color: var(--nd-text);
+}
+.nd-empty-state-desc {
+    color: var(--nd-text-muted);
+    font-size: var(--nd-text-sm);
+    margin: 0 0 var(--nd-space-5) 0;
+}
+.nd-empty-state-full { grid-column: 1 / -1; }
+
+/* ---------- Toast ---------- */
+.nd-toast {
+    position: fixed;
+    bottom: var(--nd-space-8);
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--nd-surface);
+    color: var(--nd-text);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    padding: var(--nd-space-5) var(--nd-space-6);
+    min-width: 280px;
+    max-width: 400px;
+    box-shadow: var(--nd-shadow-lg);
+    z-index: var(--nd-z-toast);
+    opacity: 0;
+    transition: transform var(--nd-transition-base), opacity var(--nd-transition-base);
+}
+.nd-toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+.nd-toast.success { border-left: 4px solid var(--nd-green-btn); }
+.nd-toast.error   { border-left: 4px solid var(--nd-error); }
+.nd-toast.warning { border-left: 4px solid var(--nd-amber-btn); }
+.nd-toast.info    { border-left: 4px solid var(--nd-info); }
+
+/* ---------- Skeleton ---------- */
+.nd-skeleton {
+    background: linear-gradient(90deg, var(--nd-gray-100) 25%, var(--nd-gray-200) 50%, var(--nd-gray-100) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite ease-in-out;
+    border-radius: var(--nd-radius-md);
+}
+@keyframes skeleton-loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* ---------- Discussion meta ---------- */
+.nd-discussion-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--nd-space-3);
+    margin-bottom: var(--nd-space-2);
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+}
+
+/* ---------- Avatar ---------- */
+.nd-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--nd-radius-full);
+    font-size: var(--nd-text-xs);
+    font-weight: var(--nd-weight-bold);
+    color: var(--nd-text-inverse);
+    background: var(--nd-gray-300);
+}
+.nd-avatar-sm { width: 24px; height: 24px; }
+.nd-avatar-md { width: 40px; height: 40px; }
+.nd-avatar-lg { width: 64px; height: 64px; font-size: var(--nd-text-xl); }
+.nd-avatar-xl { width: 120px; height: 120px; font-size: 3rem; }
+.nd-avatar.initial {
+    background: var(--nd-green-btn);
+    color: var(--nd-text-inverse);
+}
+
+/* ---------- Image fallback ---------- */
+.nd-image-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--nd-gray-100);
+    color: var(--nd-text-subtle);
+    font-size: 2rem;
+    width: 100%;
+    height: 100%;
+}
+.nd-image-fallback-sm { font-size: 1.5rem; }
+.nd-image-fallback-lg { font-size: 3rem; }
+
+/* ---------- Points ---------- */
+.nd-points-positive {
+    color: var(--nd-green-btn);
+    font-weight: var(--nd-weight-semibold);
+}
+.nd-points-negative {
+    color: var(--nd-error-dark);
+    font-weight: var(--nd-weight-semibold);
+}
+
+/* ---------- Hidden ---------- */
+.nd-hidden { display: none !important; }
+
+/* ---------- Dark theme contrast guards ---------- */
+[data-theme="dark"] .nd-btn-error,
+[data-theme="dark"] .nd-btn-error:hover,
+[data-theme="dark"] .nd-badge-error,
+[data-theme="dark"] .nd-points-negative {
+    color: var(--nd-error);
+}
+[data-theme="dark"] .nd-btn-danger {
+    background: var(--nd-error-dark);
+    color: #ffffff;
+}
+[data-theme="dark"] .nd-btn-danger:hover {
+    background: var(--nd-error);
+    color: #0f172a;
+}
+[data-theme="dark"] .nd-btn-text {
+    color: var(--nd-green-400);
+}
+[data-theme="dark"] .nd-btn-text:hover {
+    background: var(--nd-hover-bg);
+    color: var(--nd-green-300);
+}

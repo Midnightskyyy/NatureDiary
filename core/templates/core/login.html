@@ -1,16 +1,41 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Вход — Природный дневник{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-4">
-        <div class="card shadow">
-            <div class="card-body">
-                <h3 class="card-title text-center mb-4">Вход на сайт</h3>
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="btn btn-success w-100 mt-3">Войти</button>
-                </form>
+<div class="nd-auth-page">
+    <div class="nd-auth-container">
+        <div class="nd-auth-card">
+            <div class="nd-auth-header">
+                <div class="nd-auth-icon"><i data-lucide="log-in"></i></div>
+                <h1 class="nd-auth-title">Вход на сайт</h1>
+                <p class="nd-auth-subtitle">Добро пожаловать в Природный дневник!</p>
+            </div>
+
+            <form method="post" class="nd-auth-form">
+                {% csrf_token %}
+
+                <div class="nd-auth-form-group">
+                    <label for="id_username">Имя пользователя</label>
+                    <input type="text" name="username" id="id_username" class="nd-auth-input" placeholder="Логин" required>
+                </div>
+
+                <div class="nd-auth-form-group">
+                    <label for="id_password">Пароль</label>
+                    <input type="password" name="password" id="id_password" class="nd-auth-input" placeholder="Пароль" required>
+                </div>
+
+                {% if form.errors %}
+                    <div class="nd-auth-error">Неверное имя пользователя или пароль. Попробуйте ещё раз.</div>
+                {% endif %}
+
+                <button type="submit" class="nd-auth-btn">Войти</button>
+            </form>
+
+            <div class="nd-auth-footer">
+                <p class="nd-auth-footer-text">Нет аккаунта?</p>
+                <a href="{% url 'register' %}" class="nd-auth-footer-link">Зарегистрироваться</a>
             </div>
         </div>
     </div>

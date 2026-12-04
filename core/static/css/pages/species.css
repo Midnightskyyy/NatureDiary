@@ -1,0 +1,382 @@
+/* ============================================================
+Nature Diary — Species Detail Page Styles
+============================================================ */
+/* ---------- Breadcrumb ---------- */
+.nd-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: var(--nd-space-2);
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+    margin-bottom: var(--nd-space-6);
+}
+.nd-breadcrumb a,
+.nd-breadcrumb a:link,
+.nd-breadcrumb a:visited {
+    color: var(--nd-text-muted);
+    text-decoration: none;
+}
+.nd-breadcrumb a:hover {
+    color: var(--nd-green-btn);
+    text-decoration: none;
+}
+.nd-breadcrumb-separator { color: var(--nd-gray-400); }
+
+/* ---------- Hero ---------- */
+.nd-species-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--nd-space-8);
+    margin-bottom: var(--nd-space-10);
+}
+.nd-species-hero-image {
+    position: relative;
+    border-radius: var(--nd-radius-xl);
+    overflow: hidden;
+    background: var(--nd-gray-100);
+    aspect-ratio: 4 / 3;
+    min-height: 360px;
+}
+.nd-species-hero-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+/* Badge sits on a permanent black scrim over the photo —
+   text must stay white in BOTH themes */
+.nd-species-hero-badge {
+    position: absolute;
+    top: var(--nd-space-4);
+    right: var(--nd-space-4);
+    background: rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+    padding: var(--nd-space-2) var(--nd-space-4);
+    border-radius: var(--nd-radius-full);
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-medium);
+    backdrop-filter: blur(4px);
+}
+.nd-species-hero-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.nd-species-hero-name {
+    font-size: var(--nd-text-4xl);
+    font-weight: var(--nd-weight-bold);
+    color: var(--nd-text);
+    margin: 0 0 var(--nd-space-3) 0;
+}
+.nd-species-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nd-space-3);
+    margin-bottom: var(--nd-space-6);
+}
+.nd-species-hero-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nd-space-2);
+    padding: var(--nd-space-1) var(--nd-space-3);
+    background: var(--nd-surface-alt);
+    border-radius: var(--nd-radius-full);
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text);
+}
+.nd-species-hero-actions {
+    display: flex;
+    gap: var(--nd-space-3);
+    flex-wrap: wrap;
+}
+.nd-icon {
+    display: inline-block;
+    font-size: 1em;
+    line-height: 1;
+}
+
+/* ---------- Tabs ---------- */
+.nd-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nd-space-1);
+    border-bottom: 2px solid var(--nd-border);
+    margin-bottom: var(--nd-space-6);
+}
+.nd-tab {
+    padding: var(--nd-space-3) var(--nd-space-5);
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-family: var(--nd-font-body);
+    font-size: var(--nd-text-base);
+    font-weight: var(--nd-weight-medium);
+    color: var(--nd-text-muted);
+    cursor: pointer;
+    transition: color var(--nd-transition-fast), border-color var(--nd-transition-fast);
+    margin-bottom: -2px;
+}
+.nd-tab:hover { color: var(--nd-green-btn); }
+.nd-tab.active {
+    color: var(--nd-green-btn);
+    border-bottom-color: var(--nd-green-btn);
+}
+.nd-tab:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+    border-radius: var(--nd-radius-sm);
+}
+.nd-tab-panel {
+    display: none;
+    margin-bottom: var(--nd-space-8);
+}
+.nd-tab-panel.active {
+    display: block;
+    animation: nd-fade-in var(--nd-transition-base) both;
+}
+
+/* ---------- Info section ---------- */
+.nd-info-section {
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    padding: var(--nd-space-6);
+    margin-bottom: var(--nd-space-5);
+}
+.nd-info-section-title {
+    font-size: var(--nd-text-xl);
+    font-weight: var(--nd-weight-semibold);
+    color: var(--nd-text);
+    margin: 0 0 var(--nd-space-4) 0;
+}
+.nd-description {
+    font-size: var(--nd-text-base);
+    line-height: var(--nd-leading-relaxed);
+    color: var(--nd-text);
+}
+.nd-description p { margin-bottom: var(--nd-space-4); }
+.nd-description p:last-child { margin-bottom: 0; }
+
+/* ---------- Classification table ---------- */
+.nd-classification-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--nd-text-base);
+}
+.nd-classification-table th,
+.nd-classification-table td {
+    padding: var(--nd-space-3) var(--nd-space-4);
+    border: none;
+    border-bottom: 1px solid var(--nd-border);
+    vertical-align: top;
+    text-align: left;
+}
+.nd-classification-table th {
+    color: var(--nd-text-muted);
+    font-weight: var(--nd-weight-medium);
+    font-size: var(--nd-text-sm);
+}
+.nd-classification-table td:first-child {
+    width: 40%;
+    color: var(--nd-text-muted);
+    font-weight: var(--nd-weight-medium);
+}
+.nd-classification-table td:last-child { color: var(--nd-text); }
+.nd-classification-table tr:last-child td { border-bottom: none; }
+
+/* ---------- Range ---------- */
+.nd-range-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nd-space-2);
+}
+.nd-range-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nd-space-2);
+    padding: var(--nd-space-1) var(--nd-space-3);
+    background: var(--nd-badge-common-bg);
+    color: var(--nd-badge-common-text);
+    border-radius: var(--nd-radius-full);
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-medium);
+}
+
+/* ---------- Discussion ---------- */
+.nd-discussion { margin-top: var(--nd-space-10); }
+.nd-discussion-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--nd-space-5);
+    padding-bottom: var(--nd-space-4);
+    border-bottom: 1px solid var(--nd-border);
+}
+.nd-discussion-title {
+    font-size: var(--nd-text-2xl);
+    font-weight: var(--nd-weight-bold);
+    color: var(--nd-text);
+    margin: 0;
+}
+.nd-discussion-form {
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    padding: var(--nd-space-5);
+    margin-bottom: var(--nd-space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--nd-space-3);
+}
+.nd-discussion-form textarea {
+    width: 100%;
+    min-height: 100px;
+    resize: vertical;
+}
+.nd-discussion-form input[type="file"] { font-size: var(--nd-text-sm); }
+.nd-discussion-post {
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    padding: var(--nd-space-5);
+    margin-bottom: var(--nd-space-4);
+    scroll-margin-top: calc(var(--nd-navbar-height) + var(--nd-space-4));
+}
+.nd-discussion-post-header {
+    display: flex;
+    align-items: center;
+    gap: var(--nd-space-3);
+    margin-bottom: var(--nd-space-3);
+}
+.nd-discussion-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--nd-radius-full);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+.nd-discussion-author,
+.nd-discussion-author:link,
+.nd-discussion-author:visited {
+    font-size: var(--nd-text-base);
+    font-weight: var(--nd-weight-semibold);
+    color: var(--nd-text);
+    text-decoration: none;
+}
+.nd-discussion-author:hover {
+    color: var(--nd-green-btn);
+    text-decoration: none;
+}
+.nd-discussion-time {
+    margin-left: auto;
+    font-size: var(--nd-text-xs);
+    color: var(--nd-text-muted);
+}
+.nd-discussion-content {
+    padding-left: calc(40px + var(--nd-space-3));
+}
+.nd-discussion-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--nd-radius-md);
+    margin-bottom: var(--nd-space-3);
+}
+.nd-discussion-text {
+    font-size: var(--nd-text-base);
+    line-height: var(--nd-leading-relaxed);
+    color: var(--nd-text);
+    margin: 0 0 var(--nd-space-3) 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.nd-discussion-reply-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--nd-green-btn);
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-medium);
+    cursor: pointer;
+    text-decoration: none;
+}
+.nd-discussion-reply-btn:hover {
+    color: var(--nd-green-btn-hover);
+    text-decoration: underline;
+}
+.nd-discussion-reply-btn:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+    border-radius: var(--nd-radius-sm);
+}
+.nd-discussion-replies {
+    margin-top: var(--nd-space-4);
+    padding-top: var(--nd-space-4);
+    border-top: 1px dashed var(--nd-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--nd-space-3);
+}
+.nd-discussion-reply {
+    padding: var(--nd-space-3) var(--nd-space-4);
+    background: var(--nd-surface-alt);
+    border-radius: var(--nd-radius-md);
+    scroll-margin-top: calc(var(--nd-navbar-height) + var(--nd-space-4));
+}
+.nd-discussion-reply-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--nd-space-1);
+    font-size: var(--nd-text-sm);
+}
+.nd-discussion-reply-author {
+    font-weight: var(--nd-weight-semibold);
+    color: var(--nd-text);
+}
+.nd-discussion-reply-time {
+    font-size: var(--nd-text-xs);
+    color: var(--nd-text-muted);
+}
+.nd-discussion-reply-text {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text);
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* ---------- Dark theme ---------- */
+[data-theme="dark"] .nd-tab:hover,
+[data-theme="dark"] .nd-tab.active {
+    color: var(--nd-green-400);
+}
+[data-theme="dark"] .nd-tab.active {
+    border-bottom-color: var(--nd-green-400);
+}
+[data-theme="dark"] .nd-discussion-reply-btn { color: var(--nd-green-400); }
+[data-theme="dark"] .nd-discussion-reply-btn:hover { color: var(--nd-green-300); }
+[data-theme="dark"] .nd-discussion-author:hover { color: var(--nd-green-400); }
+[data-theme="dark"] .nd-breadcrumb a:hover { color: var(--nd-green-400); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 992px) {
+    .nd-species-hero {
+        grid-template-columns: 1fr;
+        gap: var(--nd-space-5);
+    }
+    .nd-species-hero-image { min-height: auto; }
+    .nd-species-hero-name { font-size: var(--nd-text-3xl); }
+}
+@media (max-width: 768px) {
+    .nd-discussion-content { padding-left: 0; }
+    .nd-discussion-post-header { flex-wrap: wrap; }
+    .nd-discussion-time {
+        margin-left: 0;
+        width: 100%;
+    }
+    .nd-species-hero-image {
+        aspect-ratio: auto;
+        min-height: 240px;
+    }
+    .nd-species-hero-name { font-size: var(--nd-text-2xl); }
+}

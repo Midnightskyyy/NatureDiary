@@ -1,0 +1,88 @@
+/* ============================================================
+Nature Diary — Collections Page Styles
+============================================================ */
+.nd-collections-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--nd-space-5);
+}
+
+.nd-collection-card,
+.nd-collection-card:link,
+.nd-collection-card:visited {
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    overflow: hidden;
+    transition: transform var(--nd-transition-base), box-shadow var(--nd-transition-base);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+}
+
+.nd-collection-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--nd-shadow-lg);
+    text-decoration: none;
+    color: inherit;
+}
+
+.nd-collection-card:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+}
+
+.nd-collection-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    background: var(--nd-gray-100);
+    overflow: hidden;
+}
+
+.nd-collection-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.nd-collection-body {
+    padding: var(--nd-space-5);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.nd-collection-title {
+    font-size: var(--nd-text-xl);
+    font-weight: var(--nd-weight-semibold);
+    color: var(--nd-text);
+    margin: 0 0 var(--nd-space-2) 0;
+}
+
+.nd-collection-desc {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+    line-height: var(--nd-leading-relaxed);
+    margin-bottom: var(--nd-space-4);
+    flex: 1;
+}
+
+.nd-collection-footer {
+    margin-top: auto;
+}
+
+.nd-collection-footer .nd-btn {
+    pointer-events: none;
+}
+
+@media (max-width: 992px) {
+    .nd-collections-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+    .nd-collections-grid { grid-template-columns: 1fr; }
+}

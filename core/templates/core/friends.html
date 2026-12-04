@@ -1,40 +1,69 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Друзья — Природный дневник{% endblock %}
 
 {% block content %}
-<h2>Мои друзья ({{ my_friends.count }})</h2>
-<div class="row mb-5">
-    {% for friend in my_friends %}
-        <div class="col-md-3 mb-2">
-            <div class="card text-center h-100">
-                <div class="card-body">
-                    <h5 class="card-title">{{ friend.user.username }}</h5>
-                    <p class="text-muted">Баллы: {{ friend.points }}</p>
-                    <!-- НОВАЯ КНОПКА -->
-                    <a href="{% url 'chat_view' friend.user.id %}" class="btn btn-sm btn-success mt-2">Написать 💬</a>
-                </div>
-            </div>
+<section class="nd-section">
+    <div class="nd-section-header">
+        <div>
+            <h2 class="nd-section-title">Мои друзья</h2>
+            <p class="nd-text-muted nd-text-sm">Всего: {{ my_friends|length }}</p>
         </div>
-    {% empty %}
-        <p>У вас пока нет друзей. Найдите единомышленников ниже!</p>
-    {% endfor %}
-</div>
+        <a href="{% url 'notifications' %}" class="nd-btn nd-btn-secondary">Запросы в друзья</a>
+    </div>
 
-<hr>
-<h2>Все пользователи</h2>
-<div class="row">
-    {% for u in users %}
-        {% if u.profile not in my_friends %}
-            <div class="col-md-3 mb-2">
-                <div class="card text-center h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ u.username }}</h5>
-                        <p class="text-muted">Баллы: {{ u.profile.points }}</p>
-                        <a href="{% url 'add_friend' u.id %}" class="btn btn-sm btn-outline-success">Добавить в друзья</a>
-<a href="{% url 'chat_view' u.id %}" class="btn btn-sm btn-outline-primary mt-1">Написать 💬</a>
+    <div class="nd-friends-grid">
+        {% for f in my_friends %}
+            <a href="{% url 'user_profile' f.user.username %}" class="nd-friend-card">
+                {% if f.user.profile.avatar %}
+                    <img src="{{ f.user.profile.avatar.url }}" alt="{{ f.user.username }}" class="nd-friend-avatar">
+                {% else %}
+                    <div class="nd-friend-avatar nd-avatar nd-avatar-lg initial">
+                        {{ f.user.username|first|upper }}
                     </div>
-                </div>
+                {% endif %}
+                <p class="nd-friend-name">{{ f.user.username }}</p>
+                <p class="nd-text-xs nd-text-muted">{{ f.points|default:0 }} баллов</p>
+            </a>
+        {% empty %}
+            <div class="nd-empty-state nd-empty-state-full">
+                <span class="nd-empty-state-icon">👥</span>
+                <h3 class="nd-empty-state-title">Пока нет друзей</h3>
+                <p class="nd-empty-state-desc">Найдите единомышленников в списке ниже.</p>
             </div>
-        {% endif %}
-    {% endfor %}
-</div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="nd-section">
+    <div class="nd-section-header">
+        <h2 class="nd-section-title">Все пользователи</h2>
+    </div>
+
+    <div class="nd-friends-grid">
+        {% for u in users %}
+            {% if u.id not in my_friend_ids %}
+                <div class="nd-friend-card">
+                    {% if u.profile.avatar %}
+                        <img src="{{ u.profile.avatar.url }}" alt="{{ u.username }}" class="nd-friend-avatar">
+                    {% else %}
+                        <div class="nd-friend-avatar nd-avatar nd-avatar-lg initial">
+                            {{ u.username|first|upper }}
+                        </div>
+                    {% endif %}
+                    <p class="nd-friend-name">{{ u.username }}</p>
+                    <p class="nd-text-xs nd-text-muted">{{ u.profile.points|default:0 }} баллов</p>
+                    <a href="{% url 'send_friend_request' u.id %}" class="nd-btn nd-btn-primary nd-btn-sm nd-mt-2">Добавить в друзья</a>
+                </div>
+            {% endif %}
+        {% empty %}
+            <div class="nd-empty-state nd-empty-state-full">
+                <span class="nd-empty-state-icon">🔍</span>
+                <h3 class="nd-empty-state-title">Пока никого нет</h3>
+                <p class="nd-empty-state-desc">Загляните позже — сообщество растёт.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

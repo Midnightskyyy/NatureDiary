@@ -1,0 +1,197 @@
+/* ============================================================
+Nature Diary — Reset & Base Styles
+============================================================ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    -moz-tab-size: 4;
+    tab-size: 4;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: var(--nd-font-body);
+    font-size: var(--nd-text-base);
+    line-height: var(--nd-leading-normal);
+    color: var(--nd-text);
+    background-color: var(--nd-bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--nd-font-display);
+    font-weight: var(--nd-weight-bold);
+    line-height: var(--nd-leading-tight);
+    margin-top: 0;
+    margin-bottom: var(--nd-space-4);
+    color: var(--nd-text);
+}
+h1 { font-size: var(--nd-text-4xl); }
+h2 { font-size: var(--nd-text-3xl); }
+h3 { font-size: var(--nd-text-2xl); }
+h4 { font-size: var(--nd-text-xl); }
+h5 { font-size: var(--nd-text-lg); }
+h6 { font-size: var(--nd-text-base); }
+
+p {
+    margin-top: 0;
+    margin-bottom: var(--nd-space-4);
+}
+
+/* ---------- Links ---------- */
+a:not([class]) {
+    color: var(--nd-green-btn, var(--nd-green-700));
+    text-decoration: none;
+    transition: color var(--nd-transition-fast);
+}
+a:not([class]):hover {
+    color: var(--nd-green-btn-hover, var(--nd-green-800));
+    text-decoration: underline;
+}
+a:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+    border-radius: var(--nd-radius-sm);
+}
+
+/* ---------- Lists ----------
+   СКРЫТЫЙ ОТСТУП УСТРАНЁН: раньше li имел margin-bottom: 8px,
+   из-за чего элементы навбара смещались вверх относительно центра. */
+ul, ol {
+    margin-top: 0;
+    margin-bottom: var(--nd-space-4);
+    padding-left: var(--nd-space-6);
+}
+li {
+    margin: 0;
+    padding: 0;
+}
+
+/* ---------- Media ---------- */
+img, picture, video, canvas, svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+/* ---------- Forms ----------
+   СКРЫТЫЕ ОТСТУПЫ УСТРАНЕНЫ: браузерные padding у button
+   и margin у form больше не влияют на выравнивание. */
+form {
+    margin: 0;
+    padding: 0;
+}
+
+button, input, optgroup, select, textarea {
+    font-family: inherit;
+    font-size: 100%;
+    margin: 0;
+}
+
+button {
+    padding: 0;
+    line-height: 1;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    text-transform: none;
+}
+[type='button'], [type='reset'], [type='submit'] {
+    cursor: pointer;
+    -webkit-appearance: button;
+}
+button:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+    border-radius: var(--nd-radius-sm);
+}
+
+input, select, textarea {
+    background-color: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-md);
+    color: var(--nd-text);
+    padding: var(--nd-space-3) var(--nd-space-4);
+    width: 100%;
+    line-height: var(--nd-leading-normal);
+    transition: border-color var(--nd-transition-fast), box-shadow var(--nd-transition-fast);
+}
+input:focus, select:focus, textarea:focus {
+    border-color: var(--nd-green-btn, var(--nd-green-700));
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(21 128 61 / 0.2);
+}
+
+label {
+    display: block;
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-medium);
+    color: var(--nd-text);
+    margin-bottom: var(--nd-space-2);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* ---------- Tables ---------- */
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+th, td {
+    border: 1px solid var(--nd-border);
+    padding: var(--nd-space-3) var(--nd-space-4);
+    text-align: left;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid var(--nd-border);
+    margin: var(--nd-space-8) 0;
+}
+
+/* ---------- Skip link ---------- */
+.skip-link {
+    position: absolute;
+    top: -100%;
+    left: 0;
+    background: var(--nd-green-btn, var(--nd-green-700));
+    color: var(--nd-text-inverse);
+    padding: var(--nd-space-3) var(--nd-space-4);
+    z-index: var(--nd-z-modal);
+    text-decoration: none;
+    border-radius: 0 0 var(--nd-radius-md) 0;
+}
+.skip-link:focus { top: 0; }
+.skip-link:hover { color: var(--nd-text-inverse); text-decoration: none; }
+
+/* ---------- Utilities ---------- */
+.sr-only,
+.icon-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+.text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

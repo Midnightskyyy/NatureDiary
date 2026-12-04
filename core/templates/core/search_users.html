@@ -1,25 +1,34 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Поиск: {{ query }} — Природный дневник{% endblock %}
 
 {% block content %}
-<h2>Результаты поиска по пользователям: "{{ query }}"</h2>
-<div class="row">
+<div class="nd-page-header">
+    <div>
+        <h1 class="nd-page-title">Результаты поиска по пользователям</h1>
+        <p class="nd-page-subtitle">По запросу: "{{ query }}"</p>
+    </div>
+</div>
+
+<div class="nd-friends-grid nd-stagger">
     {% for u in results %}
-        <div class="col-md-3 mb-3">
-            <div class="card text-center h-100">
-                <div class="card-body">
-                    {% if u.profile.avatar %}
-                        <img src="{{ u.profile.avatar.url }}" class="rounded-circle mb-2" width="80" height="80">
-                    {% else %}
-                        <img src="https://ui-avatars.com/api/?name={{ u.username }}&background=6c757d&color=fff&size=80" class="rounded-circle mb-2" width="80" height="80">
-                    {% endif %}
-                    <h5 class="card-title">{{ u.username }}</h5>
-                    <p class="text-muted">Баллы: {{ u.profile.points }}</p>
-                    <a href="{% url 'user_profile' u.username %}" class="btn btn-sm btn-outline-success">Профиль</a>
+        <a href="{% url 'user_profile' u.username %}" class="nd-friend-card nd-animate-fade-up">
+            {% if u.profile.avatar %}
+                <img src="{{ u.profile.avatar.url }}" alt="{{ u.username }}" class="nd-friend-avatar">
+            {% else %}
+                <div class="nd-friend-avatar nd-avatar nd-avatar-lg initial">
+                    {{ u.username|first|upper }}
                 </div>
-            </div>
-        </div>
+            {% endif %}
+            <p class="nd-friend-name">{{ u.username }}</p>
+            <p class="nd-text-xs nd-text-muted">Баллы: {{ u.profile.points }}</p>
+        </a>
     {% empty %}
-        <p>Ничего не найдено.</p>
+        <div class="nd-empty-state nd-empty-state-full">
+            <span class="nd-empty-state-icon">🔍</span>
+            <h3 class="nd-empty-state-title">Ничего не найдено</h3>
+        </div>
     {% endfor %}
 </div>
 {% endblock %}

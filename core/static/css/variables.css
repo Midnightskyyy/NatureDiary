@@ -1,0 +1,334 @@
+/* ============================================================
+Nature Diary — Design Tokens
+============================================================ */
+:root {
+    /* ---------- Brand / Primary (Forest Green) ---------- */
+    --nd-green-50:  #f0fdf4;
+    --nd-green-100: #dcfce7;
+    --nd-green-200: #bbf7d0;
+    --nd-green-300: #86efac;
+    --nd-green-400: #4ade80;
+    --nd-green-500: #22c55e;
+    --nd-green-600: #16a34a;
+    --nd-green-700: #15803d;
+    --nd-green-800: #166534;
+    --nd-green-900: #14532d;
+
+    /* ---------- Secondary (Amber / Sunshine) ---------- */
+    --nd-amber-50:  #fffbeb;
+    --nd-amber-100: #fef3c7;
+    --nd-amber-200: #fde68a;
+    --nd-amber-300: #fcd34d;
+    --nd-amber-400: #fbbf24;
+    --nd-amber-500: #f59e0b;
+    --nd-amber-600: #d97706;
+    --nd-amber-700: #b45309;
+    --nd-amber-800: #92400e;
+
+    /* ---------- Accent (Sky / Water) ---------- */
+    --nd-sky-50:  #f0f9ff;
+    --nd-sky-100: #e0f2fe;
+    --nd-sky-200: #bae6fd;
+    --nd-sky-300: #7dd3fc;
+    --nd-sky-400: #38bdf8;
+    --nd-sky-500: #0ea5e9;
+    --nd-sky-600: #0284c7;
+    --nd-sky-700: #0369a1;
+
+    /* ---------- Semantic ---------- */
+    --nd-success:    var(--nd-green-600);
+    --nd-warning:    var(--nd-amber-500);
+    --nd-error:      #ef4444;
+    --nd-error-dark: #dc2626;
+    --nd-info:       var(--nd-sky-500);
+
+    /* ---------- Neutrals ---------- */
+    --nd-gray-50:  #f9fafb;
+    --nd-gray-100: #f3f4f6;
+    --nd-gray-200: #e5e7eb;
+    --nd-gray-300: #d1d5db;
+    --nd-gray-400: #9ca3af;
+    --nd-gray-500: #6b7280;
+    --nd-gray-600: #4b5563;
+    --nd-gray-700: #374151;
+    --nd-gray-800: #1f2937;
+    --nd-gray-900: #111827;
+
+    /* ---------- Semantic aliases ---------- */
+    --nd-bg:            var(--nd-gray-50);
+    --nd-surface:       #ffffff;
+    --nd-surface-alt:   var(--nd-gray-100);
+    --nd-text:          var(--nd-gray-800);
+    --nd-text-muted:    var(--nd-gray-600);
+    --nd-text-subtle:   var(--nd-gray-500);
+    --nd-text-inverse:  #ffffff;
+    --nd-border:        var(--nd-gray-200);
+    --nd-border-strong: var(--nd-gray-300);
+
+    /* ---------- Contrast-safe action colors ---------- */
+    --nd-green-btn:       var(--nd-green-700);
+    --nd-green-btn-hover: var(--nd-green-800);
+    --nd-amber-btn:       var(--nd-amber-700);
+    --nd-amber-btn-hover: var(--nd-amber-800);
+
+    /* ---------- Contrast-safe badges ---------- */
+    --nd-badge-common-bg:      var(--nd-green-100);
+    --nd-badge-common-text:    var(--nd-green-700);
+    --nd-badge-rare-bg:        var(--nd-amber-100);
+    --nd-badge-rare-text:      var(--nd-amber-700);
+    --nd-badge-epic-bg:        var(--nd-sky-100);
+    --nd-badge-epic-text:      var(--nd-sky-700);
+    --nd-badge-legendary-bg:   #f3e8ff;
+    --nd-badge-legendary-text: #6d28d9;
+
+    /* ---------- Error / Warning surfaces ---------- */
+    --nd-error-bg:       #fef2f2;
+    --nd-error-border:   #fecaca;
+    --nd-warning-bg:     #fffbeb;
+    --nd-warning-border: #fde68a;
+
+    /* ---------- Hover / Active surfaces ---------- */
+    --nd-hover-bg:  var(--nd-green-50);
+    --nd-active-bg: var(--nd-green-100);
+
+    /* ---------- Typography ---------- */
+    --nd-font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    --nd-font-body:    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --nd-font-mono:    'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+
+    --nd-text-xs:   0.75rem;
+    --nd-text-sm:   0.875rem;
+    --nd-text-base: 1rem;
+    --nd-text-lg:   1.125rem;
+    --nd-text-xl:   1.25rem;
+    --nd-text-2xl:  1.5rem;
+    --nd-text-3xl:  1.875rem;
+    --nd-text-4xl:  2.25rem;
+    --nd-text-5xl:  3rem;
+
+    --nd-leading-tight:   1.25;
+    --nd-leading-normal:  1.5;
+    --nd-leading-relaxed: 1.75;
+
+    --nd-weight-normal:   400;
+    --nd-weight-medium:   500;
+    --nd-weight-semibold: 600;
+    --nd-weight-bold:     700;
+
+    /* ---------- Spacing ---------- */
+    --nd-space-1:  4px;
+    --nd-space-2:  8px;
+    --nd-space-3:  12px;
+    --nd-space-4:  16px;
+    --nd-space-5:  24px;
+    --nd-space-6:  32px;
+    --nd-space-8:  48px;
+    --nd-space-10: 64px;
+    --nd-space-12: 96px;
+
+    /* ---------- Radii ---------- */
+    --nd-radius-sm:   6px;
+    --nd-radius-md:   10px;
+    --nd-radius-lg:   16px;
+    --nd-radius-xl:   24px;
+    --nd-radius-full: 9999px;
+
+    /* ---------- Shadows ---------- */
+    --nd-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --nd-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    --nd-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.10), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+    --nd-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.06);
+    --nd-shadow-green: 0 8px 24px -8px rgb(22 163 74 / 0.35);
+
+    /* ---------- Transitions ---------- */
+    --nd-transition-fast:   150ms ease;
+    --nd-transition-base:   250ms ease;
+    --nd-transition-slow:   400ms ease;
+    --nd-transition-bounce: 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* ---------- Z-index ---------- */
+    --nd-z-dropdown: 1000;
+    --nd-z-sticky:   1020;
+    --nd-z-fixed:    1030;
+    --nd-z-modal:    1040;
+    --nd-z-toast:    1050;
+
+    /* ---------- Layout ---------- */
+    --nd-container-max: 1200px;
+    --nd-navbar-height: 64px;
+    --nd-footer-height: 72px;
+}
+
+/* ============================================================
+Dark Theme
+============================================================ */
+[data-theme="dark"] {
+    --nd-bg:            #0f172a;
+    --nd-surface:       #1e293b;
+    --nd-surface-alt:   #334155;
+    --nd-text:          #f1f5f9;
+    --nd-text-muted:    #94a3b8;
+    --nd-text-subtle:   #64748b;
+    --nd-text-inverse:  #0f172a;
+    --nd-border:        #334155;
+    --nd-border-strong: #475569;
+
+    --nd-green-50:  #052e16;
+    --nd-green-100: #0f4d22;
+    --nd-green-200: #1a6b2e;
+    --nd-green-300: #25893a;
+    --nd-green-400: #3aa846;
+    --nd-green-500: #4ade80;
+    --nd-green-600: #22c55e;
+    --nd-green-700: #16a34a;
+    --nd-green-800: #15803d;
+    --nd-green-900: #166534;
+
+    --nd-amber-50:  #3d2e00;
+    --nd-amber-100: #5c4700;
+    --nd-amber-200: #7a5f00;
+    --nd-amber-300: #987700;
+    --nd-amber-400: #b68f00;
+    --nd-amber-500: #d4a700;
+    --nd-amber-600: #f59e0b;
+    --nd-amber-700: #fbbf24;
+    --nd-amber-800: #fcd34d;
+
+    --nd-sky-50:  #002e3d;
+    --nd-sky-100: #00475a;
+    --nd-sky-200: #005f77;
+    --nd-sky-300: #007794;
+    --nd-sky-400: #008fb1;
+    --nd-sky-500: #0ea5e9;
+    --nd-sky-600: #38bdf8;
+    --nd-sky-700: #7dd3fc;
+
+    --nd-success:    var(--nd-green-500);
+    --nd-warning:    var(--nd-amber-500);
+    --nd-error:      #f87171;
+    --nd-error-dark: #ef4444;
+    --nd-info:       var(--nd-sky-500);
+
+    --nd-gray-50:  #0f172a;
+    --nd-gray-100: #1e293b;
+    --nd-gray-200: #334155;
+    --nd-gray-300: #475569;
+    --nd-gray-400: #64748b;
+    --nd-gray-500: #94a3b8;
+    --nd-gray-600: #cbd5e1;
+    --nd-gray-700: #e2e8f0;
+    --nd-gray-800: #f1f5f9;
+    --nd-gray-900: #f8fafc;
+
+    --nd-green-btn:       var(--nd-green-500);
+    --nd-green-btn-hover: var(--nd-green-400);
+    --nd-amber-btn:       var(--nd-amber-500);
+    --nd-amber-btn-hover: var(--nd-amber-400);
+
+    --nd-badge-common-bg:      #14532d;
+    --nd-badge-common-text:    #86efac;
+    --nd-badge-rare-bg:        #78350f;
+    --nd-badge-rare-text:      #fde68a;
+    --nd-badge-epic-bg:        #0c4a6e;
+    --nd-badge-epic-text:      #bae6fd;
+    --nd-badge-legendary-bg:   #4c1d95;
+    --nd-badge-legendary-text: #e9d5ff;
+
+    --nd-error-bg:       #450a0a;
+    --nd-error-border:   #7f1d1d;
+    --nd-warning-bg:     #451a03;
+    --nd-warning-border: #78350f;
+
+    --nd-hover-bg:  #334155;
+    --nd-active-bg: #475569;
+
+    --nd-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --nd-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+    --nd-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+    --nd-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.4);
+    --nd-shadow-green: 0 8px 24px -8px rgb(34 197 94 / 0.35);
+}
+
+/* ---------- OS preference (only when no explicit theme) ---------- */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]):not([data-theme="dark"]) {
+        --nd-bg:            #0f172a;
+        --nd-surface:       #1e293b;
+        --nd-surface-alt:   #334155;
+        --nd-text:          #f1f5f9;
+        --nd-text-muted:    #94a3b8;
+        --nd-text-subtle:   #64748b;
+        --nd-text-inverse:  #0f172a;
+        --nd-border:        #334155;
+        --nd-border-strong: #475569;
+
+        --nd-green-50:  #052e16;
+        --nd-green-100: #0f4d22;
+        --nd-green-200: #1a6b2e;
+        --nd-green-300: #25893a;
+        --nd-green-400: #3aa846;
+        --nd-green-500: #4ade80;
+        --nd-green-600: #22c55e;
+        --nd-green-700: #16a34a;
+        --nd-green-800: #15803d;
+        --nd-green-900: #166534;
+
+        --nd-amber-50:  #3d2e00;
+        --nd-amber-100: #5c4700;
+        --nd-amber-200: #7a5f00;
+        --nd-amber-300: #987700;
+        --nd-amber-400: #b68f00;
+        --nd-amber-500: #d4a700;
+        --nd-amber-600: #f59e0b;
+        --nd-amber-700: #fbbf24;
+        --nd-amber-800: #fcd34d;
+
+        --nd-sky-50:  #002e3d;
+        --nd-sky-100: #00475a;
+        --nd-sky-200: #005f77;
+        --nd-sky-300: #007794;
+        --nd-sky-400: #008fb1;
+        --nd-sky-500: #0ea5e9;
+        --nd-sky-600: #38bdf8;
+        --nd-sky-700: #7dd3fc;
+
+        --nd-success:    var(--nd-green-500);
+        --nd-warning:    var(--nd-amber-500);
+        --nd-error:      #f87171;
+        --nd-error-dark: #ef4444;
+        --nd-info:       var(--nd-sky-500);
+
+        --nd-gray-50:  #0f172a;
+        --nd-gray-100: #1e293b;
+        --nd-gray-200: #334155;
+        --nd-gray-300: #475569;
+        --nd-gray-400: #64748b;
+        --nd-gray-500: #94a3b8;
+        --nd-gray-600: #cbd5e1;
+        --nd-gray-700: #e2e8f0;
+        --nd-gray-800: #f1f5f9;
+        --nd-gray-900: #f8fafc;
+
+        --nd-green-btn:       var(--nd-green-500);
+        --nd-green-btn-hover: var(--nd-green-400);
+        --nd-amber-btn:       var(--nd-amber-500);
+        --nd-amber-btn-hover: var(--nd-amber-400);
+
+        --nd-badge-common-bg:      #14532d;
+        --nd-badge-common-text:    #86efac;
+        --nd-badge-rare-bg:        #78350f;
+        --nd-badge-rare-text:      #fde68a;
+        --nd-badge-epic-bg:        #0c4a6e;
+        --nd-badge-epic-text:      #bae6fd;
+        --nd-badge-legendary-bg:   #4c1d95;
+        --nd-badge-legendary-text: #e9d5ff;
+
+        --nd-error-bg:       #450a0a;
+        --nd-error-border:   #7f1d1d;
+        --nd-warning-bg:     #451a03;
+        --nd-warning-border: #78350f;
+
+        --nd-hover-bg:  #334155;
+        --nd-active-bg: #475569;
+    }
+}

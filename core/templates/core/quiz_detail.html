@@ -1,27 +1,101 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ quiz.title }} — Природный дневник{% endblock %}
 
 {% block content %}
-<h2>{{ quiz.title }}</h2>
-<form method="post">
+<div class="nd-quiz-header">
+    <h1 class="nd-quiz-title">{{ quiz.title }}</h1>
+    <div class="nd-quiz-progress">
+        <div class="nd-progress-bar">
+            <div class="nd-progress-fill" id="quiz-progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="nd-progress-text" id="quiz-progress-text">Вопрос 1 из {{ questions|length }}</div>
+    </div>
+</div>
+
+<form method="post" id="quiz-form">
     {% csrf_token %}
+
     {% for question in questions %}
-        <div class="card mb-3">
-            <div class="card-header">
-                Вопрос {{ forloop.counter }}
+        <div class="nd-question-card" data-question="{{ forloop.counter }}" {% if not forloop.first %}style="display: none;"{% endif %}>
+            <div class="nd-question-header">
+                <span class="nd-question-number">Вопрос {{ forloop.counter }} из {{ questions|length }}</span>
             </div>
-            <div class="card-body">
-                <h5 class="card-title">{{ question.text }}</h5>
+
+            <h2 class="nd-question-text">{{ question.text }}</h2>
+
+            {% if question.image %}
+                <img src="{{ question.image.url }}" alt="" class="nd-question-image">
+            {% endif %}
+
+            <div class="nd-answers">
                 {% for answer in question.answers.all %}
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="answer_{{ answer.id }}" value="{{ answer.id }}" required>
-                        <label class="form-check-label" for="answer_{{ answer.id }}">
-                            {{ answer.text }}
-                        </label>
-                    </div>
+                    <label class="nd-answer">
+                        <input type="radio" name="question_{{ question.id }}" value="{{ answer.id }}" required>
+                        <span class="nd-answer-text">{{ answer.text }}</span>
+                    </label>
                 {% endfor %}
             </div>
         </div>
     {% endfor %}
-    <button type="submit" class="btn btn-success btn-lg">Завершить тест</button>
+
+    <div class="nd-quiz-nav">
+        <button type="button" class="nd-btn nd-btn-secondary" id="quiz-prev-btn" disabled>← Назад</button>
+        <button type="button" class="nd-btn nd-btn-primary" id="quiz-next-btn">Далее →</button>
+        <button type="submit" class="nd-btn nd-btn-primary" id="quiz-submit-btn" style="display: none;">Завершить тест</button>
+    </div>
 </form>
+
+<a href="{% url 'quiz_list' %}" class="nd-btn nd-btn-text nd-mt-4">Отмена</a>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const questions = document.querySelectorAll('.nd-question-card');
+    const totalQuestions = questions.length;
+    let currentQuestion = 0;
+
+    const prevBtn = document.getElementById('quiz-prev-btn');
+    const nextBtn = document.getElementById('quiz-next-btn');
+    const submitBtn = document.getElementById('quiz-submit-btn');
+    const progressFill = document.getElementById('quiz-progress-fill');
+    const progressText = document.getElementById('quiz-progress-text');
+
+    function updateQuestion() {
+        questions.forEach((q, idx) => {
+            q.style.display = idx === currentQuestion ? 'block' : 'none';
+        });
+        prevBtn.disabled = currentQuestion === 0;
+        if (currentQuestion === totalQuestions - 1) {
+            nextBtn.style.display = 'none';
+            submitBtn.style.display = 'inline-flex';
+        } else {
+            nextBtn.style.display = 'inline-flex';
+            submitBtn.style.display = 'none';
+        }
+        const progress = ((currentQuestion + 1) / totalQuestions) * 100;
+        progressFill.style.width = progress + '%';
+        progressText.textContent = `Вопрос ${currentQuestion + 1} из ${totalQuestions}`;
+    }
+
+    prevBtn.addEventListener('click', () => {
+        if (currentQuestion > 0) { currentQuestion--; updateQuestion(); }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        const currentQ = questions[currentQuestion];
+        const selected = currentQ.querySelector('input[type="radio"]:checked');
+        if (!selected) {
+            currentQ.style.animation = 'nd-shake 0.3s ease-in-out';
+            setTimeout(() => currentQ.style.animation = '', 300);
+            return;
+        }
+        if (currentQuestion < totalQuestions - 1) { currentQuestion++; updateQuestion(); }
+    });
+
+    updateQuestion();
+})();
+</script>
 {% endblock %}

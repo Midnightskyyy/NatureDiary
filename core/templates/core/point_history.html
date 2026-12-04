@@ -1,21 +1,40 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}История баллов — Природный дневник{% endblock %}
+
 {% block content %}
-<h2>История баллов</h2>
-<p>Всего баллов: <strong>{{ total_points }}</strong></p>
-<table class="table">
-    <thead>
-        <tr><th>Причина</th><th>Баллы</th><th>Дата</th></tr>
-    </thead>
-    <tbody>
-        {% for h in history %}
+<div class="nd-page-header">
+    <div>
+        <h1 class="nd-page-title">История баллов</h1>
+        <p class="nd-page-subtitle">Всего баллов: {{ total_points }}</p>
+    </div>
+</div>
+
+<div class="nd-info-section">
+    <table class="nd-classification-table">
+        <thead>
             <tr>
-                <td>{{ h.reason }}</td>
-                <td>{{ h.points }}</td>
-                <td>{{ h.created_at|date:"d M Y H:i" }}</td>
+                <th>Причина</th>
+                <th>Баллы</th>
+                <th>Дата</th>
             </tr>
-        {% empty %}
-            <tr><td colspan="3">История пуста.</td></tr>
-        {% endfor %}
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            {% for h in history %}
+                <tr>
+                    <td>{{ h.reason }}</td>
+                    <td class="{% if h.points > 0 %}nd-points-positive{% else %}nd-points-negative{% endif %}">
+                        {% if h.points > 0 %}+{% endif %}{{ h.points }}
+                    </td>
+                    <td><time datetime="{{ h.created_at|date:'c' }}">{{ h.created_at|date:"d M Y H:i" }}</time></td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--nd-text-muted);">История пуста</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% endblock %}

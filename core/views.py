@@ -5,12 +5,11 @@ from django.contrib.auth.models import User
 from django.contrib.auth import login
 from django.db.models import Q
 from django.core.paginator import Paginator
-
 from .models import (
     Species, Category, Quiz, Question, Answer,
     Observation, Achievement, UserAchievement,
     Chat, Message, DiscussionPost, PointHistory,
-    Collection, QuizResult, FriendRequest, Classification   
+    Collection, QuizResult, FriendRequest, Classification
 )
 from .forms import (
     ObservationForm, SpeciesCreateForm, DiscussionPostForm,
@@ -22,7 +21,10 @@ def add_points(user, points, reason, observation=None, quiz=None):
     profile = user.profile
     profile.points += points
     profile.save()
-    PointHistory.objects.create(user=user, points=points, reason=reason, related_observation=observation, related_quiz=quiz)
+    PointHistory.objects.create(
+        user=user, points=points, reason=reason,
+        related_observation=observation, related_quiz=quiz
+    )
     check_achievements(user)
 
 
@@ -100,9 +102,12 @@ def catalog(request):
     category_id = request.GET.get('category')
     sort = request.GET.get('sort', 'name')
     search_query = request.GET.get('q', '')
+
     species_list = Species.objects.all()
+
     if category_id:
         species_list = species_list.filter(category_id=category_id)
+
     if search_query:
         species_list = species_list.filter(
             Q(name__icontains=search_query) |
@@ -114,6 +119,7 @@ def catalog(request):
             Q(classification__genus__icontains=search_query) |
             Q(classification__species_name__icontains=search_query)
         ).distinct()
+
     if sort == 'name':
         species_list = species_list.order_by('name')
     elif sort == 'new':
@@ -124,9 +130,15 @@ def catalog(request):
         species_list = species_list.order_by('-observation_count')
     elif sort == 'rare':
         species_list = species_list.order_by('observation_count')
+
+    paginator = Paginator(species_list, 12)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
     return render(request, 'core/catalog.html', {
         'categories': Category.objects.all(),
-        'species_list': species_list,
+        'page_obj': page_obj,
+        'species_list': page_obj.object_list,
         'selected_category': int(category_id) if category_id else None,
         'sort': sort,
         'search_query': search_query,
@@ -167,6 +179,7 @@ def add_observation(request):
     species_id = request.GET.get('species')
     if species_id:
         initial['species'] = species_id
+
     if request.method == 'POST':
         form = ObservationForm(request.POST, request.FILES)
         if form.is_valid():
@@ -187,13 +200,14 @@ def add_observation(request):
             return redirect('diary')
     else:
         form = ObservationForm(initial=initial)
+
     return render(request, 'core/add_observation.html', {'form': form})
 
 
 @login_required
 def diary(request):
     observations = request.user.observations.all().order_by('-observed_at')
-    paginator = Paginator(observations, 1)
+    paginator = Paginator(observations, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     return render(request, 'core/diary.html', {'page_obj': page_obj})
@@ -220,7 +234,6 @@ def create_species(request):
             species = form.save(commit=False)
             species.added_by = request.user
             species.save()
-            # Вручную создаём классификацию
             from .models import Classification
             Classification.objects.update_or_create(
                 species=species,
@@ -234,7 +247,6 @@ def create_species(request):
                     'species_name': form.cleaned_data.get('species_name', ''),
                 }
             )
-            # Сохраняем ареал
             species.continents.set(form.cleaned_data.get('continents', []))
             species.habitats.set(form.cleaned_data.get('habitats', []))
             species.countries.set(form.cleaned_data.get('countries', []))
@@ -244,26 +256,36 @@ def create_species(request):
         form = SpeciesCreateForm()
     return render(request, 'core/create_species.html', {'form': form})
 
+
 @login_required
 def profile_view(request, username=None):
     if username:
         user = get_object_or_404(User, username=username)
     else:
         user = request.user
+
     is_own_profile = (user == request.user)
-    achievements = user.achievements.all()
+    achievements = Achievement.objects.all().order_by('points_required')
+    user_achievements = list(user.achievements.values_list('achievement_id', flat=True))
     friends = user.profile.friends.all()
     observations_count = user.observations.count()
+
     friend_request_sent = False
     is_friend = False
+
     if not is_own_profile:
         if user.profile in request.user.profile.friends.all():
             is_friend = True
-        elif FriendRequest.objects.filter(from_user=request.user, to_user=user, is_accepted=False, is_rejected=False).exists():
+        elif FriendRequest.objects.filter(
+            from_user=request.user, to_user=user,
+            is_accepted=False, is_rejected=False
+        ).exists():
             friend_request_sent = True
+
     return render(request, 'core/profile.html', {
         'profile_user': user,
         'achievements': achievements,
+        'user_achievements': user_achievements,
         'friends': friends,
         'is_own_profile': is_own_profile,
         'observations_count': observations_count,
@@ -289,14 +311,22 @@ def edit_profile(request):
 def point_history(request):
     history = request.user.point_history.all()
     total_points = request.user.profile.points
-    return render(request, 'core/point_history.html', {'history': history, 'total_points': total_points})
+    return render(request, 'core/point_history.html', {
+        'history': history,
+        'total_points': total_points,
+    })
 
 
 @login_required
 def friends_list(request):
     users = User.objects.exclude(id=request.user.id)
     my_friends = request.user.profile.friends.all()
-    return render(request, 'core/friends.html', {'users': users, 'my_friends': my_friends})
+    my_friend_ids = list(my_friends.values_list('user_id', flat=True))
+    return render(request, 'core/friends.html', {
+        'users': users,
+        'my_friends': my_friends,
+        'my_friend_ids': my_friend_ids,
+    })
 
 
 @login_required
@@ -334,27 +364,27 @@ def reject_friend_request(request, request_id):
 
 @login_required
 def notifications(request):
-    # Запросы в друзья
     friend_requests = FriendRequest.objects.filter(
         to_user=request.user, is_accepted=False, is_rejected=False
     ).order_by('-created_at')
-
-    # Ответы на мои сообщения в обсуждениях
     replies = DiscussionPost.objects.filter(
         parent__user=request.user
     ).exclude(user=request.user).order_by('-created_at')
-
     return render(request, 'core/notifications.html', {
         'friend_requests': friend_requests,
         'replies': replies,
     })
 
+
 def achievements_page(request):
     if not request.user.is_authenticated:
         return render(request, 'core/need_auth.html')
     all_achievements = Achievement.objects.all().order_by('points_required')
-    user_achievements = request.user.achievements.values_list('achievement_id', flat=True)
-    return render(request, 'core/achievements.html', {'achievements': all_achievements, 'user_achievements': user_achievements})
+    user_achievements = list(request.user.achievements.values_list('achievement_id', flat=True))
+    return render(request, 'core/achievements.html', {
+        'achievements': all_achievements,
+        'user_achievements': user_achievements,
+    })
 
 
 @login_required
@@ -362,43 +392,89 @@ def quiz_list(request):
     sort = request.GET.get('sort', 'title')
     passed = request.GET.get('passed', '')
     quizzes = Quiz.objects.all()
+
     if sort == 'title':
         quizzes = quizzes.order_by('title')
     elif sort == 'easy':
         quizzes = quizzes.order_by('difficulty')
     elif sort == 'hard':
         quizzes = quizzes.order_by('-difficulty')
+
     if passed == 'yes':
         quizzes = quizzes.filter(results__user=request.user).distinct()
     elif passed == 'no':
         quizzes = quizzes.exclude(results__user=request.user)
+
     quiz_data = []
     for quiz in quizzes:
         best = quiz.results.filter(user=request.user).order_by('-score').first()
-        quiz_data.append({'quiz': quiz, 'best': best.score if best else 0})
+        quiz_data.append({
+            'quiz': quiz,
+            'best': best.score if best else 0,
+        })
+
     return render(request, 'core/quiz_list.html', {
         'quiz_data': quiz_data,
         'sort': sort,
         'passed': passed,
     })
 
+
 @login_required
 def quiz_detail(request, pk):
     quiz = get_object_or_404(Quiz, pk=pk)
     questions = quiz.questions.all()
+
     if request.method == 'POST':
         score = 0
         total_questions = questions.count()
+        review_data = []
+
         for question in questions:
             answer_id = request.POST.get(f'question_{question.id}')
+            user_answer = None
+            correct_answer = question.answers.filter(is_correct=True).first()
+
             if answer_id:
-                answer = Answer.objects.get(id=answer_id)
-                if answer.is_correct:
-                    score += 1
-        QuizResult.objects.create(user=request.user, quiz=quiz, score=score, max_score=total_questions)
-        add_points(request.user, score * 10, f'Пройден тест: {quiz.title}', quiz=quiz)
-        return render(request, 'core/quiz_result.html', {'quiz': quiz, 'score': score, 'total': total_questions})
-    return render(request, 'core/quiz_detail.html', {'quiz': quiz, 'questions': questions})
+                try:
+                    user_answer = Answer.objects.get(id=answer_id)
+                    if user_answer.is_correct:
+                        score += 1
+                except Answer.DoesNotExist:
+                    pass
+
+            review_data.append({
+                'question': question,
+                'user_answer': user_answer,
+                'correct_answer': correct_answer,
+                'is_correct': user_answer is not None and user_answer.is_correct,
+            })
+
+        QuizResult.objects.create(
+            user=request.user, quiz=quiz,
+            score=score, max_score=total_questions
+        )
+
+        # Начисляем баллы только если >= 50% правильных
+        percentage = (score / total_questions * 100) if total_questions > 0 else 0
+        points_earned = score * 10 if percentage >= 50 else 0
+
+        if points_earned > 0:
+            add_points(request.user, points_earned, f'Пройден тест: {quiz.title}', quiz=quiz)
+
+        return render(request, 'core/quiz_result.html', {
+            'quiz': quiz,
+            'score': score,
+            'total': total_questions,
+            'percentage': percentage,
+            'points_earned': points_earned,
+            'review_data': review_data,
+        })
+
+    return render(request, 'core/quiz_detail.html', {
+        'quiz': quiz,
+        'questions': questions,
+    })
 
 
 @login_required
@@ -421,13 +497,15 @@ def chat_view(request, user_id):
     messages_list = chat.messages.all().order_by('sent_at')
     chat.messages.filter(is_read=False).exclude(sender=request.user).update(is_read=True)
 
-    # Список всех чатов для левой панели
     chats_data = []
     for c in request.user.chats.all():
         other = c.participants.exclude(id=request.user.id).first()
         unread = c.unread_count(request.user)
         last_msg = c.last_message()
-        chats_data.append({'chat': c, 'other': other, 'unread': unread, 'last_msg': last_msg})
+        chats_data.append({
+            'chat': c, 'other': other,
+            'unread': unread, 'last_msg': last_msg,
+        })
 
     return render(request, 'core/chat.html', {
         'friend': friend,
@@ -436,6 +514,7 @@ def chat_view(request, user_id):
         'chats_data': chats_data,
     })
 
+
 @login_required
 def chat_list(request):
     chats_data = []
@@ -443,7 +522,10 @@ def chat_list(request):
         other = chat.participants.exclude(id=request.user.id).first()
         unread = chat.unread_count(request.user)
         last_msg = chat.last_message()
-        chats_data.append({'chat': chat, 'other': other, 'unread': unread, 'last_msg': last_msg})
+        chats_data.append({
+            'chat': chat, 'other': other,
+            'unread': unread, 'last_msg': last_msg,
+        })
     return render(request, 'core/chat_list.html', {'chats': chats_data})
 
 

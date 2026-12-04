@@ -9,19 +9,19 @@ from .models import (
 
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(required=True, label="Email")
-
+    
     class Meta:
         model = User
         fields = ('username', 'email', 'password1', 'password2')
         widgets = {
-            'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Логин'}),
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email'}),
+            'username': forms.TextInput(attrs={'class': 'nd-auth-input', 'placeholder': 'Логин'}),
+            'email': forms.EmailInput(attrs={'class': 'nd-auth-input', 'placeholder': 'Email'}),
         }
-
+    
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['password1'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Пароль'})
-        self.fields['password2'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Повтор пароля'})
+        self.fields['password1'].widget.attrs.update({'class': 'nd-auth-input', 'placeholder': 'Пароль'})
+        self.fields['password2'].widget.attrs.update({'class': 'nd-auth-input', 'placeholder': 'Повтор пароля'})
 
 
 class ObservationForm(forms.ModelForm):
@@ -29,12 +29,12 @@ class ObservationForm(forms.ModelForm):
         model = Observation
         fields = ['species', 'photo', 'location', 'notes', 'publish_to_discussion', 'include_notes_in_discussion']
         widgets = {
-            'species': forms.Select(attrs={'class': 'form-select'}),
-            'location': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Например: Парк Горького'}),
-            'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Ваши заметки о встрече'}),
-            'photo': forms.FileInput(attrs={'class': 'form-control'}),
-            'publish_to_discussion': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'include_notes_in_discussion': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'species': forms.Select(attrs={'class': 'nd-form-select'}),
+            'location': forms.TextInput(attrs={'class': 'nd-form-control', 'placeholder': 'Например: Парк Горького'}),
+            'notes': forms.Textarea(attrs={'class': 'nd-form-control', 'rows': 3, 'placeholder': 'Ваши заметки о встрече'}),
+            'photo': forms.FileInput(attrs={'class': 'nd-form-control'}),
+            'publish_to_discussion': forms.CheckboxInput(attrs={'class': 'nd-form-checkbox'}),
+            'include_notes_in_discussion': forms.CheckboxInput(attrs={'class': 'nd-form-checkbox'}),
         }
         labels = {
             'species': 'Какой вид вы встретили?',
@@ -44,46 +44,45 @@ class ObservationForm(forms.ModelForm):
             'publish_to_discussion': 'Опубликовать в обсуждении вида?',
             'include_notes_in_discussion': 'Добавить в обсуждение заметку?',
         }
-
+    
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['species'].queryset = Species.objects.all().order_by('name')
 
 
 class SpeciesCreateForm(forms.ModelForm):
-    kingdom = forms.CharField(max_length=100, required=False, label="Царство", widget=forms.TextInput(attrs={'class': 'form-control'}))
-    phylum = forms.CharField(max_length=100, required=False, label="Тип/Отдел", widget=forms.TextInput(attrs={'class': 'form-control'}))
-    class_name = forms.CharField(max_length=100, required=False, label="Класс", widget=forms.TextInput(attrs={'class': 'form-control'}))
-    order = forms.CharField(max_length=100, required=False, label="Отряд/Порядок", widget=forms.TextInput(attrs={'class': 'form-control'}))
-    family = forms.CharField(max_length=100, required=False, label="Семейство", widget=forms.TextInput(attrs={'class': 'form-control'}))
-    genus = forms.CharField(max_length=100, required=False, label="Род", widget=forms.TextInput(attrs={'class': 'form-control'}))
-    species_name = forms.CharField(max_length=100, required=False, label="Вид (латинское название)", widget=forms.TextInput(attrs={'class': 'form-control'}))
-
+    kingdom = forms.CharField(max_length=100, required=False, label="Царство", widget=forms.TextInput(attrs={'class': 'nd-form-control'}))
+    phylum = forms.CharField(max_length=100, required=False, label="Тип/Отдел", widget=forms.TextInput(attrs={'class': 'nd-form-control'}))
+    class_name = forms.CharField(max_length=100, required=False, label="Класс", widget=forms.TextInput(attrs={'class': 'nd-form-control'}))
+    order = forms.CharField(max_length=100, required=False, label="Отряд/Порядок", widget=forms.TextInput(attrs={'class': 'nd-form-control'}))
+    family = forms.CharField(max_length=100, required=False, label="Семейство", widget=forms.TextInput(attrs={'class': 'nd-form-control'}))
+    genus = forms.CharField(max_length=100, required=False, label="Род", widget=forms.TextInput(attrs={'class': 'nd-form-control'}))
+    species_name = forms.CharField(max_length=100, required=False, label="Вид (латинское название)", widget=forms.TextInput(attrs={'class': 'nd-form-control'}))
     continents = forms.ModelMultipleChoiceField(
         queryset=Continent.objects.all(), required=False, label="Континенты",
-        widget=forms.CheckboxSelectMultiple
+        widget=forms.CheckboxSelectMultiple(attrs={'class': 'nd-form-checkbox-group'})
     )
     habitats = forms.ModelMultipleChoiceField(
         queryset=Habitat.objects.all(), required=False, label="Среды обитания",
-        widget=forms.CheckboxSelectMultiple
+        widget=forms.CheckboxSelectMultiple(attrs={'class': 'nd-form-checkbox-group'})
     )
     countries = forms.ModelMultipleChoiceField(
         queryset=Country.objects.all(), required=False, label="Страны",
-        widget=forms.CheckboxSelectMultiple
+        widget=forms.CheckboxSelectMultiple(attrs={'class': 'nd-form-checkbox-group'})
     )
-
+    
     class Meta:
         model = Species
         fields = ['name', 'category', 'short_description', 'full_description', 'image', 'rarity']
         widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-control'}),
-            'category': forms.Select(attrs={'class': 'form-select'}),
-            'short_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
-            'full_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 5}),
-            'image': forms.FileInput(attrs={'class': 'form-control'}),
-            'rarity': forms.NumberInput(attrs={'class': 'form-control', 'min': 0, 'max': 10}),
+            'name': forms.TextInput(attrs={'class': 'nd-form-control'}),
+            'category': forms.Select(attrs={'class': 'nd-form-select'}),
+            'short_description': forms.Textarea(attrs={'class': 'nd-form-control', 'rows': 2}),
+            'full_description': forms.Textarea(attrs={'class': 'nd-form-control', 'rows': 5}),
+            'image': forms.FileInput(attrs={'class': 'nd-form-control'}),
+            'rarity': forms.NumberInput(attrs={'class': 'nd-form-control', 'min': 0, 'max': 10}),
         }
-
+    
     def save(self, commit=True):
         species = super().save(commit=False)
         if commit:
@@ -105,32 +104,33 @@ class SpeciesCreateForm(forms.ModelForm):
             species.habitats.set(self.cleaned_data.get('habitats', []))
             species.countries.set(self.cleaned_data.get('countries', []))
         return species
-    
+
+
 class DiscussionPostForm(forms.ModelForm):
     class Meta:
         model = DiscussionPost
         fields = ['text', 'photo']
         widgets = {
-            'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Ваше сообщение...'}),
-            'photo': forms.FileInput(attrs={'class': 'form-control'}),
+            'text': forms.Textarea(attrs={'class': 'nd-form-control', 'rows': 3, 'placeholder': 'Ваше сообщение...'}),
+            'photo': forms.FileInput(attrs={'class': 'nd-form-control'}),
         }
         labels = {'text': 'Сообщение', 'photo': 'Прикрепить фото'}
 
 
 class ProfileEditForm(forms.ModelForm):
-    username = forms.CharField(max_length=150, required=True, label="Имя пользователя", widget=forms.TextInput(attrs={'class': 'form-control'}))
-
+    username = forms.CharField(max_length=150, required=True, label="Имя пользователя", widget=forms.TextInput(attrs={'class': 'nd-form-control'}))
+    
     class Meta:
         model = Profile
         fields = ['avatar']
-        widgets = {'avatar': forms.FileInput(attrs={'class': 'form-control'})}
+        widgets = {'avatar': forms.FileInput(attrs={'class': 'nd-form-control'})}
         labels = {'avatar': 'Аватар'}
-
+    
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance and self.instance.user:
             self.fields['username'].initial = self.instance.user.username
-
+    
     def save(self, commit=True):
         profile = super().save(commit=False)
         profile.user.username = self.cleaned_data['username']
@@ -145,9 +145,9 @@ class CollectionForm(forms.ModelForm):
         model = Collection
         fields = ['name', 'description', 'image', 'criterion_type', 'criterion_value']
         widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-control'}),
-            'description': forms.TextInput(attrs={'class': 'form-control'}),
-            'image': forms.FileInput(attrs={'class': 'form-control'}),
-            'criterion_type': forms.Select(attrs={'class': 'form-select'}),
-            'criterion_value': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Например: Животные'}),
+            'name': forms.TextInput(attrs={'class': 'nd-form-control'}),
+            'description': forms.TextInput(attrs={'class': 'nd-form-control'}),
+            'image': forms.FileInput(attrs={'class': 'nd-form-control'}),
+            'criterion_type': forms.Select(attrs={'class': 'nd-form-select'}),
+            'criterion_value': forms.TextInput(attrs={'class': 'nd-form-control', 'placeholder': 'Например: Животные'}),
         }

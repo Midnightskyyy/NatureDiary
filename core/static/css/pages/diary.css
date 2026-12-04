@@ -1,0 +1,134 @@
+/* ============================================================
+Nature Diary — Diary Page Styles
+============================================================ */
+.nd-observations-list {
+    display: grid;
+    gap: var(--nd-space-4);
+}
+
+.nd-observation-card,
+.nd-observation-card:link,
+.nd-observation-card:visited {
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    padding: var(--nd-space-4);
+    display: flex;
+    gap: var(--nd-space-4);
+    transition: box-shadow var(--nd-transition-fast), transform var(--nd-transition-fast);
+    text-decoration: none;
+    color: inherit;
+}
+
+.nd-observation-card:hover {
+    box-shadow: var(--nd-shadow-md);
+    transform: translateY(-2px);
+    text-decoration: none;
+    color: inherit;
+}
+
+.nd-observation-card:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+}
+
+.nd-observation-image {
+    width: 120px;
+    height: 120px;
+    border-radius: var(--nd-radius-md);
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--nd-gray-100);
+}
+
+.nd-observation-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.nd-observation-info { flex: 1; }
+
+.nd-observation-species {
+    font-size: var(--nd-text-lg);
+    font-weight: var(--nd-weight-semibold);
+    color: var(--nd-text);
+    margin: 0 0 var(--nd-space-1) 0;
+}
+
+.nd-observation-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nd-space-4);
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+}
+
+.nd-observation-notes {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+    margin-top: var(--nd-space-2);
+    line-height: var(--nd-leading-relaxed);
+}
+
+.nd-observation-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nd-space-2);
+    align-items: flex-end;
+}
+
+.nd-observation-actions .nd-btn {
+    pointer-events: none;
+}
+
+/* ---------- Pagination ---------- */
+.nd-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--nd-space-3);
+    margin-top: var(--nd-space-6);
+}
+
+.nd-pagination-btn,
+.nd-pagination-btn:link,
+.nd-pagination-btn:visited {
+    padding: var(--nd-space-3) var(--nd-space-5);
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-medium);
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-md);
+    color: var(--nd-text);
+    text-decoration: none;
+    transition: background var(--nd-transition-fast), color var(--nd-transition-fast),
+                border-color var(--nd-transition-fast);
+}
+
+.nd-pagination-btn:hover {
+    background: var(--nd-hover-bg);
+    border-color: var(--nd-green-400);
+    color: var(--nd-green-btn);
+    text-decoration: none;
+}
+
+.nd-pagination-info {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .nd-observation-card { flex-direction: column; }
+    .nd-observation-image {
+        width: 100%;
+        height: 200px;
+    }
+    .nd-observation-actions {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+    }
+}
