@@ -138,6 +138,7 @@ class Observation(models.Model):
 
 
 class DiscussionPost(models.Model):
+    notification_seen = models.BooleanField(default=False)
     species = models.ForeignKey(Species, on_delete=models.CASCADE, related_name='discussion_posts')
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='discussion_posts')
     text = models.TextField(blank=True)
@@ -337,6 +338,7 @@ class Message(models.Model):
 
 
 class FriendRequest(models.Model):
+    notification_seen = models.BooleanField(default=False)
     from_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_friend_requests')
     to_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_friend_requests')
     created_at = models.DateTimeField(auto_now_add=True)

@@ -82,14 +82,14 @@ class DiaryScenarios(TestCase):
             obs = Observation.objects.get(user=self.user)
             self.assertTrue(obs.photo.storage.exists(obs.photo.name))
             page = reverse("species_detail", args=[species.pk])
-            self.assertContains(self.client.get(page), "Изучен")
+            self.assertContains(self.client.get(page), "Наблюдал(а)")
             self.assertRedirects(self.client.post(page, {"text":"Встречен у реки"}), page)
             self.assertContains(self.client.get(page), "Встречен у реки")
             self.assertTrue(self.user.achievements.filter(achievement__name="Первый след").exists())
             self.user.profile.refresh_from_db()
             self.assertEqual(self.user.profile.points, 25)
             self.assertRedirects(self.client.post(reverse("delete_observation",args=[obs.pk])), reverse("diary"))
-            self.assertContains(self.client.get(page), "Не изучен")
+            self.assertContains(self.client.get(page), "Ещё не наблюдал(а)")
 
     def test_quizzes_and_awards(self):
         quizzes = Quiz.objects.order_by("pk")
@@ -133,3 +133,71 @@ class DiaryScenarios(TestCase):
         self.client.force_login(self.friend)
         self.assertContains(self.client.get(reverse("chat_view", args=[self.user.pk])), "Видела снегиря")
         self.assertEqual(Chat.objects.count(), 1)
+
+    def test_seed_repeated_after_manual_entry_and_reading(self):
+        from seed_test_users import seed as demo
+        from core.models import DiscussionPost, Message
+        demo()
+        ivan = User.objects.get(username="ivan_nature")
+        anna = User.objects.get(username="anna_birds")
+        tit = Species.objects.get(name="Большая синица")
+        self.assertEqual((ivan.profile.points, anna.profile.points), (15, 30))
+        self.assertEqual(tit.observation_count, 1)
+        for user in (ivan, anna):
+            self.assertTrue(user.achievements.filter(achievement__name="Единомышленники").exists())
+            self.assertTrue(user.achievements.filter(achievement__name="Первый след").exists())
+        self.client.force_login(ivan)
+        home = self.client.get(reverse("home"))
+        self.assertEqual(home.context["unread_alerts"], 1)
+        self.assertEqual(home.context["unread_chats"], 2)
+        self.client.get(reverse("notifications"))
+        self.client.get(reverse("chat_view", args=[anna.pk]))
+        self.client.post(reverse("add_observation"), {"species":tit.pk, "notes":"Ещё одна встреча"})
+        demo()
+        tit.refresh_from_db()
+        self.assertEqual(tit.observation_count, 2)
+        ivan.profile.refresh_from_db()
+        self.assertEqual(ivan.profile.points, 30)
+        self.assertEqual(ivan.point_history.count(), 2)
+        self.assertEqual(DiscussionPost.objects.count(), 14)
+        self.assertEqual(Message.objects.count(), 4)
+        self.assertEqual(Chat.objects.count(), 1)
+        self.assertEqual(FriendRequest.objects.count(), 1)
+        page = self.client.get(reverse("chat_list"))
+        self.assertEqual(page.context["unread_chats"], 0)
+        self.assertEqual(page.context["unread_alerts"], 0)
+        self.assertEqual(page.context["chats"][0]["unread"], 0)
+        self.assertContains(self.client.get(reverse("species_detail", args=[tit.pk])), "Наблюдал(а)")
+        self.client.force_login(anna)
+        self.assertEqual(self.client.get(reverse("home")).context["unread_chats"], 2)
+
+    def test_replies_and_notifications(self):
+        species = Species.objects.first()
+        url = reverse("species_detail", args=[species.pk])
+        parent = ""
+        for i, user in enumerate([self.user, self.friend, self.user, self.friend]):
+            self.client.force_login(user)
+            self.assertEqual(self.client.post(url, {"text":f"Уровень {i}", "parent_id":parent}).status_code,302)
+            parent = species.discussion_posts.get(text=f"Уровень {i}").pk
+        page = self.client.get(url)
+        for i in range(4):
+            self.assertContains(page, f"Уровень {i}")
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(reverse("home")).context["unread_alerts"],2)
+        self.assertContains(self.client.get(reverse("notifications")), f"#post-{parent}")
+        self.assertEqual(self.client.get(reverse("home")).context["unread_alerts"],0)
+        other = reverse("species_detail",args=[Species.objects.last().pk])
+        self.assertEqual(self.client.post(other, {"text":"Ошибка", "parent_id":parent}).status_code,400)
+
+    def test_guest_and_personal_sort(self):
+        self.client.logout()
+        for url in ("/quizzes/", "/quizzes/1/", "/chats/", "/chat/1/", "/achievements/"):
+            self.assertContains(self.client.get(url), "Требуется авторизация")
+        self.assertContains(self.client.get(reverse("login")), "Нет аккаунта?")
+        self.assertNotContains(self.client.get(reverse("catalog")), 'value="observed"')
+        self.client.force_login(self.user)
+        species = Species.objects.get(name="Большая синица")
+        self.client.post(reverse("add_observation"), {"species":species.pk})
+        for sort, index in (("observed", 0), ("unobserved", -1)):
+            items = self.client.get(reverse("catalog"), {"sort":sort}).context["species_list"]
+            self.assertEqual(list(items)[index], species)

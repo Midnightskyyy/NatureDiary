@@ -16,12 +16,12 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-success">
         <div class="container">
             <div class="dropdown me-2">
-                <button class="btn btn-success dropdown-toggle" type="button" id="sectionsMenu" data-bs-toggle="dropdown">☰ Разделы</button>
+                <button class="btn btn-success dropdown-toggle" type="button" id="sectionsMenu" data-bs-toggle="dropdown">☰ Разделы {% if unread_chats %}<span class="badge bg-danger" aria-label="Общение">{{ unread_chats }}</span>{% endif %}</button>
                 <ul class="dropdown-menu">
                     <li><a class="dropdown-item" href="{% url 'catalog' %}">Каталог</a></li>
                     <li><a class="dropdown-item" href="{% url 'collections' %}">Подборки</a></li>
                     <li><a class="dropdown-item" href="{% url 'quiz_list' %}">Тесты</a></li>
-                    <li><a class="dropdown-item" href="{% url 'chat_list' %}">Общение</a></li>
+                    <li><a class="dropdown-item" href="{% url 'chat_list' %}">Общение {% if unread_chats %}<span class="badge bg-danger" aria-label="Общение">{{ unread_chats }}</span>{% endif %}</a></li>
                     <li><a class="dropdown-item" href="{% url 'achievements' %}">Достижения</a></li>
                 </ul>
             </div>
@@ -41,7 +41,7 @@
                     {% else %}
                         <img src="https://ui-avatars.com/api/?name={{ user.username|default:'?' }}&background=6c757d&color=fff&size=35" class="rounded-circle me-1" width="35" height="35">
                     {% endif %}
-                    {% if user.is_authenticated %}<span class="text-white small">{{ user.username }}</span>{% endif %}
+                    {% if user.is_authenticated %}<span class="text-white small">{{ user.username }}</span>{% endif %} {% if unread_alerts %}<span class="badge bg-danger" aria-label="Оповещения">{{ unread_alerts }}</span>{% endif %}
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
                     {% if user.is_authenticated %}
@@ -49,7 +49,7 @@
                         <li><a class="dropdown-item" href="{% url 'point_history' %}">История баллов</a></li>
                         <li><a class="dropdown-item" href="{% url 'diary' %}">Мой дневник</a></li>
                         <li><a class="dropdown-item" href="{% url 'add_observation' %}">Добавить наблюдение</a></li>
-                        <li><a class="dropdown-item" href="{% url 'notifications' %}">Оповещения</a></li>
+                        <li><a class="dropdown-item" href="{% url 'notifications' %}">Оповещения {% if unread_alerts %}<span class="badge bg-danger" aria-label="Оповещения">{{ unread_alerts }}</span>{% endif %}</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form method="post" action="{% url 'logout' %}" class="d-inline">
@@ -85,5 +85,12 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% if user.is_authenticated and request.method == 'GET' %}
+    <script>
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) window.location.reload();
+        });
+    </script>
+    {% endif %}
 </body>
 </html>

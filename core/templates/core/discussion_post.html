@@ -1,0 +1,32 @@
+    <div class="card mb-3" id="post-{{ post.id }}">
+        <div class="card-body">
+            <div class="d-flex align-items-center mb-2">
+                {% if post.user.profile.avatar %}
+                    <img src="{{ post.user.profile.avatar.url }}" class="rounded-circle me-2" width="40" height="40">
+                {% else %}
+                    <img src="https://ui-avatars.com/api/?name={{ post.user.username }}&background=6c757d&color=fff&size=40" class="rounded-circle me-2" width="40" height="40">
+                {% endif %}
+                <a href="{% url 'user_profile' post.user.username %}" class="text-decoration-none"><strong>{{ post.user.username }}</strong></a>
+                <small class="text-muted ms-2">{{ post.created_at|date:"d M Y H:i" }}</small>
+            </div>
+            {% if post.photo %}<img src="{{ post.photo.url }}" class="img-fluid rounded mb-2" style="max-height: 300px;">{% endif %}
+            {% if post.text %}<p>{{ post.text }}</p>{% endif %}
+            {% if user.is_authenticated %}
+                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#reply-{{ post.id }}">Ответить</button>
+            <div class="collapse mt-2" id="reply-{{ post.id }}">
+                <form method="post" action="{% url 'species_detail' species.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="parent_id" value="{{ post.id }}">
+                    <textarea required name="text" class="form-control mb-2" placeholder="Ваш ответ..."></textarea>
+                    <button type="submit" class="btn btn-sm btn-success">Отправить</button>
+                </form>
+            </div>
+
+            {% endif %}
+            {% for child in post.children %}
+                <div class="ms-4 mt-2 border-start">
+                    {% include "core/discussion_post.html" with post=child %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>

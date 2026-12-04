@@ -8,7 +8,7 @@
 
 <h2>{% if collection %}{{ collection.name }}{% else %}Каталог организмов{% endif %}</h2>
 
-<form method="get" class="mb-4">
+<form data-auto-filter method="get" class="mb-4">
     <div class="row g-2">
         <div class="col-md-3">
             <select name="category" class="form-select" onchange="this.form.submit()">
@@ -21,6 +21,10 @@
         <div class="col-md-2">
             <select name="sort" class="form-select" onchange="this.form.submit()">
                 <option value="name" {% if sort == 'name' %}selected{% endif %}>По алфавиту</option>
+                {% if user.is_authenticated %}
+                <option value="observed" {% if sort == 'observed' %}selected{% endif %}>Сначала те, что я наблюдал(а)</option>
+                <option value="unobserved" {% if sort == 'unobserved' %}selected{% endif %}>Сначала те, что я ещё не наблюдал(а)</option>
+                {% endif %}
                 <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
                 <option value="old" {% if sort == 'old' %}selected{% endif %}>Сначала старые</option>
                 <option value="common" {% if sort == 'common' %}selected{% endif %}>Сначала распространённые</option>
@@ -52,7 +56,7 @@
                 <div class="card-body">
                     <h5 class="card-title">{{ species.name }}</h5>
                     <h6 class="card-subtitle mb-2 text-muted">{{ species.category.name }}</h6>
-                    {% if user.is_authenticated %}<p>{% if species.studied %}Изучен{% else %}Не изучен{% endif %}</p>{% endif %}
+                    {% if user.is_authenticated %}<p>{% if species.observed %}Наблюдал(а){% else %}Ещё не наблюдал(а){% endif %}</p>{% endif %}
         <small>Редкость {{ species.rarity }}/10</small>
                     <p class="card-text small">{{ species.short_description|truncatechars:80 }}</p>
                     <a href="{% url 'species_detail' species.pk %}" class="btn btn-outline-success">Подробнее</a>

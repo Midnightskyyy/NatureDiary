@@ -13,6 +13,7 @@
                 {% endif %}
                 <div class="card-body">
                     <h5 class="card-title">{{ species.name }}</h5>
+                    {% if user.is_authenticated %}<p>{% if species.observed %}Наблюдал(а){% else %}Ещё не наблюдал(а){% endif %}</p>{% endif %}
                     <p class="card-text small">{{ species.short_description|truncatechars:80 }}</p>
                     <a href="{% url 'species_detail' species.pk %}" class="btn btn-outline-success">Подробнее</a>
                 </div>

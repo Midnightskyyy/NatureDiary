@@ -1,12 +1,12 @@
 import os
 import django
-from datetime import timedelta
+from django.db import transaction
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 
 from django.contrib.auth.models import User
-from django.utils import timezone
+from core.activity import check_achievements, record_observation
 from core.models import Species, Observation, Chat, Message, DiscussionPost, FriendRequest
 
 
@@ -29,10 +29,10 @@ def create_users():
 
 def make_friends(users):
     ivan, anna, max_user = users
-    # Иван и Анна — друзья
-    if not ivan.profile.friends.filter(user=anna).exists():
-        ivan.profile.friends.add(anna.profile)
-        anna.profile.friends.add(ivan.profile)
+    ivan.profile.friends.add(anna.profile)
+    anna.profile.friends.add(ivan.profile)
+    check_achievements(ivan)
+    check_achievements(anna)
     # Макс отправил запрос Ивану (висит в оповещениях)
     FriendRequest.objects.get_or_create(from_user=max_user, to_user=ivan, defaults={"is_accepted": False})
 
@@ -49,29 +49,29 @@ def create_chat_and_messages(users):
         chat.participants.add(ivan, anna)
     
     # Проверяем, есть ли уже сообщения. Если нет — добавляем.
-    if not chat.messages.exists():
-        messages = [
-            (ivan, "Привет! Видел сегодня синицу в парке, красивая."),
-            (anna, "Привет! А я вчера слышала соловья, прямо под окнами поёт."),
-            (ivan, "Круто! Надо будет тоже сходить послушать."),
-            (anna, "Давай в выходные? Возьмём бинокли и прогуляемся."),
-        ]
-        for sender, text in messages:
+    messages = [
+        (ivan, "Привет! Видел сегодня синицу в парке, красивая."),
+        (anna, "Привет! А я вчера слышала соловья, прямо под окнами поёт."),
+        (ivan, "Круто! Надо будет тоже сходить послушать."),
+        (anna, "Давай в выходные? Возьмём бинокли и прогуляемся."),
+    ]
+    for sender, text in messages:
+        if not chat.messages.filter(sender=sender, text=text).exists():
             Message.objects.create(chat=chat, sender=sender, text=text)
-
-
 def create_observations(users):
     ivan, anna, _ = users
-    tit = Species.objects.filter(name="Большая синица").first()
-    fox = Species.objects.filter(name="Обыкновенная лисица").first()
-    birch = Species.objects.filter(name="Берёза повислая").first()
-    
-    if tit:
-        Observation.objects.get_or_create(user=ivan, species=tit, defaults={"location": "Парк Горького", "notes": "Клевала семечки из кормушки."})
-    if fox:
-        Observation.objects.get_or_create(user=anna, species=fox, defaults={"location": "Лесопарк", "notes": "Видела рыжую лису на опушке."})
-    if birch:
-        Observation.objects.get_or_create(user=anna, species=birch, defaults={"location": "Двор", "notes": "Собрала почки для чая."})
+    examples = [
+        (ivan, "Большая синица", "Парк Горького", "Клевала семечки из кормушки."),
+        (anna, "Обыкновенная лисица", "Лесопарк", "Видела рыжую лису на опушке."),
+        (anna, "Берёза повислая", "Двор", "Собрала почки для чая."),
+    ]
+    for user, name, location, notes in examples:
+        species = Species.objects.get(name=name, added_by=None)
+        fields = dict(user=user, species=species, location=location, notes=notes)
+        observation = Observation.objects.filter(**fields).first()
+        if observation is None:
+            observation = Observation.objects.create(**fields)
+        record_observation(observation)
 
 
 def create_discussion_post(users):
@@ -97,7 +97,7 @@ def create_discussion_post(users):
 
     created_count = 0
     for species_name, user, text in posts_data:
-        species = Species.objects.filter(name=species_name).first()
+        species = Species.objects.filter(name=species_name, added_by=None).first()
         if species:
             # Не создаём дубликат, если такой комментарий уже есть
             if not DiscussionPost.objects.filter(species=species, user=user, text=text).exists():
@@ -108,10 +108,14 @@ def create_discussion_post(users):
     print(f"✅ Создано комментариев: {created_count}")
 
 
+@transaction.atomic
 def seed():
+    if not Species.objects.filter(name="Большая синица", added_by=None).exists():
+        raise RuntimeError("Сначала загрузите каталог командой python seed_data.py")
     print("Создаем тестовых пользователей...")
     users = create_users()
     print("Подружим пользователей...")
+    list(User.objects.select_for_update().filter(pk__in=[u.pk for u in users]).order_by("pk"))
     make_friends(users)
     print("Создаем чат и сообщения...")
     create_chat_and_messages(users)

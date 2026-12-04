@@ -1,9 +1,12 @@
+from functools import wraps
+from .activity import add_points, check_achievements, record_observation, update_species_observation_count
 from uuid import uuid4
 from django.core import signing
 from django.db import transaction
 from django.http import HttpResponseBadRequest
 from django.views.decorators.http import require_POST
-from django.db.models import Exists, OuterRef, F, Prefetch
+from django.views.decorators.cache import never_cache
+from django.db.models import Exists, OuterRef, Prefetch
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -24,26 +27,13 @@ from .forms import (
 )
 
 
-def add_points(user, points, reason, observation=None, quiz=None):
-    type(user.profile).objects.filter(user=user).update(points=F('points') + points)
-    user.profile.refresh_from_db()
-    PointHistory.objects.create(user=user, points=points, reason=reason, related_observation=observation, related_quiz=quiz)
-    check_achievements(user)
-
-
-def check_achievements(user):
-    counts = {'points': user.profile.points, 'observations': user.observations.count(),
-              'quizzes': user.quiz_results.values('quiz_id').distinct().count(),
-              'friends': user.profile.friends.count(), 'registration': 1}
-    for ach in Achievement.objects.all():
-        if counts[ach.criterion] >= (ach.points_required if ach.criterion == 'points' else ach.activity_required):
-            UserAchievement.objects.get_or_create(user=user, achievement=ach)
-
-
-def update_species_observation_count(species):
-    species = Species.objects.select_for_update().get(pk=species.pk)
-    species.observation_count = species.observations.count()
-    species.save(update_fields=['observation_count'])
+def member_page(view):
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return render(request, 'core/need_auth.html')
+        return view(request, *args, **kwargs)
+    return wrapped
 
 
 def home(request):
@@ -85,6 +75,9 @@ def search(request):
             Q(habitats__name__icontains=query) |
             Q(countries__name__icontains=query)
         ).distinct()
+        if request.user.is_authenticated:
+            results = results.annotate(observed=Exists(Observation.objects.filter(
+                user=request.user, species_id=OuterRef('pk'))))
         return render(request, 'core/search_species.html', {'results': results, 'query': query})
 
 
@@ -150,8 +143,11 @@ def catalog(request, collection=None):
         species_list = species_list.order_by('-rarity', 'name', 'pk')
     
     if request.user.is_authenticated:
-        species_list = species_list.annotate(studied=Exists(Observation.objects.filter(
+        species_list = species_list.annotate(observed=Exists(Observation.objects.filter(
             user=request.user, species_id=OuterRef('pk'))))
+        if sort in ('observed', 'unobserved'):
+            priority = '-observed' if sort == 'observed' else 'observed'
+            species_list = species_list.order_by(priority, 'name', 'pk')
     return render(request, 'core/catalog.html', {
         'categories': Category.objects.all(),
         'species_list': species_list,
@@ -166,7 +162,18 @@ def catalog(request, collection=None):
 def species_detail(request, pk):
     species = get_object_or_404(Species, pk=pk)
     observations = species.observations.all().order_by('-observed_at')
-    discussion_posts = species.discussion_posts.filter(parent=None).order_by('-created_at')
+    # Build the thread in two passes so every reply is fetched only once.
+    posts = list(species.discussion_posts.select_related('user__profile').order_by('created_at', 'pk'))
+    by_id = {post.pk: post for post in posts}
+    for item in posts:
+        item.children = []
+    discussion_posts = []
+    for item in posts:
+        if item.parent_id in by_id:
+            by_id[item.parent_id].children.append(item)
+        else:
+            discussion_posts.append(item)
+    discussion_posts.reverse()
 
     if request.method == 'POST' and request.user.is_authenticated:
         form = DiscussionPostForm(request.POST, request.FILES)
@@ -176,18 +183,22 @@ def species_detail(request, pk):
             post.user = request.user
             parent_id = request.POST.get('parent_id')
             if parent_id:
-                post.parent = get_object_or_404(DiscussionPost, species=species, pk=parent_id, parent=None)
+                if not parent_id.isascii() or not parent_id.isdigit() or len(parent_id) > 19 or int(parent_id) not in by_id:
+                    return HttpResponseBadRequest('Выберите сообщение из этого обсуждения.')
+                post.parent = by_id[int(parent_id)]
             post.save()
             messages.success(request, 'Сообщение добавлено!')
             return redirect('species_detail', pk=species.pk)
     else:
         form = DiscussionPostForm()
 
+    personal_count = observations.filter(user=request.user).count() if request.user.is_authenticated else 0
     return render(request, 'core/species_detail.html', {
         'species': species,
         'observations': observations,
         'discussion_posts': discussion_posts,
-        'studied': request.user.is_authenticated and observations.filter(user=request.user).exists(),
+        'observed': personal_count > 0,
+        'personal_count': personal_count,
         'form': form,
     })
 
@@ -205,8 +216,7 @@ def add_observation(request):
             observation = form.save(commit=False)
             observation.user = request.user
             observation.save()
-            update_species_observation_count(observation.species)
-            add_points(request.user, 15, f'Добавлено наблюдение: {observation.species.name}', observation=observation)
+            record_observation(observation)
             if observation.publish_to_discussion:
                 DiscussionPost.objects.create(
                     species=observation.species,
@@ -342,7 +352,11 @@ def send_friend_request(request, user_id):
     if to_user.profile in request.user.profile.friends.all():
         messages.info(request, 'Вы уже друзья')
         return redirect('user_profile', username=to_user.username)
-    FriendRequest.objects.update_or_create(from_user=request.user, to_user=to_user, defaults={"is_rejected": False, "is_accepted": False})
+    invitation, created = FriendRequest.objects.get_or_create(from_user=request.user, to_user=to_user)
+    if not created and invitation.is_rejected:
+        invitation.is_rejected = False
+        invitation.notification_seen = False
+        invitation.save(update_fields=['is_rejected', 'notification_seen'])
     messages.success(request, f'Запрос в друзья отправлен {to_user.username}')
     return redirect('user_profile', username=to_user.username)
 
@@ -373,6 +387,7 @@ def reject_friend_request(request, request_id):
     return redirect('notifications')
 
 
+@never_cache
 @login_required
 def notifications(request):
     # Запросы в друзья
@@ -385,20 +400,23 @@ def notifications(request):
         parent__user=request.user
     ).exclude(user=request.user).order_by('-created_at')
 
+    friend_requests = list(friend_requests.select_related('from_user'))
+    replies = list(replies.select_related('user', 'species'))
+    FriendRequest.objects.filter(pk__in=[f.pk for f in friend_requests if not f.notification_seen]).update(notification_seen=True)
+    DiscussionPost.objects.filter(pk__in=[r.pk for r in replies if not r.notification_seen]).update(notification_seen=True)
     return render(request, 'core/notifications.html', {
         'friend_requests': friend_requests,
         'replies': replies,
     })
 
+@member_page
 def achievements_page(request):
-    if not request.user.is_authenticated:
-        return render(request, 'core/need_auth.html')
     all_achievements = Achievement.objects.all().order_by('points_required')
     user_achievements = request.user.achievements.values_list('achievement_id', flat=True)
     return render(request, 'core/achievements.html', {'achievements': all_achievements, 'user_achievements': user_achievements})
 
 
-@login_required
+@member_page
 def quiz_list(request):
     sort = request.GET.get('sort', 'title')
     passed = request.GET.get('passed', '')
@@ -434,7 +452,7 @@ def quiz_list(request):
         'passed': passed,
     })
 
-@login_required
+@member_page
 @transaction.atomic
 def quiz_detail(request, pk):
     quiz = get_object_or_404(Quiz, pk=pk)
@@ -474,7 +492,7 @@ def quiz_detail(request, pk):
     token = signing.dumps([request.user.pk, quiz.pk, str(uuid4())], salt='quiz-attempt')
     return render(request, 'core/quiz_detail.html', {'quiz': quiz, 'questions': questions, 'attempt': token})
 
-@login_required
+@member_page
 def quiz_result(request, pk):
     result = get_object_or_404(QuizResult, pk=pk, user=request.user)
     return render(request, 'core/quiz_result.html', {
@@ -483,7 +501,8 @@ def quiz_result(request, pk):
     })
 
 
-@login_required
+@never_cache
+@member_page
 @transaction.atomic
 def chat_view(request, user_id):
     friend = get_object_or_404(User, id=user_id)
@@ -504,8 +523,9 @@ def chat_view(request, user_id):
             Message.objects.create(chat=chat, sender=request.user, text=text)
             return redirect('chat_view', user_id=user_id)
 
-    messages_list = chat.messages.all().order_by('sent_at')
-    chat.messages.filter(is_read=False).exclude(sender=request.user).update(is_read=True)
+    messages_list = list(chat.messages.order_by('sent_at', 'pk'))
+    incoming = [m.pk for m in messages_list if not m.is_read and m.sender_id != request.user.pk]
+    chat.messages.filter(pk__in=incoming).update(is_read=True)
 
     # Список всех чатов для левой панели
     chats_data = []
@@ -524,7 +544,8 @@ def chat_view(request, user_id):
         'chats_data': chats_data,
     })
 
-@login_required
+@never_cache
+@member_page
 def chat_list(request):
     chats_data = []
     for chat in request.user.chats.all():
