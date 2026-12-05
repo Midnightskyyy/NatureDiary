@@ -1,0 +1,146 @@
+/* Общие элементы для каталога и формы создания вида */
+.nd-area-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--nd-space-3);
+    margin-top: var(--nd-space-3);
+}
+.nd-area { min-width: 0; position: relative; }
+.nd-area summary {
+    display: flex;
+    align-items: center;
+    gap: var(--nd-space-2);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-md);
+    padding: var(--nd-space-3) var(--nd-space-4);
+    color: var(--nd-text);
+    background: var(--nd-surface);
+    cursor: pointer;
+}
+.nd-area summary::-webkit-details-marker, .nd-start-chat summary::-webkit-details-marker { display: none; }
+.nd-area summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border: solid var(--nd-text-muted);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.nd-area[open] summary::after { transform: rotate(225deg); }
+.nd-area[open] summary, .nd-area summary:focus-visible { border-color: var(--nd-green-btn); }
+.nd-area-panel {
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    padding: var(--nd-space-3);
+    margin-top: var(--nd-space-2);
+    box-shadow: var(--nd-shadow-lg);
+}
+.nd-area-row .nd-area-panel {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 10;
+}
+.nd-area-options {
+    max-height: min(32vh, 15rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: var(--nd-space-2) 0;
+}
+.nd-area .nd-area-options label {
+    display: flex;
+    align-items: center;
+    padding: var(--nd-space-2);
+    margin: 0;
+    border-radius: var(--nd-radius-sm);
+    gap: var(--nd-space-2);
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text);
+    cursor: pointer;
+}
+.nd-area [hidden] { display: none !important; }
+.nd-area-options label:hover, .nd-area-options label:has(:checked) { background: var(--nd-hover-bg); }
+.nd-area input[type=checkbox], .nd-auth-form-group input[type=checkbox] {
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    flex-shrink: 0;
+    accent-color: var(--nd-green-btn);
+}
+.nd-area [data-clear]:disabled { opacity: .55; cursor: default; }
+.nd-area [data-count]:not(:empty), .nd-observed.is-seen {
+    color: var(--nd-badge-common-text);
+    background: var(--nd-badge-common-bg);
+    border-radius: var(--nd-radius-full);
+    padding: 3px 10px;
+}
+.nd-observed {
+    display: inline-flex;
+    width: fit-content;
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+    margin-block: var(--nd-space-2);
+}
+.nd-profile-avatar-wrap { position: relative; display: inline-flex; }
+.nd-notif-badge, .nd-counter {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--nd-error-dark);
+    color: white;
+    min-width: 20px;
+    height: 20px;
+    padding-inline: 5px;
+    border-radius: var(--nd-radius-full);
+    font: 600 12px var(--nd-font-body);
+    margin-left: auto;
+}
+.nd-notif-badge { position: absolute; right: -8px; top: -7px; box-shadow: 0 0 0 2px var(--nd-surface); }
+.nd-dropdown-menu { max-height: calc(100dvh - 88px); overflow-y: auto; }
+.nd-start-chat { margin-bottom: var(--nd-space-5); }
+.nd-start-chat summary { width: fit-content; list-style: none; }
+.nd-start-chat .nd-chat-list { max-height: 45vh; overflow: auto; }
+.nd-people-search { display: flex; gap: var(--nd-space-2); align-items: center; flex-wrap: wrap; }
+.nd-people-search input { flex: 1; min-width: 10rem; }
+.nd-observation-actions .nd-delete { color: var(--nd-error-dark); }
+.nd-observation-info, .nd-discussion-author, .nd-discussion-text { overflow-wrap: anywhere; min-width: 0; }
+.nd-discussion-post-header { flex-wrap: wrap; }
+.nd-discussion-form textarea {
+    color: var(--nd-text);
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-md);
+    padding: var(--nd-space-3);
+}
+.nd-discussion-form input { max-width: 100%; }
+.nd-discussion-reply { border-inline-start: 2px solid var(--nd-border-strong); }
+.nd-discussion-reply .nd-discussion-reply .nd-discussion-reply { padding-inline: 0; border: none; }
+.nd-discussion :target { outline: 2px solid var(--nd-green-btn); }
+.nd-discussion-form[data-reply-form] { margin-block: var(--nd-space-3); }
+.nd-quiz-difficulty.intro { background: var(--nd-badge-epic-bg); color: var(--nd-badge-epic-text); }
+.nd-quiz-difficulty.expert { background: var(--nd-badge-legendary-bg); color: var(--nd-badge-legendary-text); }
+.nd-review-section { max-width: 800px; margin: var(--nd-space-8) auto; }
+.nd-review-card {
+    background: var(--nd-surface);
+    padding: var(--nd-space-5);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    margin-bottom: var(--nd-space-4);
+}
+.nd-review-header, .nd-review-answer { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.nd-review-header, .nd-review-subtitle { font-size: var(--nd-text-sm); color: var(--nd-text-muted); }
+.nd-review-question { margin-block: var(--nd-space-3); font-weight: var(--nd-weight-semibold); }
+.nd-review-image { max-height: 14rem; max-width: 100%; border-radius: var(--nd-radius-md); }
+.nd-review-answer { padding: var(--nd-space-2); border-radius: var(--nd-radius-sm); font-size: var(--nd-text-sm); }
+.nd-review-answer-correct, .nd-review-badge-success { color: var(--nd-badge-common-text); background: var(--nd-badge-common-bg); }
+.nd-review-answer-user-wrong, .nd-review-badge-error { background: var(--nd-error-bg); color: var(--nd-error-dark); }
+.nd-review-badge { padding: 4px 10px; border-radius: var(--nd-radius-full); }
+@media (max-width: 760px) {
+    .nd-area-row { grid-template-columns: 1fr; }
+    .nd-area-row .nd-area-panel { position: static; }
+    .nd-discussion-post, .nd-discussion-reply, .nd-discussion-form { padding: var(--nd-space-3); }
+    .nd-section-header { flex-wrap: wrap; gap: var(--nd-space-3); }
+    .nd-nav-actions > a.nd-btn-primary { display: none; }
+}
+.nd-profile-info .nd-profile-name { display: block; max-width: none; white-space: normal; overflow-wrap: anywhere; }

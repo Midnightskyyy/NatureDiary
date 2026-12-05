@@ -1,10 +1,29 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Удалить наблюдение — Природный дневник{% endblock %}
+
 {% block content %}
-<h2>Удалить наблюдение?</h2>
-<p>Вы уверены, что хотите удалить наблюдение "{{ observation.species.name }}"? За это будут списаны баллы.</p>
-<form method="post">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-danger">Удалить</button>
-    <a href="{% url 'diary' %}" class="btn btn-secondary">Отмена</a>
-</form>
+<div class="nd-auth-page nd-auth-page--compact">
+    <div class="nd-auth-container">
+        <div class="nd-auth-card">
+            <div class="nd-auth-header">
+                <div class="nd-auth-icon" style="background: linear-gradient(135deg, var(--nd-error), var(--nd-error-dark));">
+                    ⚠
+                </div>
+                <h1 class="nd-auth-title">Удалить наблюдение?</h1>
+                <p class="nd-auth-subtitle">Вы уверены, что хотите удалить наблюдение "{{ observation.species.name }}"? За это будут списаны баллы.</p>
+            </div>
+
+            <form method="post" class="nd-auth-form">
+                {% csrf_token %}
+                <button type="submit" class="nd-auth-btn nd-auth-btn--danger">Удалить</button>
+            </form>
+
+            <div class="nd-auth-footer">
+                <a href="{% url 'diary' %}" class="nd-auth-footer-link">Отмена</a>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

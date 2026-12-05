@@ -10,10 +10,15 @@ def add_points(user, points, reason, observation=None, quiz=None):
     check_achievements(user)
 
 
-def check_achievements(user):
+def activity_counts(user):
     counts = {'points': user.profile.points, 'observations': user.observations.count(),
               'quizzes': user.quiz_results.values('quiz_id').distinct().count(),
               'friends': user.profile.friends.count(), 'registration': 1}
+    return counts
+
+
+def check_achievements(user):
+    counts = activity_counts(user)
     for ach in Achievement.objects.all():
         if counts[ach.criterion] >= (ach.points_required if ach.criterion == 'points' else ach.activity_required):
             UserAchievement.objects.get_or_create(user=user, achievement=ach)

@@ -1,0 +1,164 @@
+/* ============================================================
+Nature Diary — Layout & Grid Utilities
+============================================================ */
+/* ---------- Container ---------- */
+.nd-container {
+    width: 100%;
+    max-width: var(--nd-container-max);
+    margin: 0 auto;
+    padding: 0 var(--nd-space-5);
+}
+.nd-container-wide {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--nd-space-5);
+}
+
+/* ---------- Main content wrapper ---------- */
+.nd-main {
+    flex: 1 0 auto;
+    padding: var(--nd-space-8) 0 var(--nd-space-10);
+}
+
+/* ---------- Footer ---------- */
+.nd-footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    background: var(--nd-surface);
+    border-top: 1px solid var(--nd-border);
+    padding: var(--nd-space-8) 0;
+    color: var(--nd-text-muted);
+    font-size: var(--nd-text-sm);
+    text-align: center;
+}
+
+/* ---------- Grid system ---------- */
+.nd-grid {
+    display: grid;
+    gap: var(--nd-space-5);
+}
+.nd-grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
+.nd-grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+.nd-grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+.nd-grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+.nd-grid-cols-5 { grid-template-columns: repeat(5, 1fr); }
+
+/* ---------- Flex utilities ---------- */
+.nd-flex { display: flex; }
+.nd-flex-col { flex-direction: column; }
+.nd-flex-row { flex-direction: row; }
+.nd-flex-wrap { flex-wrap: wrap; }
+.nd-items-center { align-items: center; }
+.nd-items-start { align-items: flex-start; }
+.nd-items-end { align-items: flex-end; }
+.nd-justify-center { justify-content: center; }
+.nd-justify-between { justify-content: space-between; }
+.nd-justify-end { justify-content: flex-end; }
+.nd-flex-1 { flex: 1; }
+.nd-gap-1 { gap: var(--nd-space-1); }
+.nd-gap-2 { gap: var(--nd-space-2); }
+.nd-gap-3 { gap: var(--nd-space-3); }
+.nd-gap-4 { gap: var(--nd-space-4); }
+.nd-gap-5 { gap: var(--nd-space-5); }
+.nd-gap-6 { gap: var(--nd-space-6); }
+
+/* ---------- Spacing utilities ---------- */
+.nd-mt-0 { margin-top: 0; }
+.nd-mt-1 { margin-top: var(--nd-space-1); }
+.nd-mt-2 { margin-top: var(--nd-space-2); }
+.nd-mt-3 { margin-top: var(--nd-space-3); }
+.nd-mt-4 { margin-top: var(--nd-space-4); }
+.nd-mt-5 { margin-top: var(--nd-space-5); }
+.nd-mt-6 { margin-top: var(--nd-space-6); }
+.nd-mt-8 { margin-top: var(--nd-space-8); }
+.nd-mt-10 { margin-top: var(--nd-space-10); }
+.nd-mt-auto { margin-top: auto; }
+.nd-mb-0 { margin-bottom: 0; }
+.nd-mb-1 { margin-bottom: var(--nd-space-1); }
+.nd-mb-2 { margin-bottom: var(--nd-space-2); }
+.nd-mb-3 { margin-bottom: var(--nd-space-3); }
+.nd-mb-4 { margin-bottom: var(--nd-space-4); }
+.nd-mb-5 { margin-bottom: var(--nd-space-5); }
+.nd-mb-6 { margin-bottom: var(--nd-space-6); }
+.nd-mb-8 { margin-bottom: var(--nd-space-8); }
+.nd-mb-10 { margin-bottom: var(--nd-space-10); }
+.nd-p-2 { padding: var(--nd-space-2); }
+.nd-p-3 { padding: var(--nd-space-3); }
+.nd-p-4 { padding: var(--nd-space-4); }
+.nd-p-5 { padding: var(--nd-space-5); }
+.nd-p-6 { padding: var(--nd-space-6); }
+.nd-p-8 { padding: var(--nd-space-8); }
+.nd-px-4 { padding-left: var(--nd-space-4); padding-right: var(--nd-space-4); }
+.nd-px-5 { padding-left: var(--nd-space-5); padding-right: var(--nd-space-5); }
+.nd-px-6 { padding-left: var(--nd-space-6); padding-right: var(--nd-space-6); }
+.nd-py-4 { padding-top: var(--nd-space-4); padding-bottom: var(--nd-space-4); }
+.nd-py-5 { padding-top: var(--nd-space-5); padding-bottom: var(--nd-space-5); }
+.nd-py-6 { padding-top: var(--nd-space-6); padding-bottom: var(--nd-space-6); }
+.nd-py-8 { padding-top: var(--nd-space-8); padding-bottom: var(--nd-space-8); }
+.nd-py-10 { padding-top: var(--nd-space-10); padding-bottom: var(--nd-space-10); }
+
+/* ---------- Text utilities ---------- */
+.nd-text-center { text-align: center; }
+.nd-text-left { text-align: left; }
+.nd-text-right { text-align: right; }
+.nd-text-muted { color: var(--nd-text-muted); }
+.nd-text-subtle { color: var(--nd-text-subtle); }
+.nd-text-success { color: var(--nd-green-600); }
+.nd-text-warning { color: var(--nd-amber-600); }
+.nd-text-error { color: var(--nd-error); }
+.nd-text-info { color: var(--nd-sky-600); }
+.nd-text-xs { font-size: var(--nd-text-xs); }
+.nd-text-sm { font-size: var(--nd-text-sm); }
+.nd-text-base { font-size: var(--nd-text-base); }
+.nd-text-lg { font-size: var(--nd-text-lg); }
+.nd-text-xl { font-size: var(--nd-text-xl); }
+.nd-text-2xl { font-size: var(--nd-text-2xl); }
+.nd-text-3xl { font-size: var(--nd-text-3xl); }
+.nd-text-4xl { font-size: var(--nd-text-4xl); }
+.nd-font-medium { font-weight: var(--nd-weight-medium); }
+.nd-font-semibold { font-weight: var(--nd-weight-semibold); }
+.nd-font-bold { font-weight: var(--nd-weight-bold); }
+
+/* ---------- Width utilities ---------- */
+.nd-w-full { width: 100%; }
+.nd-w-auto { width: auto; }
+.nd-max-w-md { max-width: 28rem; }
+.nd-max-w-lg { max-width: 32rem; }
+.nd-max-w-xl { max-width: 36rem; }
+
+/* ---------- Display utilities ---------- */
+.nd-hidden { display: none !important; }
+.nd-block { display: block; }
+.nd-inline-block { display: inline-block; }
+.nd-inline { display: inline; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+    .nd-grid-cols-3 { grid-template-columns: repeat(2, 1fr); }
+    .nd-grid-cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .nd-grid-cols-5 { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 768px) {
+    .nd-container,
+    .nd-container-wide {
+        padding: 0 var(--nd-space-4);
+    }
+    .nd-main {
+        padding: var(--nd-space-6) 0 var(--nd-space-8);
+    }
+    .nd-grid-cols-2 { grid-template-columns: 1fr; }
+    .nd-grid-cols-3 { grid-template-columns: 1fr; }
+    .nd-grid-cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .nd-grid-cols-5 { grid-template-columns: repeat(2, 1fr); }
+    .nd-grid {
+        gap: var(--nd-space-4);
+    }
+    h1 { font-size: var(--nd-text-3xl); }
+    h2 { font-size: var(--nd-text-2xl); }
+    h3 { font-size: var(--nd-text-xl); }
+}
+@media (max-width: 480px) {
+    .nd-grid-cols-4 { grid-template-columns: 1fr; }
+    .nd-grid-cols-5 { grid-template-columns: 1fr; }
+}

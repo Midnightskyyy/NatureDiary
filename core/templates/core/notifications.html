@@ -1,48 +1,69 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Оповещения — Природный дневник{% endblock %}
+
 {% block content %}
-<h2>Оповещения</h2>
-
-<!-- Запросы в друзья -->
-<h4>Запросы в друзья</h4>
-{% for fr in friend_requests %}
-    <div class="card mb-2">
-        <div class="card-body d-flex justify-content-between align-items-center">
-            <div>
-                <a href="{% url 'user_profile' fr.from_user.username %}"
-                    class="text-decoration-none text-success">
-                    <strong>{{ fr.from_user.username }}</strong>
-                </a> хочет добавить вас в друзья
-                <br><small class="text-muted">{{ fr.created_at|date:"d M Y H:i" }}</small>
-            </div>
-            <div>
-                <form method="post" action="{% url 'accept_friend_request' fr.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success">Принять</button></form>
-                <form method="post" action="{% url 'reject_friend_request' fr.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-danger">Отклонить</button></form>
-            </div>
-        </div>
+<div class="nd-page-header">
+    <div>
+        <h1 class="nd-page-title">Оповещения</h1>
+        <p class="nd-page-subtitle">Запросы в друзья и ответы на ваши сообщения</p>
     </div>
-{% empty %}
-    <p>Нет новых запросов.</p>
-{% endfor %}
+</div>
 
-<hr>
+<section class="nd-section">
+    <h2 class="nd-section-title">Запросы в друзья</h2>
 
-<!-- Ответы на сообщения -->
-<h4>Ответы на ваши сообщения</h4>
-{% for reply in replies %}
-    <div class="card mb-2">
-        <div class="card-body">
-            <a href="{% url 'user_profile' reply.user.username %}"
-                class="text-decoration-none text-success">
-                <strong>{{ reply.user.username }}</strong>
-            </a> ответил на ваше сообщение
-            <small class="text-muted">({{ reply.created_at|date:"d M Y H:i" }})</small>
-            <p class="mb-1 mt-1">«{{ reply.text|truncatechars:100 }}»</p>
-            <a href="{% url 'species_detail' reply.species.pk %}#post-{{ reply.id }}" class="btn btn-sm btn-outline-success">
-                Перейти к обсуждению
-            </a>
-        </div>
+    <div class="nd-observations-list">
+        {% for fr in friend_requests %}
+            <div class="nd-observation-card">
+                <div class="nd-observation-info">
+                    <h3 class="nd-observation-species"><a class="nd-view-all" href="{% url 'user_profile' fr.from_user.username %}">{{ fr.from_user.username }}</a> хочет добавить вас в друзья</h3>
+                    <div class="nd-observation-meta">
+                        <time datetime="{{ fr.created_at|date:'c' }}">{{ fr.created_at|date:"d M Y H:i" }}</time>
+                    </div>
+                </div>
+                <div class="nd-observation-actions">
+                    <form method="post" action="{% url 'accept_friend_request' fr.id %}">{% csrf_token %}<button type="submit" class="nd-btn nd-btn-primary nd-btn-sm">Принять</button></form>
+                    <form method="post" action="{% url 'reject_friend_request' fr.id %}">{% csrf_token %}<button type="submit" class="nd-btn nd-btn-text nd-btn-sm">Отклонить</button></form>
+                </div>
+            </div>
+        {% empty %}
+            <div class="nd-empty-state">
+                <span class="nd-empty-state-icon">📭</span>
+                <h3 class="nd-empty-state-title">Нет новых запросов</h3>
+                <p class="nd-empty-state-desc">Здесь появятся входящие заявки в друзья.</p>
+            </div>
+        {% endfor %}
     </div>
-{% empty %}
-    <p>Нет новых ответов.</p>
-{% endfor %}
+</section>
+
+<section class="nd-section">
+    <h2 class="nd-section-title">Ответы на ваши сообщения</h2>
+
+    <div class="nd-observations-list">
+        {% for reply in replies %}
+            <div class="nd-observation-card">
+                <div class="nd-observation-info">
+                    <h3 class="nd-observation-species"><a class="nd-view-all" href="{% url 'user_profile' reply.user.username %}">{{ reply.user.username }}</a> ответил на ваше сообщение</h3>
+                    <div class="nd-observation-meta">
+                        <time datetime="{{ reply.created_at|date:'c' }}">{{ reply.created_at|date:"d M Y H:i" }}</time>
+                    </div>
+                    {% if reply.text %}
+                        <p class="nd-text-sm nd-text-muted nd-mt-2">«{{ reply.text|truncatechars:100 }}»</p>
+                    {% endif %}
+                </div>
+                <div class="nd-observation-actions">
+                    <a href="{% url 'species_detail' reply.species.pk %}#post-{{ reply.id }}" class="nd-btn nd-btn-primary nd-btn-sm">Перейти к обсуждению</a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="nd-empty-state">
+                <span class="nd-empty-state-icon">💬</span>
+                <h3 class="nd-empty-state-title">Нет новых ответов</h3>
+                <p class="nd-empty-state-desc">Когда кто-то ответит на ваше сообщение, вы увидите это здесь.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

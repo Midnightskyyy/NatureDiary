@@ -1,0 +1,139 @@
+/* ============================================================
+Nature Diary — Animations & Micro-interactions
+============================================================ */
+
+/* ---------- Fade in up (for content reveal) ---------- */
+@keyframes nd-fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.nd-animate-fade-up {
+    animation: nd-fade-in-up var(--nd-transition-slow) both;
+}
+
+/* Staggered delays for lists */
+.nd-stagger > * {
+    animation: nd-fade-in-up var(--nd-transition-slow) both;
+}
+.nd-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.nd-stagger > *:nth-child(2) { animation-delay: 60ms; }
+.nd-stagger > *:nth-child(3) { animation-delay: 120ms; }
+.nd-stagger > *:nth-child(4) { animation-delay: 180ms; }
+.nd-stagger > *:nth-child(5) { animation-delay: 240ms; }
+.nd-stagger > *:nth-child(6) { animation-delay: 300ms; }
+.nd-stagger > *:nth-child(7) { animation-delay: 360ms; }
+.nd-stagger > *:nth-child(8) { animation-delay: 420ms; }
+
+/* ---------- Fade in ---------- */
+@keyframes nd-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.nd-animate-fade {
+    animation: nd-fade-in var(--nd-transition-base) both;
+}
+
+/* ---------- Scale in (for modals, cards) ---------- */
+@keyframes nd-scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.nd-animate-scale {
+    animation: nd-scale-in var(--nd-transition-bounce) both;
+}
+
+/* ---------- Pulse (for notifications, badges) ---------- */
+@keyframes nd-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+.nd-animate-pulse {
+    animation: nd-pulse 2s ease-in-out infinite;
+}
+
+/* ---------- Float (for decorative elements) ---------- */
+@keyframes nd-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.nd-animate-float {
+    animation: nd-float 4s ease-in-out infinite;
+}
+
+/* ---------- Spin (for loaders) ---------- */
+@keyframes nd-spin {
+    to { transform: rotate(360deg); }
+}
+
+.nd-animate-spin {
+    animation: nd-spin 1s linear infinite;
+}
+
+/* ---------- Shake (for errors) ---------- */
+@keyframes nd-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+.nd-animate-shake {
+    animation: nd-shake 0.3s ease-in-out;
+}
+
+/* ============================================================
+   CONFETTI — стартуют ПОД навбаром, падают сразу, без задержки
+   ============================================================ */
+@keyframes nd-confetti-fall {
+    0% {
+        /* Старт: уже на позиции top (под навбаром), без поворота */
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        /* Конец: упали за нижний край экрана, с вращением */
+        transform: translateY(calc(100vh + 40px)) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+.nd-confetti {
+    position: fixed;
+    top: 50px;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 1010;
+    /* Анимация стартует БЕЗ задержки */
+    animation: nd-confetti-fall 2.2s cubic-bezier(0.1, 0.2, 0.4, 1) forwards;
+}
+
+/* ---------- Reduced motion support ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

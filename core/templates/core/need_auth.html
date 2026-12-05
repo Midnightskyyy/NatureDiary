@@ -1,10 +1,23 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Требуется авторизация — Природный дневник{% endblock %}
 
 {% block content %}
-<div class="text-center mt-5">
-    <h2>Требуется авторизация</h2>
-    <p>Чтобы просмотреть эту страницу, войдите в аккаунт.</p>
-    <a href="{% url 'login' %}" class="btn btn-success">Войти</a>
-    <a href="{% url 'register' %}" class="btn btn-outline-success">Зарегистрироваться</a>
+<div class="nd-auth-page">
+    <div class="nd-auth-container">
+        <div class="nd-auth-card">
+            <div class="nd-auth-header">
+                <div class="nd-auth-icon">🔒</div>
+                <h1 class="nd-auth-title">Требуется авторизация</h1>
+                <p class="nd-auth-subtitle">Чтобы просмотреть эту страницу, войдите в аккаунт.</p>
+            </div>
+
+            <div class="nd-auth-footer" style="border-top: none; padding-top: 0;">
+                <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="nd-btn nd-btn-primary" style="margin-bottom: 12px;">Войти</a>
+                <a href="{% url 'register' %}" class="nd-btn nd-btn-text">Зарегистрироваться</a>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

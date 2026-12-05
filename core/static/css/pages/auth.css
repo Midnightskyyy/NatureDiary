@@ -1,0 +1,356 @@
+/* ============================================================
+Nature Diary — Auth Pages Styles
+============================================================ */
+.nd-auth-page {
+min-height: calc(100vh - var(--nd-navbar-height) - var(--nd-footer-height));
+display: flex;
+align-items: center;
+justify-content: center;
+padding: var(--nd-space-6) 0;
+}
+.nd-auth-page--compact {
+min-height: auto;
+padding: var(--nd-space-8) 0;
+}
+.nd-auth-container {
+width: 100%;
+max-width: 480px;
+padding: 0 var(--nd-space-5);
+}
+.nd-auth-container--wide { max-width: 720px; }
+.nd-auth-container--medium { max-width: 640px; }
+.nd-auth-card {
+background: var(--nd-surface);
+border: 1px solid var(--nd-border);
+border-radius: var(--nd-radius-xl);
+padding: var(--nd-space-8);
+box-shadow: var(--nd-shadow-lg);
+}
+.nd-auth-header {
+text-align: center;
+margin-bottom: var(--nd-space-8);
+}
+.nd-auth-icon {
+width: 64px;
+height: 64px;
+border-radius: var(--nd-radius-lg);
+background: linear-gradient(135deg, var(--nd-green-500), var(--nd-green-700));
+color: #ffffff;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font-size: 2rem;
+margin-bottom: var(--nd-space-4);
+box-shadow: var(--nd-shadow-green);
+}
+.nd-auth-title {
+font-size: var(--nd-text-2xl);
+font-weight: var(--nd-weight-bold);
+color: var(--nd-text);
+margin: 0 0 var(--nd-space-2) 0;
+}
+.nd-auth-subtitle {
+font-size: var(--nd-text-sm);
+color: var(--nd-text-muted);
+margin: 0;
+}
+/* ---------- Form ---------- */
+.nd-auth-form { margin-bottom: var(--nd-space-6); }
+.nd-auth-form-group { margin-bottom: var(--nd-space-4); }
+.nd-auth-form-group label {
+display: block;
+font-size: var(--nd-text-sm);
+font-weight: var(--nd-weight-medium);
+color: var(--nd-text);
+margin-bottom: var(--nd-space-2);
+}
+.nd-auth-form-group input,
+.nd-auth-form-group select,
+.nd-auth-form-group textarea {
+width: 100%;
+padding: var(--nd-space-3) var(--nd-space-4);
+font-size: var(--nd-text-base);
+border: 1px solid var(--nd-border);
+border-radius: var(--nd-radius-md);
+background: var(--nd-surface);
+color: var(--nd-text);
+transition: border-color var(--nd-transition-fast), box-shadow var(--nd-transition-fast);
+}
+.nd-auth-form-group input:focus,
+.nd-auth-form-group select:focus,
+.nd-auth-form-group textarea:focus {
+border-color: var(--nd-green-btn);
+outline: none;
+box-shadow: 0 0 0 3px rgb(21 128 61 / 0.2);
+}
+.nd-auth-form-group input::placeholder { color: var(--nd-text-subtle); }
+.nd-auth-error {
+color: var(--nd-error-dark);
+font-size: var(--nd-text-sm);
+margin-top: var(--nd-space-2);
+background: var(--nd-error-bg);
+padding: var(--nd-space-2) var(--nd-space-3);
+border-radius: var(--nd-radius-md);
+border: 1px solid var(--nd-error-border);
+}
+/* ---------- Auth button — color locked in every state ---------- */
+.nd-auth-btn {
+width: 100%;
+padding: var(--nd-space-4);
+font-size: var(--nd-text-lg);
+font-weight: var(--nd-weight-semibold);
+background: var(--nd-green-btn);
+color: var(--nd-text-inverse);
+border: none;
+border-radius: var(--nd-radius-md);
+cursor: pointer;
+transition: background var(--nd-transition-fast), color var(--nd-transition-fast),
+transform var(--nd-transition-fast), box-shadow var(--nd-transition-fast);
+margin-bottom: var(--nd-space-4);
+}
+.nd-auth-btn:hover {
+background: var(--nd-green-btn-hover);
+color: var(--nd-text-inverse);
+transform: translateY(-1px);
+box-shadow: var(--nd-shadow-md);
+}
+.nd-auth-btn:active {
+transform: translateY(0);
+color: var(--nd-text-inverse);
+}
+.nd-auth-btn--danger {
+background: var(--nd-error);
+color: #ffffff;
+}
+.nd-auth-btn--danger:hover {
+background: var(--nd-error-dark);
+color: #ffffff;
+}
+/* ---------- Auth footer ---------- */
+.nd-auth-footer {
+text-align: center;
+padding-top: var(--nd-space-4);
+border-top: 1px solid var(--nd-border);
+}
+.nd-auth-footer-text {
+font-size: var(--nd-text-sm);
+color: var(--nd-text-muted);
+margin: 0 0 var(--nd-space-2) 0;
+}
+.nd-auth-footer-link,
+.nd-auth-footer-link:link,
+.nd-auth-footer-link:visited {
+color: var(--nd-green-btn);
+font-weight: var(--nd-weight-medium);
+text-decoration: none;
+}
+.nd-auth-footer-link:hover {
+color: var(--nd-green-btn-hover);
+text-decoration: underline;
+}
+
+/* ============================================================
+FORMS — Password toggle, strength indicator, validation, loading
+============================================================ */
+
+/* ---------- Password field with toggle ---------- */
+.nd-password-wrap {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+}
+
+.nd-password-wrap input {
+    padding-right: 48px;
+    width: 100%;
+}
+
+.nd-password-toggle {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: var(--nd-radius-md);
+    color: var(--nd-text-muted);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    padding: 0;
+    z-index: 1;
+    transition: color var(--nd-transition-fast), background var(--nd-transition-fast);
+}
+
+.nd-password-toggle:hover {
+    color: var(--nd-green-btn);
+    background: var(--nd-hover-bg);
+}
+
+.nd-password-toggle:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+}
+
+/* ---------- Password strength indicator ---------- */
+.nd-password-strength {
+    margin-top: var(--nd-space-2);
+}
+
+.nd-password-strength-bar {
+    height: 6px;
+    background: var(--nd-gray-200);
+    border-radius: var(--nd-radius-full);
+    overflow: hidden;
+    margin-bottom: var(--nd-space-1);
+}
+
+.nd-password-strength-fill {
+    height: 100%;
+    width: 0;
+    border-radius: var(--nd-radius-full);
+    transition: width var(--nd-transition-base), background var(--nd-transition-base);
+}
+
+.nd-password-strength-text {
+    font-size: var(--nd-text-xs);
+    color: var(--nd-text-muted);
+    min-height: 16px;
+    font-weight: var(--nd-weight-medium);
+}
+
+/* Strength levels */
+.nd-password-strength[data-strength="1"] .nd-password-strength-fill {
+    width: 25%;
+    background: var(--nd-error);
+}
+.nd-password-strength[data-strength="1"] .nd-password-strength-text {
+    color: var(--nd-error);
+}
+
+.nd-password-strength[data-strength="2"] .nd-password-strength-fill {
+    width: 50%;
+    background: var(--nd-amber-500);
+}
+.nd-password-strength[data-strength="2"] .nd-password-strength-text {
+    color: var(--nd-amber-500);
+}
+
+.nd-password-strength[data-strength="3"] .nd-password-strength-fill {
+    width: 75%;
+    background: var(--nd-sky-500);
+}
+.nd-password-strength[data-strength="3"] .nd-password-strength-text {
+    color: var(--nd-sky-600);
+}
+
+.nd-password-strength[data-strength="4"] .nd-password-strength-fill {
+    width: 100%;
+    background: var(--nd-green-btn);
+}
+.nd-password-strength[data-strength="4"] .nd-password-strength-text {
+    color: var(--nd-green-btn);
+}
+
+/* ---------- Field validation states ---------- */
+.nd-auth-form-group.is-invalid .nd-auth-input,
+.nd-auth-form-group.is-invalid .nd-auth-input:focus {
+    border-color: var(--nd-error);
+}
+.nd-auth-form-group.is-invalid .nd-auth-input:focus {
+    box-shadow: 0 0 0 3px rgb(239 68 68 / 0.2);
+}
+
+.nd-auth-form-group.is-valid .nd-auth-input,
+.nd-auth-form-group.is-valid .nd-auth-input:focus {
+    border-color: var(--nd-green-btn);
+}
+.nd-auth-form-group.is-valid .nd-auth-input:focus {
+    box-shadow: 0 0 0 3px rgb(21 128 61 / 0.2);
+}
+
+.nd-field-error {
+    display: flex;
+    align-items: center;
+    gap: var(--nd-space-1);
+    color: var(--nd-error-dark);
+    font-size: var(--nd-text-sm);
+    margin-top: var(--nd-space-2);
+}
+
+.nd-field-error::before {
+    content: "⚠";
+    font-size: 14px;
+}
+
+.nd-field-success {
+    display: flex;
+    align-items: center;
+    gap: var(--nd-space-1);
+    color: var(--nd-green-btn);
+    font-size: var(--nd-text-sm);
+    margin-top: var(--nd-space-2);
+}
+
+.nd-field-success::before {
+    content: "✓";
+    font-weight: 700;
+}
+
+/* ---------- Loading button ---------- */
+.nd-auth-btn.is-loading {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+.nd-auth-btn.is-loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #ffffff;
+    border-radius: var(--nd-radius-full);
+    animation: nd-spin 0.8s linear infinite;
+}
+
+/* ---------- Dark theme ---------- */
+[data-theme="dark"] .nd-auth-error { color: var(--nd-error); }
+[data-theme="dark"] .nd-auth-footer-link { color: var(--nd-green-400); }
+[data-theme="dark"] .nd-auth-footer-link:hover { color: var(--nd-green-300); }
+[data-theme="dark"] .nd-auth-btn--danger {
+background: var(--nd-error-dark);
+color: #ffffff;
+}
+[data-theme="dark"] .nd-auth-btn--danger:hover {
+background: var(--nd-error);
+color: #0f172a;
+}
+
+[data-theme="dark"] .nd-password-strength-bar {
+    background: var(--nd-gray-700);
+}
+
+[data-theme="dark"] .nd-field-error {
+    color: var(--nd-error);
+}
+
+[data-theme="dark"] .nd-password-toggle:hover {
+    color: var(--nd-green-400);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 480px) {
+.nd-auth-card { padding: var(--nd-space-6); }
+.nd-auth-title { font-size: var(--nd-text-xl); }
+}

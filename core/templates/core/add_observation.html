@@ -1,28 +1,47 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Добавить наблюдение — Природный дневник{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <h2>Добавить наблюдение</h2>
-        <p class="text-muted">Зафиксируйте встречу с представителем флоры или фауны и получите 15 баллов!</p>
-        <a href="{% url 'create_species' %}" class="btn btn-outline-primary mb-3">+ Создать новый вид</a>
-        
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            
-            {% for field in form %}
-                <div class="mb-3">
-                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.errors %}
-                        <div class="text-danger">{{ field.errors }}</div>
-                    {% endif %}
-                </div>
-            {% endfor %}
-            
-            <button type="submit" class="btn btn-success">Сохранить наблюдение</button>
-            <a href="{% url 'catalog' %}" class="btn btn-secondary">Отмена</a>
-        </form>
+<div class="nd-auth-page nd-auth-page--compact">
+    <div class="nd-auth-container nd-auth-container--medium">
+        <div class="nd-auth-card">
+            <div class="nd-auth-header">
+                <div class="nd-auth-icon">📷</div>
+                <h1 class="nd-auth-title">Добавить наблюдение</h1>
+                <p class="nd-auth-subtitle">Зафиксируйте встречу с представителем флоры или фауны и получите 15 баллов!</p>
+            </div>
+
+            <div class="nd-auth-header" style="margin-top: -16px;">
+                <a href="{% url 'create_species' %}" class="nd-btn nd-btn-text">
+                    + Создать новый вид
+                </a>
+            </div>
+
+            <form method="post" class="nd-auth-form" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="nd-auth-form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="nd-auth-error" style="background: var(--nd-surface-alt); color: var(--nd-text-muted); border: none;">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                            <div class="nd-auth-error">{{ field.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="nd-auth-btn">Сохранить наблюдение</button>
+            </form>
+
+            <div class="nd-auth-footer">
+                <a href="{% url 'catalog' %}" class="nd-auth-footer-link">Отмена</a>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

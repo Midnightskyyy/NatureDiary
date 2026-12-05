@@ -1,75 +1,161 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Профиль — Природный дневник{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-md-4 text-center">
+<div class="nd-profile-header">
+    <div class="nd-profile-header-content">
         {% if profile_user.profile.avatar %}
-            <img src="{{ profile_user.profile.avatar.url }}" class="rounded-circle mb-3" width="150" height="150">
+            <img src="{{ profile_user.profile.avatar.url }}" alt="{{ profile_user.username }}" class="nd-profile-avatar">
         {% else %}
-            <img src="https://ui-avatars.com/api/?name={{ profile_user.username }}&background=6c757d&color=fff&size=150" class="rounded-circle mb-3" width="150" height="150">
-        {% endif %}
-        <h3>{{ profile_user.username }}</h3>
-
-        {% if is_own_profile %}
-            <a href="{% url 'edit_profile' %}" class="btn btn-sm btn-outline-secondary">Редактировать профиль</a>
-        {% else %}
-            <div class="d-grid gap-2 mt-2">
-                {% if is_friend %}<a href="{% url 'chat_view' profile_user.id %}" class="btn btn-success">Написать сообщение</a>{% endif %}
-                {% if not is_friend and not friend_request_sent %}
-                    <form method="post" action="{% url 'send_friend_request' profile_user.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-outline-success">Добавить в друзья</button></form>
-                {% elif friend_request_sent %}
-                    <button class="btn btn-secondary" disabled>Запрос отправлен</button>
-                {% elif is_friend %}
-                    <button class="btn btn-outline-secondary" disabled>Уже в друзьях</button>
-                {% endif %}
+            <div class="nd-profile-avatar nd-avatar nd-avatar-xl initial">
+                {{ profile_user.username|first|upper }}
             </div>
         {% endif %}
-    </div>
-    <div class="col-md-8">
-        <h4>Достижения</h4>
-        <ul>
-            {% for ua in achievements %}
-                <li>{{ ua.achievement.icon }} {{ ua.achievement.name }}</li>
-            {% empty %}
-                <li>Пока нет достижений</li>
-            {% endfor %}
-        </ul>
 
-        <h4>Баллы: {{ profile_user.profile.points }}</h4>
-        {% if is_own_profile %}
-            <a href="{% url 'point_history' %}" class="btn btn-sm btn-outline-primary">История баллов</a>
-        {% endif %}
-
-        <h4 class="mt-3">Дневник наблюдений ({{ observations_count }})</h4>
-        {% if is_own_profile %}
-            <a href="{% url 'diary' %}" class="btn btn-outline-success">Посмотреть дневник</a>
-            <a href="{% url 'add_observation' %}" class="btn btn-success">Добавить наблюдение</a>
-        {% endif %}
-
-        <h4>Добавленные виды</h4>
-        <ul>{% for s in contributions %}<li><a href="{% url 'species_detail' s.pk %}">{{ s.name }}</a></li>
-            {% empty %}<li>Пока нет добавленных видов</li>{% endfor %}</ul>
-        <h4 class="mt-3">Друзья ({{ friends.count }})</h4>
-        <div class="row">
-            {% for f in friends %}
-                <div class="col-md-3 mb-2">
-                    <a href="{% url 'user_profile' f.user.username %}" class="text-decoration-none">
-                        <div class="card text-center">
-                            <div class="card-body">
-                                {% if f.avatar %}
-                                    <img src="{{ f.avatar.url }}" class="rounded-circle mb-2" width="50" height="50">
-                                {% else %}
-                                    <img src="https://ui-avatars.com/api/?name={{ f.user.username }}&background=6c757d&color=fff&size=50" class="rounded-circle mb-2" width="50" height="50">
-                                {% endif %}
-                                <div>{{ f.user.username }}</div>
-                            </div>
-                        </div>
-                    </a>
+        <div class="nd-profile-info">
+            <h1 class="nd-profile-name">{{ profile_user.username }}</h1>
+            <div class="nd-profile-points">🏆 {{ profile_user.profile.points|default:0 }} баллов</div>
+            {% if is_own_profile %}
+                <div class="nd-profile-actions">
+                    <a href="{% url 'edit_profile' %}" class="nd-btn nd-btn-primary">Редактировать профиль</a>
+                    <a href="{% url 'point_history' %}" class="nd-btn nd-btn-text">История баллов</a>
                 </div>
-            {% empty %}
-                <p>Пока нет друзей</p>
-            {% endfor %}
+            {% else %}
+                <div class="nd-profile-actions">
+                    {% if is_friend %}
+                        <a class="nd-btn nd-btn-primary" href="{% url 'chat_view' profile_user.pk %}">Написать сообщение</a>
+                    {% elif incoming_request %}
+                        <a class="nd-btn nd-btn-primary" href="{% url 'notifications' %}">Ответить на заявку</a>
+                    {% elif friend_request_sent %}
+                        <span class="nd-range-badge">Заявка отправлена</span>
+                    {% else %}
+                        <form method="post" action="{% url 'send_friend_request' profile_user.pk %}">
+                            {% csrf_token %}<button class="nd-btn nd-btn-primary">Добавить в друзья</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
         </div>
     </div>
 </div>
+
+<div class="nd-stats-grid">
+    <div class="nd-stat-card">
+        <div class="nd-stat-number">{{ observations_count|default:0 }}</div>
+        <div class="nd-stat-label">Наблюдения</div>
+    </div>
+    <div class="nd-stat-card">
+        <div class="nd-stat-number">{{ achievements|length }}</div>
+        <div class="nd-stat-label">Достижения</div>
+    </div>
+    <div class="nd-stat-card">
+        <div class="nd-stat-number">{{ friends|length }}</div>
+        <div class="nd-stat-label">Друзья</div>
+    </div>
+    <div class="nd-stat-card">
+        <div class="nd-stat-number">{{ profile_user.profile.points|default:0 }}</div>
+        <div class="nd-stat-label">Баллы</div>
+    </div>
+</div>
+
+<!-- Достижения -->
+<section class="nd-section">
+    <div class="nd-section-header">
+        <h2 class="nd-section-title">Достижения</h2>
+        {% if is_own_profile %}<a href="{% url 'achievements' %}" class="nd-view-all">Все достижения →</a>{% endif %}
+    </div>
+    <div class="nd-achievements-grid">
+        {% for award in achievements %}
+        <div class="nd-achievement-card">
+            <div class="nd-achievement-badge">✓</div>
+            <span class="nd-achievement-icon">{{ award.achievement.icon }}</span>
+            <h3 class="nd-achievement-name">{{ award.achievement.name }}</h3>
+            <p class="nd-achievement-desc">{{ award.achievement.description }}</p>
+            <div class="nd-achievement-points">Получено {{ award.received_at|date:"d.m.Y" }}</div>
+        </div>
+        {% empty %}
+        <div class="nd-empty-state nd-empty-state-full">
+            <span class="nd-empty-state-icon">🏆</span>
+            <h3 class="nd-empty-state-title">Достижения пока не настроены</h3>
+            <p class="nd-empty-state-desc">Выполняйте задания, чтобы получать достижения!</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% if contributions %}
+<section class="nd-section">
+    <div class="nd-section-header"><h2 class="nd-section-title">Добавленные виды</h2></div>
+    <div class="nd-range-list">{% for species in contributions %}
+        <a class="nd-range-badge" href="{% url 'species_detail' species.pk %}">{{ species.name }}</a>
+    {% endfor %}</div>
+</section>
+{% endif %}
+{% if is_own_profile %}
+<section class="nd-section">
+    <div class="nd-section-header">
+        <h2 class="nd-section-title">Дневник наблюдений ({{ observations_count|default:0 }})</h2>
+        <a href="{% url 'diary' %}" class="nd-view-all">Посмотреть все →</a>
+    </div>
+
+    {% if observations %}
+        {% with obs=observations.0 %}
+        <a href="{% url 'species_detail' obs.species.pk %}" class="nd-observation-card">
+            <div class="nd-observation-image">
+                {% if obs.photo %}
+                    <img src="{{ obs.photo.url }}" alt="{{ obs.species.name }}">
+                {% elif obs.species.image %}
+                    <img src="{{ obs.species.image.url }}" alt="{{ obs.species.name }}">
+                {% else %}
+                    <div class="nd-image-fallback">🌿</div>
+                {% endif %}
+            </div>
+            <div class="nd-observation-info">
+                <h3 class="nd-observation-species">{{ obs.species.name }}</h3>
+                <div class="nd-observation-meta">
+                    <span>📍 {{ obs.location|default:"—" }}</span>
+                    <span>📅 {{ obs.observed_at|date:"d M Y" }}</span>
+                </div>
+            </div>
+        </a>
+        {% endwith %}
+    {% else %}
+        <div class="nd-empty-state">
+            <span class="nd-empty-state-icon">📝</span>
+            <h3 class="nd-empty-state-title">Дневник пуст</h3>
+            <p class="nd-empty-state-desc">Добавьте первое наблюдение, чтобы начать свой природный дневник!</p>
+            <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
+        </div>
+    {% endif %}
+</section>
+
+{% endif %}
+<section class="nd-section">
+    <div class="nd-section-header">
+        <h2 class="nd-section-title">Друзья ({{ friends|length }})</h2>
+        {% if is_own_profile %}{% include "core/people_search.html" %}{% endif %}
+    </div>
+
+    <div class="nd-friends-grid">
+        {% for f in friends %}
+        <a href="{% url 'user_profile' f.user.username %}" class="nd-friend-card">
+            <div class="nd-friend-avatar">
+                {% if f.user.profile.avatar %}
+                    <img src="{{ f.user.profile.avatar.url }}" alt="{{ f.user.username }}" style="width:100%;height:100%;border-radius:9999px;object-fit:cover;">
+                {% else %}
+                    <span class="nd-avatar nd-avatar-lg initial">{{ f.user.username|first|upper }}</span>
+                {% endif %}
+            </div>
+            <p class="nd-friend-name">{{ f.user.username }}</p>
+        </a>
+        {% empty %}
+        <div class="nd-empty-state nd-empty-state-full">
+            <span class="nd-empty-state-icon">👥</span>
+            <h3 class="nd-empty-state-title">Пока нет друзей</h3>
+        </div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

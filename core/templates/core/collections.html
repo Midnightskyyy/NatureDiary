@@ -1,22 +1,40 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Подборки — Природный дневник{% endblock %}
+
 {% block content %}
-<h2>Подборки</h2>
-<div class="row">
+<div class="nd-page-header">
+    <div>
+        <h1 class="nd-page-title">Подборки</h1>
+        <p class="nd-page-subtitle">Сохраненные группы организмов</p>
+    </div>
+</div>
+
+<div class="nd-collections-grid nd-stagger">
     {% for c in collections %}
-        <div class="col-md-4 mb-3">
-            <div class="card h-100">
-                {% if c.image %}
-                    <img src="{{ c.image.url }}" class="card-img-top" style="height: 150px; object-fit: cover;">
-                {% endif %}
-                <div class="card-body">
-                    <h5 class="card-title">{{ c.name }}</h5>
-                    <p class="card-text">{{ c.description }}</p>
-                    <a href="{% url 'collection_detail' c.pk %}" class="btn btn-outline-success">Смотреть</a>
-                </div>
+    <a href="{% url 'collection_detail' c.pk %}" class="nd-collection-card">
+        <div class="nd-collection-image">
+            {% if c.image %}
+                <img src="{{ c.image.url }}" alt="{{ c.name }}" loading="lazy">
+            {% else %}
+                <div class="nd-image-fallback nd-image-fallback-lg">📁</div>
+            {% endif %}
+        </div>
+        <div class="nd-collection-body">
+            <h3 class="nd-collection-title">{{ c.name }}</h3>
+            <p class="nd-collection-desc">{{ c.description|truncatechars:100 }}</p>
+            <div class="nd-collection-footer">
+                <span class="nd-btn nd-btn-primary nd-btn-sm">Смотреть</span>
             </div>
         </div>
+    </a>
     {% empty %}
-        <p>Подборок пока нет.</p>
+    <div class="nd-empty-state nd-empty-state-full">
+        <span class="nd-empty-state-icon">📁</span>
+        <h3 class="nd-empty-state-title">Подборок пока нет</h3>
+        <p class="nd-empty-state-desc">Будьте первым, кто создаст подборку!</p>
+    </div>
     {% endfor %}
 </div>
 {% endblock %}

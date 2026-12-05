@@ -1,5 +1,5 @@
 from functools import wraps
-from .activity import add_points, check_achievements, record_observation, update_species_observation_count
+from .activity import activity_counts, add_points, check_achievements, record_observation, update_species_observation_count
 from uuid import uuid4
 from django.core import signing
 from django.db import transaction
@@ -137,6 +137,9 @@ def catalog(request, collection=None):
         species_list = species_list.order_by('-created_at')
     elif sort == 'old':
         species_list = species_list.order_by('created_at')
+    elif sort in ('most_seen', 'least_seen'):
+        order = '-observation_count' if sort == 'most_seen' else 'observation_count'
+        species_list = species_list.order_by(order, 'name', 'pk')
     elif sort == 'common':
         species_list = species_list.order_by('rarity', 'name', 'pk')
     elif sort == 'rare':
@@ -188,7 +191,10 @@ def species_detail(request, pk):
                 post.parent = by_id[int(parent_id)]
             post.save()
             messages.success(request, 'Сообщение добавлено!')
-            return redirect('species_detail', pk=species.pk)
+            response = redirect('species_detail', pk=species.pk)
+            if post.parent_id:
+                response['Location'] += f'#post-{post.pk}'
+            return response
     else:
         form = DiscussionPostForm()
 
@@ -232,9 +238,9 @@ def add_observation(request):
     return render(request, 'core/add_observation.html', {'form': form})
 
 
-@login_required
+@member_page
 def diary(request):
-    observations = request.user.observations.all().order_by('-observed_at')
+    observations = request.user.observations.select_related('species').order_by('-observed_at', '-pk')
     paginator = Paginator(observations, 1)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
@@ -296,7 +302,7 @@ def profile_view(request, username=None):
     else:
         user = request.user
     is_own_profile = (user == request.user)
-    achievements = user.achievements.all()
+    achievements = user.achievements.select_related('achievement').order_by('-received_at')
     friends = user.profile.friends.all()
     observations_count = user.observations.count()
     friend_request_sent = False
@@ -312,6 +318,9 @@ def profile_view(request, username=None):
         'friends': friends,
         'is_own_profile': is_own_profile,
         'observations_count': observations_count,
+        'observations': user.observations.select_related('species').order_by('-observed_at')[:1] if is_own_profile else [],
+        'incoming_request': FriendRequest.objects.filter(from_user=user, to_user=request.user,
+                                                         is_accepted=False, is_rejected=False).first(),
         'contributions': Species.objects.filter(added_by=user).order_by('name'),
         'is_friend': is_friend,
         'friend_request_sent': friend_request_sent,
@@ -412,7 +421,11 @@ def notifications(request):
 @member_page
 def achievements_page(request):
     all_achievements = Achievement.objects.all().order_by('points_required')
-    user_achievements = request.user.achievements.values_list('achievement_id', flat=True)
+    user_achievements = set(request.user.achievements.values_list('achievement_id', flat=True))
+    counts = activity_counts(request.user)
+    for badge in all_achievements:
+        badge.goal = badge.points_required if badge.criterion == 'points' else badge.activity_required
+        badge.progress = badge.goal if badge.pk in user_achievements else min(badge.goal, max(0, counts[badge.criterion]))
     return render(request, 'core/achievements.html', {'achievements': all_achievements, 'user_achievements': user_achievements})
 
 
@@ -444,7 +457,7 @@ def quiz_list(request):
     quiz_data = []
     for quiz in quizzes:
         best = quiz.results.filter(user=request.user).order_by('-score').first()
-        quiz_data.append({'quiz': quiz, 'best': best.score if best else 0})
+        quiz_data.append({'quiz': quiz, 'best': best})
 
     return render(request, 'core/quiz_list.html', {
         'quiz_data': quiz_data,
@@ -468,12 +481,14 @@ def quiz_detail(request, pk):
             if (owner, quiz_id) != (request.user.pk, quiz.pk):
                 return HttpResponseBadRequest('Откройте тест заново.')
         score = 0
+        choices = {}
         total_questions = questions.count()
         for question in questions:
             answer_id = request.POST.get(f'question_{question.id}')
             answer = next((a for a in question.answers.all() if str(a.pk) == answer_id), None)
             if answer is None:
                 return HttpResponseBadRequest('Выберите один из предложенных ответов для каждого вопроса.')
+            choices[str(question.pk)] = answer.pk
             score += int(answer.is_correct)
         if not total_questions:
             return HttpResponseBadRequest('Вопросы ещё не добавлены.')
@@ -485,6 +500,7 @@ def quiz_detail(request, pk):
         else:
             result = QuizResult.objects.create(**values)
         
+        request.session['last_quiz'] = {'result': result.pk, 'choices': choices}
         earned_points = score * 10  # НОВОЕ: реально начисленные баллы
         add_points(request.user, earned_points, f'Пройден тест: {quiz.title}', quiz=quiz)
         
@@ -495,7 +511,19 @@ def quiz_detail(request, pk):
 @member_page
 def quiz_result(request, pk):
     result = get_object_or_404(QuizResult, pk=pk, user=request.user)
+    last = request.session.get('last_quiz', {})
+    review = []
+    if last.get('result') == result.pk:
+        for question in result.quiz.questions.order_by('pk').prefetch_related('answers'):
+            selected = last['choices'].get(str(question.pk))
+            answer = next((a for a in question.answers.all() if a.pk == selected), None)
+            if answer is None:
+                review = []
+                break
+            review.append({'question': question, 'user_answer': answer, 'is_correct': answer.is_correct})
     return render(request, 'core/quiz_result.html', {
+        'percentage': 100 * result.score / result.max_score if result.max_score else 0,
+        'review_data': review,
         'quiz': result.quiz, 'score': result.score, 'total': result.max_score,
         'earned_points': result.score * 10,
     })

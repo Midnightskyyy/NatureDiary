@@ -1,106 +1,223 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Главная — Природный дневник{% endblock %}
 
 {% block content %}
-<div class="p-5 mb-4 bg-light rounded-3">
-    <h1 class="display-5 fw-bold">Добро пожаловать в Природный дневник!</h1>
-    <p class="col-md-8 fs-4">Изучай флору и фауну, проходи тесты и делись своими наблюдениями.</p>
-    <a href="{% url 'catalog' %}" class="btn btn-success btn-lg">Перейти в каталог</a>
-</div>
-
-<!-- Статистика -->
-<div class="row mb-5">
-    <div class="col-md-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <h3>{{ total_species }}</h3>
-                <p class="text-muted">Видов в базе</p>
+<!-- ========== HERO ========== -->
+<section class="nd-hero">
+    <div class="nd-hero-content">
+        <div>
+            <h1 class="nd-hero-title">Добро пожаловать в Природный дневник! 🌿</h1>
+            <p class="nd-hero-subtitle">
+                Изучай флору и фауну, делись наблюдениями, проходи тесты и получай достижения.
+                Стань частью сообщества натуралистов!
+            </p>
+            <div class="nd-hero-actions">
+                <a href="{% url 'catalog' %}" class="nd-hero-cta">Начать исследование →</a>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <h3>{{ total_users }}</h3>
-                <p class="text-muted">Пользователей</p>
-            </div>
+</section>
+
+<!-- ========== СТАТИСТИКА ========== -->
+<section class="nd-stats">
+    <div class="nd-stat-card">
+        <div class="nd-stat-number">{{ total_species }}</div>
+        <div class="nd-stat-label">Видов в базе</div>
+    </div>
+    <div class="nd-stat-card">
+        <div class="nd-stat-number">{{ total_users }}</div>
+        <div class="nd-stat-label">Пользователей</div>
+    </div>
+    <div class="nd-stat-card">
+        <div class="nd-stat-number">{{ total_observations }}</div>
+        <div class="nd-stat-label">Наблюдений</div>
+    </div>
+</section>
+
+<!-- ========== КАК ЭТО РАБОТАЕТ (теперь кликабельные шаги) ========== -->
+<section class="nd-how-it-works" id="how-it-works">
+    <div class="nd-section-header nd-section-header--center">
+        <div>
+            <h2 class="nd-section-title">Как это работает</h2>
+            <p class="nd-section-subtitle">Четыре простых шага до первого достижения</p>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <h3>{{ total_observations }}</h3>
-                <p class="text-muted">Наблюдений</p>
-            </div>
-        </div>
+
+    <div class="nd-how-steps">
+        <a href="{% url 'catalog' %}" class="nd-how-step">
+            <div class="nd-how-step-icon">🔍</div>
+            <div class="nd-how-step-number">1</div>
+            <h3 class="nd-how-step-title">Найди вид</h3>
+            <p class="nd-how-step-desc">
+                Встретил животное или растение? Найди его в нашем каталоге
+                или добавь новый вид, если его ещё нет.
+            </p>
+        </a>
+
+        <div class="nd-how-connector" aria-hidden="true">→</div>
+
+        <a href="{% url 'add_observation' %}" class="nd-how-step">
+            <div class="nd-how-step-icon">📸</div>
+            <div class="nd-how-step-number">2</div>
+            <h3 class="nd-how-step-title">Добавь наблюдение</h3>
+            <p class="nd-how-step-desc">
+                Загрузи фото, укажи место и оставь заметки.
+                За каждое наблюдение ты получаешь <strong>+15 баллов</strong>.
+            </p>
+        </a>
+
+        <div class="nd-how-connector" aria-hidden="true">→</div>
+
+        <a href="{% url 'achievements' %}" class="nd-how-step">
+            <div class="nd-how-step-icon">🏆</div>
+            <div class="nd-how-step-number">3</div>
+            <h3 class="nd-how-step-title">Получи достижение</h3>
+            <p class="nd-how-step-desc">
+                Копи баллы, проходи тесты и открывай награды.
+                От «Новичка» до «Эксперта-натуралиста».
+            </p>
+        </a>
+
+        <div class="nd-how-connector" aria-hidden="true">→</div>
+
+        <a href="{% url 'chat_list' %}" class="nd-how-step">
+            <div class="nd-how-step-icon">👥</div>
+            <div class="nd-how-step-number">4</div>
+            <h3 class="nd-how-step-title">Делись с друзьями</h3>
+            <p class="nd-how-step-desc">
+                Добавляй друзей, обсуждай наблюдения, обменивайся
+                сообщениями и вдохновляй других.
+            </p>
+        </a>
     </div>
-</div>
 
-<!-- Последние добавленные -->
-<h3>Последние добавленные</h3>
-<div class="row mb-5">
-    {% for species in recent_species %}
-        <div class="col-md-3 mb-3">
-            <div class="card h-100">
+    <div class="nd-how-cta">
+        <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary nd-btn-lg">
+            🌱 Сделать первое наблюдение
+        </a>
+    </div>
+</section>
+
+<!-- ========== ПОСЛЕДНИЕ ДОБАВЛЕННЫЕ ========== -->
+<section class="nd-section">
+    <div class="nd-section-header">
+        <div>
+            <h2 class="nd-section-title">Последние добавленные</h2>
+            <p class="nd-section-subtitle">Свежие наблюдения сообщества</p>
+        </div>
+        <a href="{% url 'catalog' %}" class="nd-view-all">Смотреть все →</a>
+    </div>
+
+    <div class="nd-species-grid nd-stagger">
+        {% for species in recent_species %}
+        <a href="{% url 'species_detail' species.pk %}" class="nd-species-card">
+            <div class="nd-species-image">
                 {% if species.image %}
-                    <img src="{{ species.image.url }}" class="card-img-top" alt="{{ species.name }}" style="height: 150px; object-fit: cover;">
+                    <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
                 {% else %}
-                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 150px;">Нет фото</div>
+                    <div class="nd-image-fallback">🌿</div>
                 {% endif %}
-                <div class="card-body">
-                    <h6 class="card-title">{{ species.name }}</h6>
-                    <p class="card-text small">{{ species.short_description|truncatechars:60 }}</p>
-                    <a href="{% url 'species_detail' species.pk %}" class="btn btn-sm btn-outline-success">Подробнее</a>
+            </div>
+            <div class="nd-species-body">
+                <h3 class="nd-species-name">{{ species.name }}</h3>
+                <div class="nd-species-category">{{ species.category.name }}</div>
+                <p class="nd-species-description">{{ species.short_description|truncatechars:80 }}</p>
+                <div class="nd-species-footer">
+                    <span class="nd-rarity-badge nd-rarity-{% if species.rarity >= 7 %}legendary{% elif species.rarity >= 5 %}epic{% elif species.rarity >= 3 %}rare{% else %}common{% endif %}">Редкость {{ species.rarity }}/10</span>
+                    <span class="nd-species-btn">Подробнее</span>
                 </div>
             </div>
+        </a>
+        {% empty %}
+        <div class="nd-empty-state nd-empty-state-full">
+            <span class="nd-empty-state-icon">🌱</span>
+            <h3 class="nd-empty-state-title">Пока пусто</h3>
+            <p class="nd-empty-state-desc">Будьте первым, кто добавит наблюдение!</p>
+            <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
         </div>
-    {% empty %}
-        <p>Пока пусто</p>
-    {% endfor %}
-</div>
+        {% endfor %}
+    </div>
+</section>
 
-<!-- Чаще всего наблюдают -->
-<h3>Чаще всего наблюдают</h3>
-<div class="row mb-5">
-    {% for species in most_observed %}
-        <div class="col-md-3 mb-3">
-            <div class="card h-100">
+<!-- ========== ЧАЩЕ ВСЕГО НАБЛЮДАЮТ ========== -->
+<section class="nd-section">
+    <div class="nd-section-header">
+        <div>
+            <h2 class="nd-section-title">Чаще всего наблюдают</h2>
+            <p class="nd-section-subtitle">Популярные виды сообщества</p>
+        </div>
+        <a href="{% url 'catalog' %}?sort=most_seen" class="nd-view-all">Смотреть все →</a>
+    </div>
+
+    <div class="nd-species-grid nd-stagger">
+        {% for species in most_observed %}
+        <a href="{% url 'species_detail' species.pk %}" class="nd-species-card">
+            <div class="nd-species-image">
                 {% if species.image %}
-                    <img src="{{ species.image.url }}" class="card-img-top" alt="{{ species.name }}" style="height: 150px; object-fit: cover;">
+                    <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
                 {% else %}
-                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 150px;">Нет фото</div>
+                    <div class="nd-image-fallback">🌿</div>
                 {% endif %}
-                <div class="card-body">
-                    <h6 class="card-title">{{ species.name }}</h6>
-                    <p class="card-text small">Наблюдений: {{ species.observation_count }}</p>
-                    <a href="{% url 'species_detail' species.pk %}" class="btn btn-sm btn-outline-success">Подробнее</a>
+            </div>
+            <div class="nd-species-body">
+                <h3 class="nd-species-name">{{ species.name }}</h3>
+                <div class="nd-species-category">{{ species.category.name }}</div>
+                <p class="nd-species-description">Наблюдений: {{ species.observation_count }}</p>
+                <div class="nd-species-footer">
+                    <span class="nd-rarity-badge nd-rarity-{% if species.rarity >= 7 %}legendary{% elif species.rarity >= 5 %}epic{% elif species.rarity >= 3 %}rare{% else %}common{% endif %}">Редкость {{ species.rarity }}/10</span>
+                    <span class="nd-species-btn">Подробнее</span>
                 </div>
             </div>
+        </a>
+        {% empty %}
+        <div class="nd-empty-state nd-empty-state-full">
+            <span class="nd-empty-state-icon">🌱</span>
+            <h3 class="nd-empty-state-title">Пока нет наблюдений</h3>
+            <p class="nd-empty-state-desc">Станьте первым наблюдателем в сообществе.</p>
+            <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
         </div>
-    {% empty %}
-        <p>Пока нет наблюдений</p>
-    {% endfor %}
-</div>
+        {% endfor %}
+    </div>
+</section>
+<section class="nd-section">
+    <div class="nd-section-header">
+        <div>
+            <h2 class="nd-section-title">Реже всего наблюдают</h2>
+            <p class="nd-section-subtitle">Виды с наименьшим числом записей в дневниках</p>
+        </div>
+        <a href="{% url 'catalog' %}?sort=least_seen" class="nd-view-all">Смотреть все →</a>
+    </div>
 
-<!-- Реже всего наблюдают -->
-<h3>Реже всего наблюдают</h3>
-<div class="row">
-    {% for species in least_observed %}
-        <div class="col-md-3 mb-3">
-            <div class="card h-100">
+    <div class="nd-species-grid nd-stagger">
+        {% for species in least_observed %}
+        <a href="{% url 'species_detail' species.pk %}" class="nd-species-card">
+            <div class="nd-species-image">
                 {% if species.image %}
-                    <img src="{{ species.image.url }}" class="card-img-top" alt="{{ species.name }}" style="height: 150px; object-fit: cover;">
+                    <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
                 {% else %}
-                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 150px;">Нет фото</div>
+                    <div class="nd-image-fallback">🌿</div>
                 {% endif %}
-                <div class="card-body">
-                    <h6 class="card-title">{{ species.name }}</h6>
-                    <p class="card-text small">Наблюдений: {{ species.observation_count }}</p>
-                    <a href="{% url 'species_detail' species.pk %}" class="btn btn-sm btn-outline-success">Подробнее</a>
+            </div>
+            <div class="nd-species-body">
+                <h3 class="nd-species-name">{{ species.name }}</h3>
+                <div class="nd-species-category">{{ species.category.name }}</div>
+                <p class="nd-species-description">Наблюдений: {{ species.observation_count }}</p>
+                <div class="nd-species-footer">
+                    <span class="nd-rarity-badge nd-rarity-{% if species.rarity >= 7 %}legendary{% elif species.rarity >= 5 %}epic{% elif species.rarity >= 3 %}rare{% else %}common{% endif %}">Редкость {{ species.rarity }}/10</span>
+                    <span class="nd-species-btn">Подробнее</span>
                 </div>
             </div>
+        </a>
+        {% empty %}
+        <div class="nd-empty-state nd-empty-state-full">
+            <span class="nd-empty-state-icon">🌱</span>
+            <h3 class="nd-empty-state-title">Пока нет наблюдений</h3>
+            <p class="nd-empty-state-desc">Станьте первым наблюдателем в сообществе.</p>
+            <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
         </div>
-    {% empty %}
-        <p>Пока нет наблюдений</p>
-    {% endfor %}
-</div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

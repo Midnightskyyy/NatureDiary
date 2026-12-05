@@ -1,0 +1,182 @@
+/* ============================================================
+Nature Diary — Profile Page Styles
+============================================================ */
+.nd-profile-header {
+    background: linear-gradient(135deg, var(--nd-green-50, #f0fdf4) 0%, var(--nd-surface, #ffffff) 100%);
+    border-radius: var(--nd-radius-xl, 24px);
+    padding: 32px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+}
+
+.nd-profile-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, var(--nd-green-100, #dcfce7) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.nd-profile-header-content {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    position: relative;
+    z-index: 1;
+}
+
+.nd-profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 9999px;
+    object-fit: cover;
+    border: 4px solid var(--nd-surface, #ffffff);
+    box-shadow: var(--nd-shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1));
+    flex-shrink: 0;
+}
+
+.nd-profile-info { flex: 1; }
+
+.nd-profile-header .nd-profile-name,
+.nd-profile-info .nd-profile-name {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--nd-text, #1f2937);
+    margin: 0 0 8px 0;
+}
+
+.nd-profile-points {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--nd-amber-btn, var(--nd-amber-700, #b45309));
+    margin-bottom: 16px;
+}
+
+.nd-profile-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* ---------- Stats ---------- */
+.nd-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.nd-stats-grid .nd-stat-card {
+    background: var(--nd-surface, #ffffff);
+    border: 1px solid var(--nd-border, #e5e7eb);
+    border-radius: var(--nd-radius-lg, 16px);
+    padding: 24px;
+    text-align: center;
+    /* УБРАНО: transition и hover — это информационные плашки */
+}
+
+.nd-stats-grid .nd-stat-number {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--nd-green-btn, var(--nd-green-700, #15803d));
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.nd-stats-grid .nd-stat-label {
+    font-size: 14px;
+    color: var(--nd-text-muted, #4b5563);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+}
+
+/* ---------- Section ---------- */
+.nd-section { margin-bottom: 64px; }
+.nd-section .nd-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+.nd-section .nd-section-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--nd-text, #1f2937);
+    margin: 0;
+}
+
+/* ---------- Friends ---------- */
+.nd-friends-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+}
+
+.nd-friend-card,
+.nd-friend-card:link,
+.nd-friend-card:visited {
+    background: var(--nd-surface, #ffffff);
+    border: 1px solid var(--nd-border, #e5e7eb);
+    border-radius: var(--nd-radius-lg, 16px);
+    padding: 16px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--nd-text, #1f2937);
+    transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.nd-friend-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--nd-shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.08));
+    border-color: var(--nd-green-400, #4ade80);
+    color: var(--nd-text, #1f2937);
+    text-decoration: none;
+}
+
+.nd-friend-card:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+}
+
+.nd-friend-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 9999px;
+    object-fit: cover;
+    margin: 0 auto 12px;
+}
+
+.nd-friend-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--nd-text, #1f2937);
+    margin: 0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 992px) {
+    .nd-stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .nd-friends-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 768px) {
+    .nd-profile-header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    .nd-profile-actions { justify-content: center; }
+    .nd-stats-grid { grid-template-columns: 1fr; }
+    .nd-friends-grid { grid-template-columns: repeat(2, 1fr); }
+}

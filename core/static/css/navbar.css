@@ -1,0 +1,607 @@
+/* ============================================================
+Nature Diary — Navigation Bar
+============================================================ */
+.nd-navbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--nd-z-sticky);
+    background: var(--nd-surface);
+    border-bottom: 1px solid var(--nd-border);
+    box-shadow: var(--nd-shadow-sm);
+}
+
+.nd-navbar-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: var(--nd-navbar-height);
+    max-width: var(--nd-container-max);
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.nd-navbar-inner > * {
+    margin-top: 0;
+    margin-bottom: 0;
+    align-self: center;
+}
+
+/* ---------- Brand ---------- */
+.nd-brand,
+.nd-brand:link,
+.nd-brand:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    font-family: var(--nd-font-display);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--nd-text);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.nd-brand:hover {
+    text-decoration: none;
+    color: var(--nd-green-btn, var(--nd-green-700));
+}
+
+.nd-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--nd-radius-md);
+    background: linear-gradient(135deg, var(--nd-green-500), var(--nd-green-700));
+    color: #ffffff;
+    font-size: 20px;
+    line-height: 1;
+    padding-bottom: 2px;
+    box-sizing: border-box;
+}
+
+.nd-icon-brand {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2;
+}
+
+.nd-brand-text,
+.nd-brand span:not(.nd-brand-logo) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+    text-rendering: optimizeLegibility;
+    transform: translateY(-2px);
+}
+
+/* ---------- Nav links ---------- */
+.nd-nav-links {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.nd-nav-links > li {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.nd-nav-link,
+.nd-nav-link:link,
+.nd-nav-link:visited {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    margin: 0;
+    padding: 0 12px;
+    border-radius: var(--nd-radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--nd-text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background var(--nd-transition-fast), color var(--nd-transition-fast);
+}
+
+.nd-nav-link:hover {
+    background: var(--nd-hover-bg, var(--nd-green-50));
+    color: var(--nd-green-btn, var(--nd-green-700));
+    text-decoration: none;
+}
+
+.nd-nav-link.active {
+    background: var(--nd-active-bg, var(--nd-green-100));
+    color: var(--nd-green-btn, var(--nd-green-700));
+}
+
+/* ---------- Search ---------- */
+.nd-nav-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    flex: 1;
+    max-width: 360px;
+    margin: 0 0 0 auto;
+    padding: 0;
+}
+
+.nd-nav-search select,
+.nd-nav-search input {
+    height: 38px;
+    margin: 0;
+    padding: 0 12px;
+    font-size: 14px;
+    line-height: normal;
+    border-radius: var(--nd-radius-md);
+}
+
+.nd-nav-search select {
+    width: auto;
+    flex-shrink: 0;
+}
+
+.nd-nav-search input { min-width: 0; }
+
+.nd-nav-search button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0 16px;
+    background: var(--nd-green-btn, var(--nd-green-700));
+    color: var(--nd-text-inverse);
+    border: none;
+    border-radius: var(--nd-radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--nd-transition-fast), color var(--nd-transition-fast);
+}
+
+.nd-nav-search button:hover {
+    background: var(--nd-green-btn-hover, var(--nd-green-800));
+    color: var(--nd-text-inverse);
+}
+
+/* ---------- Right side actions ---------- */
+.nd-nav-actions {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 8px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+/* ---------- Theme toggle ---------- */
+.nd-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--nd-radius-full);
+    background: var(--nd-surface-alt);
+    border: 1px solid var(--nd-border);
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--nd-transition-fast), transform var(--nd-transition-fast);
+}
+
+.nd-theme-toggle > span {
+    display: block;
+    line-height: 1;
+}
+
+.nd-theme-toggle:hover {
+    background: var(--nd-hover-bg, var(--nd-green-100));
+    transform: scale(1.08);
+}
+
+/* ---------- Profile dropdown ---------- */
+.nd-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.nd-profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    margin: 0;
+    padding: 0 12px 0 5px;
+    border-radius: var(--nd-radius-full);
+    background: transparent;
+    border: 1px solid transparent;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--nd-transition-fast), border-color var(--nd-transition-fast);
+}
+
+.nd-profile-btn:hover {
+    background: var(--nd-surface-alt);
+    border-color: var(--nd-border);
+}
+
+.nd-profile-btn img {
+    display: block;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--nd-radius-full);
+    object-fit: cover;
+}
+
+.nd-profile-name {
+    display: block;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: var(--nd-text-muted);
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- Dropdown menu ---------- */
+.nd-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 220px;
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    box-shadow: var(--nd-shadow-lg);
+    padding: 8px;
+    list-style: none;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity var(--nd-transition-fast), transform var(--nd-transition-fast), visibility var(--nd-transition-fast);
+    z-index: var(--nd-z-dropdown);
+}
+
+.nd-dropdown-menu > li {
+    display: block;
+    margin: 0;
+    padding: 0;
+    height: auto;
+}
+
+.nd-dropdown.open .nd-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.nd-dropdown-item,
+.nd-dropdown-item:link,
+.nd-dropdown-item:visited {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 12px;
+    border-radius: var(--nd-radius-md);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--nd-text);
+    text-decoration: none;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: background var(--nd-transition-fast), color var(--nd-transition-fast);
+}
+
+.nd-dropdown-item:hover {
+    background: var(--nd-hover-bg, var(--nd-green-50));
+    color: var(--nd-green-btn, var(--nd-green-700));
+    text-decoration: none;
+}
+
+.nd-dropdown-divider {
+    height: 1px;
+    background: var(--nd-border);
+    margin: 8px 0;
+    border: none;
+}
+
+/* ---------- Theme toggle SVG icons ---------- */
+.nd-theme-toggle svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+    stroke: currentColor;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.theme-icon-light,
+.theme-icon-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+}
+
+/* ---------- Dropdown item SVG icons ---------- */
+.nd-dropdown-item svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+    stroke: currentColor;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+/* ---------- Mobile menu SVG icons ---------- */
+.nd-mobile-menu .nd-nav-link svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+    stroke: currentColor;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    margin-right: 8px;
+}
+
+/* ---------- Menu toggle SVG icon ---------- */
+.nd-menu-toggle svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2;
+    stroke: currentColor;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Lucide brand icon ---------- */
+.nd-icon-brand {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2;
+    stroke: #ffffff;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Theme toggle icons */
+.theme-icon-light,
+.theme-icon-dark {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+    stroke: currentColor;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.nd-theme-toggle {
+    color: var(--nd-text-muted);
+}
+
+.nd-theme-toggle:hover {
+    color: var(--nd-text);
+}
+
+/* Menu toggle icon */
+.nd-menu-toggle [data-lucide] {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2;
+    stroke: currentColor;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Dropdown item icons */
+.nd-dropdown-item [data-lucide] {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+    stroke: currentColor;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+/* Mobile menu icons */
+.nd-mobile-menu .nd-nav-link [data-lucide] {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+    stroke: currentColor;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    margin-right: 8px;
+}
+
+/* ---------- Mobile menu toggle ---------- */
+.nd-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--nd-radius-md);
+    background: var(--nd-surface-alt);
+    border: 1px solid var(--nd-border);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* ---------- Mobile drawer ---------- */
+.nd-mobile-menu {
+    display: none;
+    position: fixed;
+    inset: var(--nd-navbar-height) 0 0 0;
+    background: var(--nd-surface);
+    z-index: var(--nd-z-fixed);
+    padding: 24px;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform var(--nd-transition-base);
+    scrollbar-width: thin;
+    scrollbar-color: var(--nd-green-btn, var(--nd-green-700)) var(--nd-surface-alt);
+}
+
+.nd-mobile-menu.open { transform: translateX(0); }
+
+.nd-mobile-menu::-webkit-scrollbar { width: 8px; }
+.nd-mobile-menu::-webkit-scrollbar-track {
+    background: var(--nd-surface-alt);
+    border-radius: var(--nd-radius-full);
+}
+.nd-mobile-menu::-webkit-scrollbar-thumb {
+    background: var(--nd-green-btn, var(--nd-green-700));
+    border-radius: var(--nd-radius-full);
+}
+.nd-mobile-menu::-webkit-scrollbar-thumb:hover {
+    background: var(--nd-green-btn-hover, var(--nd-green-800));
+}
+
+.nd-mobile-menu .nd-nav-links {
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    gap: 4px;
+}
+
+.nd-mobile-menu .nd-nav-links > li {
+    display: block;
+    height: auto;
+}
+
+.nd-mobile-menu .nd-nav-link {
+    justify-content: flex-start;
+    width: 100%;
+    height: 44px;
+    padding: 0 16px;
+    font-size: 16px;
+}
+
+.nd-mobile-menu .nd-nav-search {
+    max-width: none;
+    height: auto;
+    margin: 16px 0;
+}
+
+/* ---------- Dark theme ---------- */
+[data-theme="dark"] .nd-nav-link:hover,
+[data-theme="dark"] .nd-nav-link.active,
+[data-theme="dark"] .nd-dropdown-item:hover,
+[data-theme="dark"] .nd-brand:hover {
+    color: var(--nd-green-400);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 992px) {
+    .nd-navbar-inner > .nd-nav-links,
+    .nd-navbar-inner > .nd-nav-search {
+        display: none;
+    }
+    .nd-menu-toggle { display: inline-flex; }
+    .nd-mobile-menu { display: block; }
+    .nd-profile-name { display: none; }
+    .nd-profile-btn { padding: 0 5px; }
+}
+
+@media (max-width: 480px) {
+    .nd-navbar-inner {
+        padding: 0 16px;
+        gap: 8px;
+    }
+    .nd-brand-text,
+    .nd-brand span:not(.nd-brand-logo) { display: none; }
+}
+
+/* ============================================================
+FINAL LOCK — имя пользователя в навбаре.
+============================================================ */
+.nd-navbar .nd-navbar-inner .nd-nav-actions .nd-dropdown .nd-profile-btn .nd-profile-name,
+.nd-navbar .nd-profile-btn .nd-profile-name,
+.nd-navbar .nd-profile-name {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--nd-text-muted);
+    max-width: 110px;
+    margin: 0;
+    padding: 0;
+    transform: translateY(-3px);
+}
+
+@media (max-width: 992px) {
+    .nd-navbar .nd-navbar-inner .nd-nav-actions .nd-dropdown .nd-profile-btn .nd-profile-name,
+    .nd-navbar .nd-profile-btn .nd-profile-name,
+    .nd-navbar .nd-profile-name {
+        display: none;
+    }
+}

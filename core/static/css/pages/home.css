@@ -1,0 +1,468 @@
+/* ============================================================
+Nature Diary — Home Page Styles
+============================================================ */
+
+/* ---------- Hero ---------- */
+.nd-hero {
+    position: relative;
+    padding: 0;
+    background: linear-gradient(135deg, var(--nd-green-50) 0%, var(--nd-surface) 100%);
+    overflow: hidden;
+    margin-bottom: var(--nd-space-10);
+    border-radius: var(--nd-radius-xl);
+}
+
+.nd-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 600px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: var(--nd-space-10) var(--nd-space-6);
+}
+
+.nd-hero-title {
+    font-size: var(--nd-text-4xl);
+    font-weight: var(--nd-weight-bold);
+    line-height: var(--nd-leading-tight);
+    color: var(--nd-text);
+    margin-bottom: var(--nd-space-4);
+}
+
+.nd-hero-subtitle {
+    font-size: var(--nd-text-lg);
+    color: var(--nd-text-muted);
+    margin-bottom: var(--nd-space-6);
+    line-height: var(--nd-leading-relaxed);
+}
+
+.nd-hero-actions {
+    display: flex;
+    gap: var(--nd-space-3);
+    flex-wrap: wrap;
+}
+
+.nd-hero-cta,
+.nd-hero-cta:link,
+.nd-hero-cta:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nd-space-2);
+    padding: var(--nd-space-4) var(--nd-space-8);
+    font-size: var(--nd-text-lg);
+    font-weight: var(--nd-weight-semibold);
+    background: var(--nd-green-btn);
+    color: var(--nd-text-inverse);
+    border-radius: var(--nd-radius-lg);
+    text-decoration: none;
+    box-shadow: var(--nd-shadow-green);
+    transition: background var(--nd-transition-base), color var(--nd-transition-base),
+                box-shadow var(--nd-transition-base), transform var(--nd-transition-base);
+}
+
+.nd-hero-cta:hover,
+.nd-hero-cta:focus-visible {
+    background: var(--nd-green-btn-hover);
+    color: var(--nd-text-inverse);
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: var(--nd-shadow-lg);
+}
+
+.nd-hero-cta:active {
+    transform: translateY(0);
+    color: var(--nd-text-inverse);
+}
+
+.nd-hero-visual {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 400px;
+    height: 400px;
+    opacity: 0.6;
+    pointer-events: none;
+    animation: nd-float 6s ease-in-out infinite;
+}
+
+/* ---------- Stats ---------- */
+.nd-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--nd-space-5);
+    margin-bottom: var(--nd-space-10);
+}
+
+.nd-stat-card {
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    padding: var(--nd-space-6);
+    text-align: center;
+    /* УБРАНО: transition и hover — это информационные плашки, не кнопки */
+}
+
+.nd-stat-number {
+    font-size: var(--nd-text-4xl);
+    font-weight: var(--nd-weight-bold);
+    color: var(--nd-green-btn);
+    line-height: 1;
+    margin-bottom: var(--nd-space-2);
+}
+
+.nd-stat-label {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: var(--nd-weight-medium);
+}
+
+/* ---------- Section header ---------- */
+.nd-section {
+    margin-bottom: var(--nd-space-10);
+}
+
+.nd-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--nd-space-6);
+}
+
+.nd-section-header--center {
+    justify-content: center;
+    text-align: center;
+}
+
+.nd-section-title {
+    font-size: var(--nd-text-2xl);
+    font-weight: var(--nd-weight-bold);
+    color: var(--nd-text);
+    margin: 0;
+}
+
+.nd-section-subtitle {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+    margin-top: var(--nd-space-1);
+}
+
+.nd-view-all,
+.nd-view-all:link,
+.nd-view-all:visited {
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-medium);
+    color: var(--nd-green-btn);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nd-space-2);
+    transition: color var(--nd-transition-fast);
+}
+
+.nd-view-all:hover {
+    color: var(--nd-green-btn-hover);
+    text-decoration: none;
+}
+
+/* ---------- Species grid ---------- */
+.nd-species-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--nd-space-5);
+}
+
+/* ---------- Species card (ссылка) ---------- */
+.nd-species-card,
+.nd-species-card:link,
+.nd-species-card:visited {
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    overflow: hidden;
+    transition: transform var(--nd-transition-base), box-shadow var(--nd-transition-base);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+}
+
+.nd-species-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--nd-shadow-lg);
+    text-decoration: none;
+    color: inherit;
+}
+
+.nd-species-card:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+}
+
+.nd-species-image {
+    width: 100%;
+    height: 200px;
+    background: var(--nd-gray-100);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.nd-species-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.nd-species-image .nd-image-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    background: var(--nd-gray-100);
+}
+
+.nd-species-body {
+    padding: var(--nd-space-4);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.nd-species-name {
+    font-size: var(--nd-text-lg);
+    font-weight: var(--nd-weight-semibold);
+    color: var(--nd-text);
+    margin: 0 0 var(--nd-space-2) 0;
+}
+
+.nd-species-category {
+    font-size: var(--nd-text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: var(--nd-weight-medium);
+    color: var(--nd-text-subtle);
+    margin-bottom: var(--nd-space-3);
+}
+
+.nd-species-description {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+    line-height: var(--nd-leading-relaxed);
+    margin-bottom: var(--nd-space-4);
+    flex: 1;
+    min-height: 3em;
+}
+
+.nd-species-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    flex-shrink: 0;
+}
+
+.nd-species-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--nd-space-2) var(--nd-space-4);
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-medium);
+    background: var(--nd-green-btn);
+    color: var(--nd-text-inverse);
+    border: none;
+    border-radius: var(--nd-radius-md);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background var(--nd-transition-fast), color var(--nd-transition-fast);
+    pointer-events: none;
+}
+
+/* ---------- Dark theme ---------- */
+[data-theme="dark"] .nd-view-all { color: var(--nd-green-400); }
+[data-theme="dark"] .nd-view-all:hover { color: var(--nd-green-300); }
+
+[data-theme="dark"] .nd-how-it-works {
+    background: linear-gradient(180deg, var(--nd-surface) 0%, var(--nd-green-900) 100%);
+}
+
+[data-theme="dark"] .nd-how-step {
+    background: var(--nd-surface-alt);
+}
+
+[data-theme="dark"] .nd-how-connector {
+    color: var(--nd-green-600);
+}
+
+/* ---------- How it works (теперь кликабельные ссылки) ---------- */
+.nd-how-it-works {
+    margin-bottom: var(--nd-space-12);
+    padding: var(--nd-space-10) var(--nd-space-6);
+    background: linear-gradient(180deg, var(--nd-surface) 0%, var(--nd-green-50) 100%);
+    border-radius: var(--nd-radius-xl);
+    border: 1px solid var(--nd-border);
+}
+
+.nd-how-steps {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: var(--nd-space-4);
+    margin-bottom: var(--nd-space-8);
+    flex-wrap: wrap;
+}
+
+/* Шаг теперь ссылка — убираем стандартное подчёркивание */
+.nd-how-step,
+.nd-how-step:link,
+.nd-how-step:visited {
+    flex: 1;
+    min-width: 220px;
+    max-width: 280px;
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    padding: var(--nd-space-6) var(--nd-space-5);
+    text-align: center;
+    position: relative;
+    transition: transform var(--nd-transition-base), box-shadow var(--nd-transition-base),
+                border-color var(--nd-transition-base);
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.nd-how-step:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--nd-shadow-lg);
+    border-color: var(--nd-green-300);
+    text-decoration: none;
+    color: inherit;
+}
+
+.nd-how-step:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+}
+
+.nd-how-step-icon {
+    font-size: 3rem;
+    line-height: 1;
+    margin-bottom: var(--nd-space-3);
+    display: block;
+}
+
+.nd-how-step-number {
+    position: absolute;
+    top: calc(-1 * var(--nd-space-3));
+    left: 50%;
+    transform: translateX(-50%);
+    width: 32px;
+    height: 32px;
+    background: var(--nd-green-btn);
+    color: var(--nd-text-inverse);
+    border-radius: var(--nd-radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-bold);
+    box-shadow: var(--nd-shadow-md);
+}
+
+.nd-how-step-title {
+    font-size: var(--nd-text-lg);
+    font-weight: var(--nd-weight-semibold);
+    color: var(--nd-text);
+    margin: 0 0 var(--nd-space-3) 0;
+}
+
+.nd-how-step-desc {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+    line-height: var(--nd-leading-relaxed);
+    margin: 0;
+}
+
+.nd-how-step-desc strong {
+    color: var(--nd-green-btn);
+    font-weight: var(--nd-weight-semibold);
+}
+
+.nd-how-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--nd-text-2xl);
+    color: var(--nd-green-300);
+    font-weight: var(--nd-weight-bold);
+    flex-shrink: 0;
+    align-self: center;
+}
+
+.nd-how-cta {
+    text-align: center;
+    margin-top: var(--nd-space-6);
+}
+
+.nd-btn-lg {
+    padding: var(--nd-space-4) var(--nd-space-8);
+    font-size: var(--nd-text-lg);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 992px) {
+    .nd-species-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .nd-hero { padding: var(--nd-space-6) 0; }
+    .nd-hero-title { font-size: var(--nd-text-3xl); }
+    .nd-hero-visual { display: none; }
+    .nd-stats {
+        grid-template-columns: 1fr;
+        gap: var(--nd-space-4);
+    }
+    .nd-section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--nd-space-3);
+    }
+    .nd-species-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nd-how-it-works {
+        padding: var(--nd-space-6) var(--nd-space-4);
+    }
+    .nd-how-steps {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .nd-how-step {
+        max-width: none;
+    }
+    .nd-how-connector {
+        transform: rotate(90deg);
+        margin: var(--nd-space-2) 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .nd-hero-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    .nd-hero-cta {
+        width: 100%;
+        justify-content: center;
+    }
+}

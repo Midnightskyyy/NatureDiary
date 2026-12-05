@@ -1,44 +1,65 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Тесты — Природный дневник{% endblock %}
 
 {% block content %}
-<h2>Доступные тесты</h2>
+<div class="nd-page-header">
+    <div>
+        <h1 class="nd-page-title">Доступные тесты</h1>
+        <p class="nd-page-subtitle">Проверьте свои знания о природе и получите баллы!</p>
+    </div>
+</div>
 
-<form method="get" class="mb-4">
-    <div class="row g-2">
-        <div class="col-md-3">
-            <select name="sort" class="form-select" onchange="this.form.submit()">
-                <option value="title" {% if sort == 'title' %}selected{% endif %}>По алфавиту</option>
-                <option value="easy" {% if sort == 'easy' %}selected{% endif %}>Сначала легкие</option>
-                <option value="hard" {% if sort == 'hard' %}selected{% endif %}>Сначала сложные</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <select name="passed" class="form-select" onchange="this.form.submit()">
-                <option value="" {% if passed == '' %}selected{% endif %}>Все тесты</option>
-                <option value="yes" {% if passed == 'yes' %}selected{% endif %}>Только пройденные</option>
-                <option value="no" {% if passed == 'no' %}selected{% endif %}>Только непройденные</option>
-            </select>
-        </div>
+<form method="get" class="nd-filter-panel">
+    <div class="nd-filter-row">
+        <select name="sort" class="nd-form-select">
+            <option value="title" {% if sort == 'title' %}selected{% endif %}>По алфавиту</option>
+            <option value="easy" {% if sort == 'easy' %}selected{% endif %}>Сначала легкие</option>
+            <option value="hard" {% if sort == 'hard' %}selected{% endif %}>Сначала сложные</option>
+        </select>
+        <select name="passed" class="nd-form-select">
+            <option value="" {% if not passed %}selected{% endif %}>Все тесты</option>
+            <option value="yes" {% if passed == 'yes' %}selected{% endif %}>Только пройденные</option>
+            <option value="no" {% if passed == 'no' %}selected{% endif %}>Только непройденные</option>
+        </select>
+        <button type="submit" class="nd-btn nd-btn-primary">Применить</button>
     </div>
 </form>
 
-<div class="row">
+<div class="nd-quiz-grid nd-stagger">
     {% for item in quiz_data %}
-        <div class="col-md-6 mb-3">
-            <div class="card">
-                {% if item.quiz.image %}
-                    <img src="{{ item.quiz.image.url }}" class="card-img-top" alt="{{ item.quiz.title }}" style="height: 150px; object-fit: cover;">
+    <a href="{% url 'quiz_detail' item.quiz.pk %}" class="nd-quiz-card">
+        <div class="nd-quiz-card-image">
+            {% if item.quiz.image %}
+                <img src="{{ item.quiz.image.url }}" alt="{{ item.quiz.title }}" loading="lazy">
+            {% else %}
+                <div class="nd-image-fallback nd-image-fallback-lg">📝</div>
+            {% endif %}
+        </div>
+        <div class="nd-quiz-card-body">
+            <h3 class="nd-quiz-card-title">{{ item.quiz.title }}</h3>
+            <p class="nd-quiz-card-desc">{{ item.quiz.description|truncatechars:100 }}</p>
+            <div class="nd-quiz-card-meta">
+                <span class="nd-quiz-difficulty {{ item.quiz.difficulty }}">{{ item.quiz.get_difficulty_display }}</span>
+                <span>Вопросов: {{ item.quiz.questions.count }}</span>
+                {% if item.best %}
+                    <span>Лучший: {{ item.best.score }}/{{ item.best.max_score }}</span>
                 {% endif %}
-                <div class="card-body">
-                    <h5 class="card-title">{{ item.quiz.title }}</h5>
-                    <p class="card-text">{{ item.quiz.description }}</p>
-                    <p class="text-muted">{{ item.quiz.get_difficulty_display }} | Вопросов: {{ item.quiz.questions.count }} | Лучший результат: {{ item.best }}</p>
-                    <a href="{% url 'quiz_detail' item.quiz.pk %}" class="btn btn-primary">Пройти тест</a>
-                </div>
+            </div>
+            <div class="nd-quiz-card-footer">
+                <span class="nd-btn nd-btn-primary nd-btn-sm">
+                    {% if item.best %}Пройти ещё раз{% else %}Пройти тест{% endif %}
+                </span>
             </div>
         </div>
+    </a>
     {% empty %}
-        <p>Тесты не найдены.</p>
+    <div class="nd-empty-state nd-empty-state-full">
+        <span class="nd-empty-state-icon">📝</span>
+        <h3 class="nd-empty-state-title">Тесты не найдены</h3>
+        <p class="nd-empty-state-desc">Скоро появятся новые тесты!</p>
+    </div>
     {% endfor %}
 </div>
 {% endblock %}

@@ -1,32 +1,38 @@
-    <div class="card mb-3" id="post-{{ post.id }}">
-        <div class="card-body">
-            <div class="d-flex align-items-center mb-2">
+        <article class="{% if post.parent_id %}nd-discussion-reply{% else %}nd-discussion-post{% endif %}" id="post-{{ post.id }}">
+            <div class="nd-discussion-post-header">
                 {% if post.user.profile.avatar %}
-                    <img src="{{ post.user.profile.avatar.url }}" class="rounded-circle me-2" width="40" height="40">
+                    <img src="{{ post.user.profile.avatar.url }}" alt="" class="nd-discussion-avatar">
                 {% else %}
-                    <img src="https://ui-avatars.com/api/?name={{ post.user.username }}&background=6c757d&color=fff&size=40" class="rounded-circle me-2" width="40" height="40">
+                    <img src="https://ui-avatars.com/api/?name={{ post.user.username }}&background=6c757d&color=fff&size=40" alt="" class="nd-discussion-avatar">
                 {% endif %}
-                <a href="{% url 'user_profile' post.user.username %}" class="text-decoration-none"><strong>{{ post.user.username }}</strong></a>
-                <small class="text-muted ms-2">{{ post.created_at|date:"d M Y H:i" }}</small>
-            </div>
-            {% if post.photo %}<img src="{{ post.photo.url }}" class="img-fluid rounded mb-2" style="max-height: 300px;">{% endif %}
-            {% if post.text %}<p>{{ post.text }}</p>{% endif %}
-            {% if user.is_authenticated %}
-                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#reply-{{ post.id }}">Ответить</button>
-            <div class="collapse mt-2" id="reply-{{ post.id }}">
-                <form method="post" action="{% url 'species_detail' species.pk %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="parent_id" value="{{ post.id }}">
-                    <textarea required name="text" class="form-control mb-2" placeholder="Ваш ответ..."></textarea>
-                    <button type="submit" class="btn btn-sm btn-success">Отправить</button>
-                </form>
+                <a href="{% url 'user_profile' post.user.username %}" class="nd-discussion-author">{{ post.user.username }}</a>
+                <time class="nd-discussion-time" datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"d M Y H:i" }}</time>
             </div>
 
-            {% endif %}
-            {% for child in post.children %}
-                <div class="ms-4 mt-2 border-start">
-                    {% include "core/discussion_post.html" with post=child %}
+            <div class="nd-discussion-content">
+                {% if post.photo %}
+                    <img src="{{ post.photo.url }}" alt="" class="nd-discussion-image">
+                {% endif %}
+                {% if post.text %}
+                    <p class="nd-discussion-text">{{ post.text }}</p>
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                    <button type="button" class="nd-discussion-reply-btn" aria-expanded="false" aria-controls="reply-{{ post.pk }}" data-post-id="{{ post.pk }}">Ответить</button>
+                    <form method="post" enctype="multipart/form-data" id="reply-{{ post.pk }}" class="nd-discussion-form nd-hidden" data-reply-form="{{ post.pk }}">
+                        {% csrf_token %}
+                        <input type="hidden" name="parent_id" value="{{ post.pk }}">
+                        <textarea name="text" rows="2" aria-label="Ответ для {{ post.user.username }}" placeholder="Ваш ответ…"></textarea>
+                        <input type="file" name="photo" accept="image/*" aria-label="Фото к ответу">
+                        <button type="submit" class="nd-btn nd-btn-primary nd-btn-sm">Отправить</button>
+                    </form>
+                {% endif %}
+            </div>
+            {% if post.children %}
+                <div class="nd-discussion-replies">
+                    {% for child in post.children %}
+                        {% include "core/discussion_post.html" with post=child %}
+                    {% endfor %}
                 </div>
-            {% endfor %}
-        </div>
-    </div>
+            {% endif %}
+        </article>

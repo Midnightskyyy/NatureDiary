@@ -1,71 +1,74 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Чат с {{ friend.username }} — Природный дневник{% endblock %}
 
 {% block content %}
-<div class="row">
-    <!-- Левая панель: список чатов -->
-    <div class="col-md-4">
-        <h5>Чаты</h5>
-        <div class="list-group">
+<div class="nd-chat-layout">
+    <aside class="nd-chat-sidebar">
+        <div class="nd-chat-list">
             {% for item in chats_data %}
-                <a href="{% url 'chat_view' item.other.id %}"
-                   class="list-group-item list-group-item-action {% if item.other == friend %}active{% endif %} d-flex align-items-center">
+                <a href="{% url 'chat_view' item.other.id %}" class="nd-chat-item {% if item.other.id == friend.id %}active{% endif %}">
                     {% if item.other.profile.avatar %}
-                        <img src="{{ item.other.profile.avatar.url }}" class="rounded-circle me-2" width="40" height="40">
+                        <img src="{{ item.other.profile.avatar.url }}" alt="{{ item.other.username }}" class="nd-chat-avatar">
                     {% else %}
-                        <img src="https://ui-avatars.com/api/?name={{ item.other.username }}&background=6c757d&color=fff&size=40" class="rounded-circle me-2" width="40" height="40">
+                        <img src="https://ui-avatars.com/api/?name={{ item.other.username }}&background=6c757d&color=fff&size=40" alt="" class="nd-chat-avatar">
                     {% endif %}
-                    <div class="flex-grow-1">
+
+                    <div class="nd-chat-info">
                         <strong>{{ item.other.username }}</strong>
                         {% if item.last_msg %}
-                            <p class="mb-0 small text-muted">{{ item.last_msg.text|truncatechars:30 }}</p>
+                            <p class="nd-chat-last-msg">{{ item.last_msg.text|truncatechars:30 }}</p>
                         {% endif %}
                     </div>
+
                     {% if item.unread > 0 %}
-                        <span class="badge bg-danger">{{ item.unread }}</span>
+                        <span class="nd-chat-unread">{{ item.unread }}</span>
                     {% endif %}
                 </a>
             {% empty %}
-                <p>Нет чатов.</p>
+                <div class="nd-empty-state" style="padding: var(--nd-space-4);">
+                    <p class="nd-text-muted nd-text-sm">Нет чатов</p>
+                </div>
             {% endfor %}
         </div>
-    </div>
+    </aside>
 
-    <!-- Правая панель: выбранный чат -->
-    <div class="col-md-8">
-        <div class="card">
-           <div class="card-header bg-success text-white d-flex align-items-center">
-                <a href="{% url 'user_profile' friend.username %}" class="d-flex align-items-center text-white text-decoration-none">
-                    {% if friend.profile.avatar %}
-                        <img src="{{ friend.profile.avatar.url }}" class="rounded-circle me-2" width="35" height="35">
-                    {% else %}
-                        <img src="https://ui-avatars.com/api/?name={{ friend.username }}&background=6c757d&color=fff&size=35" class="rounded-circle me-2" width="35" height="35">
-                    {% endif %}
-                    <h5 class="mb-0">{{ friend.username }}</h5>
-                </a>
-            </div>
-            <div class="card-body" style="height: 400px; overflow-y: scroll; background-color: #f8f9fa;">
-                {% for msg in messages_list %}
-                    <div class="mb-3 {% if msg.sender == request.user %}text-end{% endif %}">
-                        <div class="d-inline-block p-2 rounded {% if msg.sender == request.user %}bg-success text-white{% else %}bg-white border{% endif %}" style="max-width: 75%; text-align: left;">
-                            <small class="d-block text-muted mb-1" style="font-size: 0.75em;">
-                                {{ msg.sender.username }} • {{ msg.sent_at|date:"H:i" }}
-                            </small>
-                            {{ msg.text }}
-                        </div>
-                    </div>
-                {% empty %}
-                    <p class="text-center text-muted mt-5">Начните общение первым!</p>
-                {% endfor %}
-            </div>
-            <div class="card-footer">
-                <form method="post" class="d-flex">
-                    {% csrf_token %}
-                    <input type="text" name="text" class="form-control me-2" placeholder="Напишите сообщение..." required autocomplete="off">
-                    <button type="submit" class="btn btn-success">Отправить</button>
-                </form>
-            </div>
+    <div class="nd-chat-window">
+        <div class="nd-chat-header">
+            <a href="{% url 'user_profile' friend.username %}" class="nd-chat-header-user">
+                {% if friend.profile.avatar %}
+                    <img src="{{ friend.profile.avatar.url }}" alt="" class="nd-chat-avatar nd-chat-header-avatar">
+                {% else %}
+                    <img src="https://ui-avatars.com/api/?name={{ friend.username }}&background=6c757d&color=fff&size=40" alt="" class="nd-chat-avatar nd-chat-header-avatar">
+                {% endif %}
+                <h2 class="nd-chat-header-name">{{ friend.username }}</h2>
+            </a>
         </div>
-        <a href="{% url 'chat_list' %}" class="btn btn-secondary mt-3">← Назад</a>
+
+        <div class="nd-chat-messages" id="chat-messages">
+            {% for msg in messages_list %}
+                <div class="nd-chat-message {% if msg.sender == request.user %}own{% endif %}">
+                    <div class="nd-chat-message-time">{{ msg.sent_at|date:"H:i" }}</div>
+                    <div class="nd-chat-bubble">{{ msg.text }}</div>
+                </div>
+            {% empty %}
+                <div class="nd-empty-state" style="padding: var(--nd-space-8);">
+                    <p class="nd-text-muted">Начните общение первым!</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <form method="post" class="nd-chat-input">
+            {% csrf_token %}
+            <div class="nd-chat-input-row">
+                <input type="text" name="text" placeholder="Введите сообщение..." required>
+                <button type="submit" class="nd-btn nd-btn-primary">Отправить</button>
+            </div>
+        </form>
     </div>
 </div>
+
+<a href="{% url 'chat_list' %}" class="nd-btn nd-btn-text nd-mt-4">← Назад к списку чатов</a>
 {% endblock %}
+

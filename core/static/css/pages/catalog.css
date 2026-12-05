@@ -1,0 +1,376 @@
+/* ============================================================
+Nature Diary — Catalog Page Styles
+============================================================ */
+
+/* ---------- Page header ---------- */
+.nd-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--nd-space-4);
+    margin-bottom: var(--nd-space-8);
+}
+
+.nd-page-title {
+    font-size: var(--nd-text-3xl);
+    font-weight: var(--nd-weight-bold);
+    color: var(--nd-text);
+    margin: 0;
+}
+
+.nd-page-subtitle {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+    margin: var(--nd-space-1) 0 0;
+}
+
+/* ---------- Filter panel ---------- */
+.nd-filter-panel {
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    padding: var(--nd-space-5);
+    margin-bottom: var(--nd-space-6);
+}
+
+.nd-filter-row {
+    display: flex;
+    gap: var(--nd-space-3);
+    flex-wrap: wrap;
+}
+
+.nd-filter-row .nd-form-select,
+.nd-filter-row .nd-form-control {
+    flex: 1;
+    min-width: 150px;
+}
+
+/* ============================================================
+   CATALOG TOOLBAR & VIEW TOGGLE
+   ============================================================ */
+.nd-catalog-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--nd-space-5);
+    flex-wrap: wrap;
+    gap: var(--nd-space-3);
+}
+
+.nd-catalog-count {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+    font-weight: var(--nd-weight-medium);
+}
+
+.nd-view-toggle {
+    display: inline-flex;
+    background: var(--nd-surface-alt);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-md);
+    padding: 4px;
+    gap: 4px;
+}
+
+.nd-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: none;
+    border-radius: var(--nd-radius-sm);
+    color: var(--nd-text-muted);
+    cursor: pointer;
+    transition: all var(--nd-transition-fast);
+}
+
+.nd-view-btn:hover {
+    color: var(--nd-text);
+    background: var(--nd-hover-bg);
+}
+
+.nd-view-btn.active {
+    background: var(--nd-surface);
+    color: var(--nd-green-btn);
+    box-shadow: var(--nd-shadow-sm);
+}
+
+/* ---------- Species grid ---------- */
+.nd-species-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--nd-space-5);
+}
+
+/* ---------- Species card (ссылка) ---------- */
+.nd-species-card,
+.nd-species-card:link,
+.nd-species-card:visited {
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-lg);
+    overflow: hidden;
+    transition: transform var(--nd-transition-base), box-shadow var(--nd-transition-base);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+}
+
+.nd-species-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--nd-shadow-lg);
+    text-decoration: none;
+    color: inherit;
+}
+
+.nd-species-card:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+}
+
+/* ИЗОБРАЖЕНИЕ В КАРТОЧКЕ */
+.nd-species-card-image {
+    width: 100%;
+    height: 250px;
+    background: var(--nd-gray-100);
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.nd-species-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.nd-species-card-image .nd-image-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    background: var(--nd-gray-100);
+}
+
+.nd-species-card-body {
+    padding: var(--nd-space-5);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.nd-species-card-title {
+    font-size: var(--nd-text-xl);
+    font-weight: var(--nd-weight-semibold);
+    color: var(--nd-text);
+    margin: 0 0 var(--nd-space-2) 0;
+}
+
+.nd-species-card-category {
+    font-size: var(--nd-text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: var(--nd-weight-medium);
+    color: var(--nd-text-subtle);
+    margin-bottom: var(--nd-space-3);
+}
+
+.nd-species-card-desc {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+    line-height: var(--nd-leading-relaxed);
+    margin-bottom: var(--nd-space-4);
+    flex: 1;
+    min-height: 3em;
+}
+
+.nd-species-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    flex-shrink: 0;
+}
+
+/* ---------- Rarity badge ---------- */
+.nd-rarity-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nd-space-1);
+    padding: var(--nd-space-1) var(--nd-space-3);
+    border-radius: var(--nd-radius-full);
+    font-size: var(--nd-text-xs);
+    font-weight: var(--nd-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.nd-rarity-common    { background: var(--nd-badge-common-bg);    color: var(--nd-badge-common-text); }
+.nd-rarity-rare      { background: var(--nd-badge-rare-bg);      color: var(--nd-badge-rare-text); }
+.nd-rarity-epic      { background: var(--nd-badge-epic-bg);      color: var(--nd-badge-epic-text); }
+.nd-rarity-legendary { background: var(--nd-badge-legendary-bg); color: var(--nd-badge-legendary-text); }
+
+/* Кнопка "Подробнее" как визуальный элемент */
+.nd-species-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--nd-space-2) var(--nd-space-4);
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-medium);
+    background: var(--nd-green-btn);
+    color: var(--nd-text-inverse);
+    border: none;
+    border-radius: var(--nd-radius-md);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background var(--nd-transition-fast), color var(--nd-transition-fast);
+    pointer-events: none;
+}
+
+/* ============================================================
+   LIST VIEW OVERRIDES (когда добавлен класс .nd-view-list)
+   ============================================================ */
+.nd-species-grid.nd-view-list {
+    grid-template-columns: 1fr;
+    gap: var(--nd-space-4);
+    align-items: stretch; /* ← Все карточки в ряду одной высоты */
+}
+
+.nd-species-grid.nd-view-list .nd-species-card {
+    flex-direction: row;
+    align-items: stretch;
+    min-height: 140px; /* ← ФИКСИРОВАННАЯ МИНИМАЛЬНАЯ ВЫСОТА КАРТОЧКИ */
+    height: auto;      /* ← Сбрасываем height: 100%, чтобы min-height работал */
+}
+
+.nd-species-grid.nd-view-list .nd-species-card-image {
+    width: 160px;
+    height: 140px;     /* ← ФИКСИРОВАННАЯ ВЫСОТА ИЗОБРАЖЕНИЯ (было: auto) */
+    flex-shrink: 0;
+    border-radius: var(--nd-radius-md) 0 0 var(--nd-radius-md);
+    align-self: stretch;
+}
+
+.nd-species-grid.nd-view-list .nd-species-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.nd-species-grid.nd-view-list .nd-species-card-body {
+    padding: var(--nd-space-4) var(--nd-space-5);
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--nd-space-4);
+    min-height: 0;
+}
+
+.nd-species-grid.nd-view-list .nd-species-card-title {
+    flex: 1 1 200px;
+    margin: 0;
+}
+
+.nd-species-grid.nd-view-list .nd-species-card-category {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.nd-species-grid.nd-view-list .nd-species-card-desc {
+    width: 100%;
+    margin: 0;
+    flex: 1 1 100%;
+    min-height: 0;
+}
+
+.nd-species-grid.nd-view-list .nd-species-card-footer {
+    margin: 0;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--nd-space-3);
+}
+
+/* ---------- Pagination ---------- */
+.nd-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--nd-space-3);
+    margin-top: var(--nd-space-6);
+}
+
+.nd-pagination-btn,
+.nd-pagination-btn:link,
+.nd-pagination-btn:visited {
+    padding: var(--nd-space-3) var(--nd-space-5);
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-medium);
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-md);
+    color: var(--nd-text);
+    text-decoration: none;
+    transition: background var(--nd-transition-fast), color var(--nd-transition-fast), border-color var(--nd-transition-fast);
+}
+
+.nd-pagination-btn:hover {
+    background: var(--nd-hover-bg);
+    border-color: var(--nd-green-400);
+    color: var(--nd-green-btn);
+    text-decoration: none;
+}
+
+.nd-pagination-info {
+    font-size: var(--nd-text-sm);
+    color: var(--nd-text-muted);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 992px) {
+    .nd-species-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .nd-species-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nd-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    /* На мобильных список превращается в обычную вертикальную карточку */
+    .nd-species-grid.nd-view-list .nd-species-card {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .nd-species-grid.nd-view-list .nd-species-card-image {
+        width: 100%;
+        height: 200px;
+        border-radius: var(--nd-radius-md) var(--nd-radius-md) 0 0;
+    }
+
+    .nd-species-grid.nd-view-list .nd-species-card-body {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .nd-species-grid.nd-view-list .nd-species-card-footer {
+        flex-direction: row;
+        width: 100%;
+        align-items: center;
+    }
+}
