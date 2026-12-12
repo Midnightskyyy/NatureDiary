@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Поиск: {{ query }} — Природный дневник{% endblock %}
@@ -13,7 +14,7 @@
 
 <div class="nd-friends-grid nd-stagger">
     {% for u in results %}
-        <a href="{% url 'user_profile' u.username %}" class="nd-friend-card nd-animate-fade-up">
+        <a href="{% follow 'user_profile' u.username %}" class="nd-friend-card nd-animate-fade-up">
             {% if u.profile.avatar %}
                 <img src="{{ u.profile.avatar.url }}" alt="{{ u.username }}" class="nd-friend-avatar">
             {% else %}

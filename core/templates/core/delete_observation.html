@@ -1,9 +1,11 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Удалить наблюдение — Природный дневник{% endblock %}
 
 {% block content %}
+{% breadcrumbs %}
 <div class="nd-auth-page nd-auth-page--compact">
     <div class="nd-auth-container">
         <div class="nd-auth-card">
@@ -21,7 +23,7 @@
             </form>
 
             <div class="nd-auth-footer">
-                <a href="{% url 'diary' %}" class="nd-auth-footer-link">Отмена</a>
+                <a href="{% previous_page 'diary' %}" class="nd-auth-footer-link">Отмена</a>
             </div>
         </div>
     </div>

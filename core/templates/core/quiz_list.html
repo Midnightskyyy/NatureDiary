@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Тесты — Природный дневник{% endblock %}
@@ -29,7 +30,7 @@
 
 <div class="nd-quiz-grid nd-stagger">
     {% for item in quiz_data %}
-    <a href="{% url 'quiz_detail' item.quiz.pk %}" class="nd-quiz-card">
+    <a href="{% follow 'quiz_detail' item.quiz.pk %}" class="nd-quiz-card">
         <div class="nd-quiz-card-image">
             {% if item.quiz.image %}
                 <img src="{{ item.quiz.image.url }}" alt="{{ item.quiz.title }}" loading="lazy">

@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Чаты — Природный дневник{% endblock %}
@@ -15,7 +16,7 @@
     <summary class="nd-btn nd-btn-primary">+ Добавить чат</summary>
     <div class="nd-chat-list nd-mt-4">
         {% for friend in friends %}
-            <a class="nd-chat-item" href="{% url 'chat_view' friend.user_id %}">
+            <a class="nd-chat-item" href="{% follow 'chat_view' friend.user_id %}">
                 {% if friend.avatar %}<img class="nd-chat-avatar" src="{{ friend.avatar.url }}" alt="">
                 {% else %}<span class="nd-avatar initial">{{ friend.user.username|first|upper }}</span>{% endif %}
                 <strong>{{ friend.user.username }}</strong>
@@ -28,7 +29,7 @@
 </details>
 <div class="nd-chat-list">
     {% for item in chats %}
-    <a href="{% url 'chat_view' item.other.id %}" class="nd-chat-item {% if item.unread > 0 %}active{% endif %}">
+    <a href="{% follow 'chat_view' item.other.id %}" class="nd-chat-item {% if item.unread > 0 %}active{% endif %}">
         {% if item.other.profile.avatar %}
             <img src="{{ item.other.profile.avatar.url }}" alt="{{ item.other.username }}" class="nd-chat-avatar">
         {% else %}
@@ -37,6 +38,7 @@
         <div class="nd-chat-info">
             <strong>{{ item.other.username }}</strong>
             {% if item.last_msg %}
+                {% include "core/message_time.html" with sent=item.last_msg.sent_at %}
                 <p class="nd-chat-last-msg">{{ item.last_msg.text|truncatechars:50 }}</p>
             {% endif %}
         </div>

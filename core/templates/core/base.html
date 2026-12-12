@@ -1,3 +1,4 @@
+{% load navigation %}
 {% load static %}
 <!DOCTYPE html>
 <html lang="ru">
@@ -40,9 +41,9 @@
             </a>
 
             <ul class="nd-nav-links">
-                <li><a href="{% url 'catalog' %}" class="nd-nav-link {% if request.resolver_match.url_name == 'catalog' %}active{% endif %}" {% if request.resolver_match.url_name == 'catalog' %}aria-current="page"{% endif %}>Каталог</a></li>
-                <li><a href="{% url 'quiz_list' %}" class="nd-nav-link {% if request.resolver_match.url_name == 'quiz_list' %}active{% endif %}" {% if request.resolver_match.url_name == 'quiz_list' %}aria-current="page"{% endif %}>Тесты</a></li>
-                <li><a href="{% url 'diary' %}" class="nd-nav-link {% if request.resolver_match.url_name == 'diary' %}active{% endif %}" {% if request.resolver_match.url_name == 'diary' %}aria-current="page"{% endif %}>Дневник</a></li>
+                <li><a href="{% follow 'catalog' %}" class="nd-nav-link {% if request.resolver_match.url_name == 'catalog' %}active{% endif %}" {% if request.resolver_match.url_name == 'catalog' %}aria-current="page"{% endif %}>Каталог</a></li>
+                <li><a href="{% follow 'quiz_list' %}" class="nd-nav-link {% if request.resolver_match.url_name == 'quiz_list' %}active{% endif %}" {% if request.resolver_match.url_name == 'quiz_list' %}aria-current="page"{% endif %}>Тесты</a></li>
+                <li><a href="{% follow 'diary' %}" class="nd-nav-link {% if request.resolver_match.url_name == 'diary' %}active{% endif %}" {% if request.resolver_match.url_name == 'diary' %}aria-current="page"{% endif %}>Дневник</a></li>
             </ul>
 
             <form class="nd-nav-search" action="{% url 'search' %}" method="get" role="search">
@@ -78,12 +79,12 @@
                             <span class="nd-profile-name">{{ user.username|default:'?' }}</span>
                         </button>
                         <ul class="nd-dropdown-menu" role="menu">
-                            <li role="none"><a href="{% url 'profile' %}" class="nd-dropdown-item" role="menuitem">Мой профиль</a></li>
+                            <li role="none"><a href="{% follow 'profile' %}" class="nd-dropdown-item" role="menuitem">Мой профиль</a></li>
                             <li role="none"><a href="{% url 'point_history' %}" class="nd-dropdown-item" role="menuitem">История баллов</a></li>
-                            <li role="none"><a href="{% url 'diary' %}" class="nd-dropdown-item" role="menuitem">Мой дневник</a></li>
-                            <li role="none"><a href="{% url 'achievements' %}" class="nd-dropdown-item" role="menuitem">Достижения</a></li>
-                            <li role="none"><a href="{% url 'chat_list' %}" class="nd-dropdown-item" role="menuitem">Общение{% if unread_chats %}<span class="nd-counter">{{ unread_chats }}</span>{% endif %}</a></li>
-                            <li role="none"><a href="{% url 'notifications' %}" class="nd-dropdown-item" role="menuitem">Оповещения{% if unread_alerts %}<span class="nd-counter">{{ unread_alerts }}</span>{% endif %}</a></li>
+                            <li role="none"><a href="{% follow 'diary' %}" class="nd-dropdown-item" role="menuitem">Мой дневник</a></li>
+                            <li role="none"><a href="{% follow 'achievements' %}" class="nd-dropdown-item" role="menuitem">Достижения</a></li>
+                            <li role="none"><a href="{% follow 'chat_list' %}" class="nd-dropdown-item" role="menuitem">Общение{% if unread_chats %}<span class="nd-counter">{{ unread_chats }}</span>{% endif %}</a></li>
+                            <li role="none"><a href="{% follow 'notifications' %}" class="nd-dropdown-item" role="menuitem">Оповещения{% if unread_alerts %}<span class="nd-counter">{{ unread_alerts }}</span>{% endif %}</a></li>
                             <li role="none"><a href="{% url 'add_observation' %}" class="nd-dropdown-item" role="menuitem">Добавить наблюдение</a></li>
                             <li role="none"><hr class="nd-dropdown-divider"></li>
                             <li role="none">
@@ -106,9 +107,9 @@
         <div class="nd-mobile-menu">
             <ul class="nd-nav-links">
                 <li><a href="{% url 'home' %}" class="nd-nav-link">Главная</a></li>
-                <li><a href="{% url 'catalog' %}" class="nd-nav-link">Каталог</a></li>
-                <li><a href="{% url 'quiz_list' %}" class="nd-nav-link">Тесты</a></li>
-                <li><a href="{% url 'diary' %}" class="nd-nav-link">Дневник</a></li>
+                <li><a href="{% follow 'catalog' %}" class="nd-nav-link">Каталог</a></li>
+                <li><a href="{% follow 'quiz_list' %}" class="nd-nav-link">Тесты</a></li>
+                <li><a href="{% follow 'diary' %}" class="nd-nav-link">Дневник</a></li>
             </ul>
 
             <form class="nd-nav-search" action="{% url 'search' %}" method="get" role="search">
@@ -123,10 +124,10 @@
             {% if user.is_authenticated %}
                 <ul class="nd-nav-links">
                     <li><a href="{% url 'point_history' %}" class="nd-nav-link">История баллов</a></li>
-                    <li><a href="{% url 'profile' %}" class="nd-nav-link">Профиль</a></li>
-                    <li><a href="{% url 'achievements' %}" class="nd-nav-link">Достижения</a></li>
-                    <li><a href="{% url 'chat_list' %}" class="nd-nav-link">Общение{% if unread_chats %}<span class="nd-counter">{{ unread_chats }}</span>{% endif %}</a></li>
-                    <li><a href="{% url 'notifications' %}" class="nd-nav-link">Оповещения{% if unread_alerts %}<span class="nd-counter">{{ unread_alerts }}</span>{% endif %}</a></li>
+                    <li><a href="{% follow 'profile' %}" class="nd-nav-link">Профиль</a></li>
+                    <li><a href="{% follow 'achievements' %}" class="nd-nav-link">Достижения</a></li>
+                    <li><a href="{% follow 'chat_list' %}" class="nd-nav-link">Общение{% if unread_chats %}<span class="nd-counter">{{ unread_chats }}</span>{% endif %}</a></li>
+                    <li><a href="{% follow 'notifications' %}" class="nd-nav-link">Оповещения{% if unread_alerts %}<span class="nd-counter">{{ unread_alerts }}</span>{% endif %}</a></li>
                     <li><a href="{% url 'add_observation' %}" class="nd-nav-link">+ Добавить наблюдение</a></li>
                     <li>
                         <form method="post" action="{% url 'logout' %}">
@@ -137,8 +138,8 @@
                 </ul>
             {% else %}
                 <ul class="nd-nav-links">
-                    <li><a href="{% url 'chat_list' %}" class="nd-nav-link">Общение</a></li>
-                    <li><a href="{% url 'achievements' %}" class="nd-nav-link">Достижения</a></li>
+                    <li><a href="{% follow 'chat_list' %}" class="nd-nav-link">Общение</a></li>
+                    <li><a href="{% follow 'achievements' %}" class="nd-nav-link">Достижения</a></li>
                     <li><a href="{% url 'login' %}" class="nd-nav-link">Войти</a></li>
                     <li><a href="{% url 'register' %}" class="nd-nav-link">Зарегистрироваться</a></li>
                 </ul>

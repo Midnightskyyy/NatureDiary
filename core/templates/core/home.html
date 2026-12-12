@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Главная — Природный дневник{% endblock %}
@@ -14,7 +15,7 @@
                 Стань частью сообщества натуралистов!
             </p>
             <div class="nd-hero-actions">
-                <a href="{% url 'catalog' %}" class="nd-hero-cta">Начать исследование →</a>
+                <a href="{% follow 'catalog' %}" class="nd-hero-cta">Начать исследование →</a>
             </div>
         </div>
     </div>
@@ -46,7 +47,7 @@
     </div>
 
     <div class="nd-how-steps">
-        <a href="{% url 'catalog' %}" class="nd-how-step">
+        <a href="{% follow 'catalog' %}" class="nd-how-step">
             <div class="nd-how-step-icon">🔍</div>
             <div class="nd-how-step-number">1</div>
             <h3 class="nd-how-step-title">Найди вид</h3>
@@ -58,7 +59,7 @@
 
         <div class="nd-how-connector" aria-hidden="true">→</div>
 
-        <a href="{% url 'add_observation' %}" class="nd-how-step">
+        <a href="{% follow 'add_observation' %}" class="nd-how-step">
             <div class="nd-how-step-icon">📸</div>
             <div class="nd-how-step-number">2</div>
             <h3 class="nd-how-step-title">Добавь наблюдение</h3>
@@ -70,7 +71,7 @@
 
         <div class="nd-how-connector" aria-hidden="true">→</div>
 
-        <a href="{% url 'achievements' %}" class="nd-how-step">
+        <a href="{% follow 'achievements' %}" class="nd-how-step">
             <div class="nd-how-step-icon">🏆</div>
             <div class="nd-how-step-number">3</div>
             <h3 class="nd-how-step-title">Получи достижение</h3>
@@ -82,7 +83,7 @@
 
         <div class="nd-how-connector" aria-hidden="true">→</div>
 
-        <a href="{% url 'chat_list' %}" class="nd-how-step">
+        <a href="{% follow 'chat_list' %}" class="nd-how-step">
             <div class="nd-how-step-icon">👥</div>
             <div class="nd-how-step-number">4</div>
             <h3 class="nd-how-step-title">Делись с друзьями</h3>
@@ -94,7 +95,7 @@
     </div>
 
     <div class="nd-how-cta">
-        <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary nd-btn-lg">
+        <a href="{% follow 'add_observation' %}" class="nd-btn nd-btn-primary nd-btn-lg">
             🌱 Сделать первое наблюдение
         </a>
     </div>
@@ -107,12 +108,12 @@
             <h2 class="nd-section-title">Последние добавленные</h2>
             <p class="nd-section-subtitle">Свежие наблюдения сообщества</p>
         </div>
-        <a href="{% url 'catalog' %}" class="nd-view-all">Смотреть все →</a>
+        <a href="{% follow 'catalog' %}" class="nd-view-all">Смотреть все →</a>
     </div>
 
     <div class="nd-species-grid nd-stagger">
         {% for species in recent_species %}
-        <a href="{% url 'species_detail' species.pk %}" class="nd-species-card">
+        <a href="{% follow 'species_detail' species.pk %}" class="nd-species-card">
             <div class="nd-species-image">
                 {% if species.image %}
                     <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
@@ -135,7 +136,7 @@
             <span class="nd-empty-state-icon">🌱</span>
             <h3 class="nd-empty-state-title">Пока пусто</h3>
             <p class="nd-empty-state-desc">Будьте первым, кто добавит наблюдение!</p>
-            <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
+            <a href="{% follow 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
         </div>
         {% endfor %}
     </div>
@@ -148,12 +149,12 @@
             <h2 class="nd-section-title">Чаще всего наблюдают</h2>
             <p class="nd-section-subtitle">Популярные виды сообщества</p>
         </div>
-        <a href="{% url 'catalog' %}?sort=most_seen" class="nd-view-all">Смотреть все →</a>
+        <a href="{% follow 'catalog' sort='most_seen' %}" class="nd-view-all">Смотреть все →</a>
     </div>
 
     <div class="nd-species-grid nd-stagger">
         {% for species in most_observed %}
-        <a href="{% url 'species_detail' species.pk %}" class="nd-species-card">
+        <a href="{% follow 'species_detail' species.pk %}" class="nd-species-card">
             <div class="nd-species-image">
                 {% if species.image %}
                     <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
@@ -176,7 +177,7 @@
             <span class="nd-empty-state-icon">🌱</span>
             <h3 class="nd-empty-state-title">Пока нет наблюдений</h3>
             <p class="nd-empty-state-desc">Станьте первым наблюдателем в сообществе.</p>
-            <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
+            <a href="{% follow 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
         </div>
         {% endfor %}
     </div>
@@ -187,12 +188,12 @@
             <h2 class="nd-section-title">Реже всего наблюдают</h2>
             <p class="nd-section-subtitle">Виды с наименьшим числом записей в дневниках</p>
         </div>
-        <a href="{% url 'catalog' %}?sort=least_seen" class="nd-view-all">Смотреть все →</a>
+        <a href="{% follow 'catalog' sort='least_seen' %}" class="nd-view-all">Смотреть все →</a>
     </div>
 
     <div class="nd-species-grid nd-stagger">
         {% for species in least_observed %}
-        <a href="{% url 'species_detail' species.pk %}" class="nd-species-card">
+        <a href="{% follow 'species_detail' species.pk %}" class="nd-species-card">
             <div class="nd-species-image">
                 {% if species.image %}
                     <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
@@ -215,7 +216,7 @@
             <span class="nd-empty-state-icon">🌱</span>
             <h3 class="nd-empty-state-title">Пока нет наблюдений</h3>
             <p class="nd-empty-state-desc">Станьте первым наблюдателем в сообществе.</p>
-            <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
+            <a href="{% follow 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
         </div>
         {% endfor %}
     </div>

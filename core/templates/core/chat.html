@@ -1,14 +1,16 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Чат с {{ friend.username }} — Природный дневник{% endblock %}
 
 {% block content %}
+{% breadcrumbs %}
 <div class="nd-chat-layout">
     <aside class="nd-chat-sidebar">
         <div class="nd-chat-list">
             {% for item in chats_data %}
-                <a href="{% url 'chat_view' item.other.id %}" class="nd-chat-item {% if item.other.id == friend.id %}active{% endif %}">
+                <a href="{% follow 'chat_view' item.other.id %}" class="nd-chat-item {% if item.other.id == friend.id %}active{% endif %}">
                     {% if item.other.profile.avatar %}
                         <img src="{{ item.other.profile.avatar.url }}" alt="{{ item.other.username }}" class="nd-chat-avatar">
                     {% else %}
@@ -18,6 +20,7 @@
                     <div class="nd-chat-info">
                         <strong>{{ item.other.username }}</strong>
                         {% if item.last_msg %}
+                {% include "core/message_time.html" with sent=item.last_msg.sent_at %}
                             <p class="nd-chat-last-msg">{{ item.last_msg.text|truncatechars:30 }}</p>
                         {% endif %}
                     </div>
@@ -36,7 +39,7 @@
 
     <div class="nd-chat-window">
         <div class="nd-chat-header">
-            <a href="{% url 'user_profile' friend.username %}" class="nd-chat-header-user">
+            <a href="{% follow 'user_profile' friend.username %}" class="nd-chat-header-user">
                 {% if friend.profile.avatar %}
                     <img src="{{ friend.profile.avatar.url }}" alt="" class="nd-chat-avatar nd-chat-header-avatar">
                 {% else %}
@@ -49,7 +52,7 @@
         <div class="nd-chat-messages" id="chat-messages">
             {% for msg in messages_list %}
                 <div class="nd-chat-message {% if msg.sender == request.user %}own{% endif %}">
-                    <div class="nd-chat-message-time">{{ msg.sent_at|date:"H:i" }}</div>
+                    {% include "core/message_time.html" with sent=msg.sent_at %}
                     <div class="nd-chat-bubble">{{ msg.text }}</div>
                 </div>
             {% empty %}
@@ -69,6 +72,6 @@
     </div>
 </div>
 
-<a href="{% url 'chat_list' %}" class="nd-btn nd-btn-text nd-mt-4">← Назад к списку чатов</a>
+
 {% endblock %}
 

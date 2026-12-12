@@ -1,11 +1,18 @@
 from django.contrib import admin
+from django.db import models
+from .uploads import DiaryImageField
 from .models import (
     Profile, Category, Species, Observation,
     Quiz, Question, Answer, Chat, Message
 )
 
+
+class ImageAdminMixin:
+    formfield_overrides = {models.ImageField: {"form_class": DiaryImageField}}
+
+
 @admin.register(Profile)
-class ProfileAdmin(admin.ModelAdmin):
+class ProfileAdmin(ImageAdminMixin, admin.ModelAdmin):
     list_display = ('user', 'points')
     search_fields = ('user__username',)
 
@@ -14,13 +21,13 @@ class CategoryAdmin(admin.ModelAdmin):
     list_display = ('name',)
 
 @admin.register(Species)
-class SpeciesAdmin(admin.ModelAdmin):
+class SpeciesAdmin(ImageAdminMixin, admin.ModelAdmin):
     list_display = ('name', 'category', 'created_at')
     list_filter = ('category',)
     search_fields = ('name',)
 
 @admin.register(Observation)
-class ObservationAdmin(admin.ModelAdmin):
+class ObservationAdmin(ImageAdminMixin, admin.ModelAdmin):
     list_display = ('user', 'species', 'location', 'observed_at')
     list_filter = ('species__category',)
 
@@ -29,17 +36,17 @@ class AnswerInline(admin.TabularInline):
     model = Answer
     extra = 4
 
-class QuestionInline(admin.StackedInline):
+class QuestionInline(ImageAdminMixin, admin.StackedInline):
     model = Question
     extra = 1
 
 @admin.register(Quiz)
-class QuizAdmin(admin.ModelAdmin):
+class QuizAdmin(ImageAdminMixin, admin.ModelAdmin):
     list_display = ('title',)
     inlines = [QuestionInline]
 
 @admin.register(Question)
-class QuestionAdmin(admin.ModelAdmin):
+class QuestionAdmin(ImageAdminMixin, admin.ModelAdmin):
     list_display = ('text', 'quiz')
     list_filter = ('quiz',)
     inlines = [AnswerInline]

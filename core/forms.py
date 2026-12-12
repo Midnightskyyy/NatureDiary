@@ -1,3 +1,4 @@
+from .uploads import DiaryImageField
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
@@ -27,6 +28,7 @@ class CustomUserCreationForm(UserCreationForm):
 class ObservationForm(forms.ModelForm):
     class Meta:
         model = Observation
+        field_classes = {'photo': DiaryImageField}
         fields = ['species', 'photo', 'location', 'notes', 'publish_to_discussion', 'include_notes_in_discussion']
         widgets = {
             'species': forms.Select(attrs={'class': 'form-select'}),
@@ -76,6 +78,7 @@ class SpeciesCreateForm(AreaForm, forms.ModelForm):
 
     class Meta:
         model = Species
+        field_classes = {'image': DiaryImageField}
         fields = ['name', 'category', 'short_description', 'full_description', 'image', 'rarity']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -111,6 +114,7 @@ class SpeciesCreateForm(AreaForm, forms.ModelForm):
 class DiscussionPostForm(forms.ModelForm):
     class Meta:
         model = DiscussionPost
+        field_classes = {'photo': DiaryImageField}
         fields = ['text', 'photo']
         widgets = {
             'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Ваше сообщение...'}),
@@ -121,7 +125,7 @@ class DiscussionPostForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
-        if not (data.get('text') or data.get('photo')):
+        if 'photo' not in self.errors and not (data.get('text') or data.get('photo')):
             raise forms.ValidationError('Напишите сообщение или прикрепите фотографию.')
         return data
 
@@ -131,6 +135,7 @@ class ProfileEditForm(forms.ModelForm):
 
     class Meta:
         model = Profile
+        field_classes = {'avatar': DiaryImageField}
         fields = ['avatar']
         widgets = {'avatar': forms.FileInput(attrs={'class': 'form-control'})}
         labels = {'avatar': 'Аватар'}
@@ -158,6 +163,7 @@ class ProfileEditForm(forms.ModelForm):
 class CollectionForm(forms.ModelForm):
     class Meta:
         model = Collection
+        field_classes = {'image': DiaryImageField}
         fields = ['name', 'description', 'image', 'criterion_type', 'criterion_value']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),

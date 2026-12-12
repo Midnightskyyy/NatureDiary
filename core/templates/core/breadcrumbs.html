@@ -1,0 +1,9 @@
+{% if crumbs and current %}
+<nav class="nd-breadcrumb" aria-label="Хлебные крошки">
+    {% for url, title in crumbs %}
+        <a href="{{ url }}">{{ title }}</a>
+        <span class="nd-breadcrumb-separator" aria-hidden="true">/</span>
+    {% endfor %}
+    <span aria-current="page">{{ current }}</span>
+</nav>
+{% endif %}

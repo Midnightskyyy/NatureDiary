@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Мой дневник — Природный дневник{% endblock %}
@@ -9,7 +10,7 @@
         <h1 class="nd-page-title">Мой дневник</h1>
         <p class="nd-page-subtitle">Ваши наблюдения и открытия</p>
     </div>
-    <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">+ Добавить наблюдение</a>
+    <a href="{% follow 'add_observation' %}" class="nd-btn nd-btn-primary">+ Добавить наблюдение</a>
 </div>
 
 {% if page_obj.has_other_pages %}
@@ -47,8 +48,8 @@
             {% endif %}
         </div>
         <div class="nd-observation-actions">
-            <a href="{% url 'species_detail' obs.species.pk %}" class="nd-btn nd-btn-primary nd-btn-sm">Подробнее</a>
-            <a href="{% url 'delete_observation' obs.pk %}" class="nd-btn nd-btn-text nd-btn-sm nd-delete">Удалить</a>
+            <a href="{% follow 'species_detail' obs.species.pk %}" class="nd-btn nd-btn-primary nd-btn-sm">Подробнее</a>
+            <a href="{% follow 'delete_observation' obs.pk %}" class="nd-btn nd-btn-text nd-btn-sm nd-delete">Удалить</a>
         </div>
     </article>
     {% empty %}
@@ -56,7 +57,7 @@
         <span class="nd-empty-state-icon">📝</span>
         <h3 class="nd-empty-state-title">Дневник пуст</h3>
         <p class="nd-empty-state-desc">Добавьте первое наблюдение, чтобы начать свой природный дневник!</p>
-        <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
+        <a href="{% follow 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
     </div>
     {% endfor %}
 </div>

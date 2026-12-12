@@ -1,19 +1,22 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Каталог — Природный дневник{% endblock %}
 
 {% block content %}
+{% breadcrumbs %}
 <div class="nd-page-header">
     <div>
         <h1 class="nd-page-title">{{ collection.name|default:"Каталог организмов" }}</h1>
         <p class="nd-page-subtitle">{{ collection.description|default:"Исследуйте флору и фауну, открывайте новые виды" }}</p>
     </div>
-    <a href="{% url 'collections' %}" class="nd-btn nd-btn-text">{% if collection %}← К подборкам{% else %}Подборки →{% endif %}</a>
+    {% if not collection %}<a href="{% follow 'collections' %}" class="nd-btn nd-btn-text">Подборки →</a>{% endif %}
 </div>
 
 <!-- Фильтры -->
 <form method="get" class="nd-filter-panel" data-catalog>
+    {% if collection and request.GET.trail %}<input type="hidden" name="trail" value="{{ request.GET.trail }}">{% endif %}
     <div class="nd-filter-row">
         <select name="category" class="nd-form-select">
             <option value="">Все категории</option>
@@ -41,7 +44,7 @@
         <input type="text" name="q" class="nd-form-control" placeholder="Поиск по названию..." value="{{ search_query }}">
 
         <button type="submit" class="nd-btn nd-btn-primary">Применить</button>
-        <a href="{{ request.path }}" class="nd-btn nd-btn-text">Сбросить</a>
+        <a href="{% reset_filters %}" class="nd-btn nd-btn-text">Сбросить</a>
     </div>
     <div class="nd-area-row">
         {% for field in area_form %}{% include "core/area_field.html" %}{{ field.errors }}{% endfor %}
@@ -64,7 +67,7 @@
 <!-- Сетка видов -->
 <div class="nd-species-grid nd-stagger" id="catalog-grid">
     {% for species in species_list %}
-    <a href="{% url 'species_detail' species.pk %}" class="nd-species-card">
+    <a href="{% follow 'species_detail' species.pk %}" class="nd-species-card">
         <div class="nd-species-card-image">
             {% if species.image %}
                 <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
@@ -88,7 +91,7 @@
         <span class="nd-empty-state-icon">🔍</span>
         <h3 class="nd-empty-state-title">Ничего не найдено</h3>
         <p class="nd-empty-state-desc">Попробуйте изменить фильтры или поисковый запрос</p>
-        <a href="{{ request.path }}" class="nd-btn nd-btn-primary">Сбросить фильтры</a>
+        <a href="{% reset_filters %}" class="nd-btn nd-btn-primary">Сбросить фильтры</a>
     </div>
     {% endfor %}
 </div>

@@ -1,4 +1,5 @@
 from functools import wraps
+from .navigation import link, parents, quiz_result_url
 from .activity import activity_counts, add_points, check_achievements, record_observation, update_species_observation_count
 from uuid import uuid4
 from django.core import signing
@@ -179,22 +180,29 @@ def species_detail(request, pk):
     discussion_posts.reverse()
 
     if request.method == 'POST' and request.user.is_authenticated:
+        parent_id = request.POST.get('parent_id')
+        parent = None
+        if parent_id:
+            if parent_id.isascii() and parent_id.isdigit() and len(parent_id) <= 19:
+                parent = by_id.get(int(parent_id))
+            if parent is None:
+                return HttpResponseBadRequest('Выберите сообщение из этого обсуждения.')
         form = DiscussionPostForm(request.POST, request.FILES)
         if form.is_valid():
             post = form.save(commit=False)
             post.species = species
             post.user = request.user
-            parent_id = request.POST.get('parent_id')
-            if parent_id:
-                if not parent_id.isascii() or not parent_id.isdigit() or len(parent_id) > 19 or int(parent_id) not in by_id:
-                    return HttpResponseBadRequest('Выберите сообщение из этого обсуждения.')
-                post.parent = by_id[int(parent_id)]
+            post.parent = parent
             post.save()
             messages.success(request, 'Сообщение добавлено!')
-            response = redirect('species_detail', pk=species.pk)
+            response = redirect(link(request, request.path, parents(request)))
             if post.parent_id:
                 response['Location'] += f'#post-{post.pk}'
             return response
+        if parent:
+            parent.reply_errors = form.errors
+            parent.reply_text = request.POST.get('text', '')
+            form = DiscussionPostForm()
     else:
         form = DiscussionPostForm()
 
@@ -496,7 +504,7 @@ def quiz_detail(request, pk):
         if attempt:
             result, created = QuizResult.objects.get_or_create(attempt=attempt, defaults=values)
             if not created:
-                return redirect('quiz_result', pk=result.pk)
+                return redirect(quiz_result_url(request, quiz, result))
         else:
             result = QuizResult.objects.create(**values)
         
@@ -504,7 +512,7 @@ def quiz_detail(request, pk):
         earned_points = score * 10  # НОВОЕ: реально начисленные баллы
         add_points(request.user, earned_points, f'Пройден тест: {quiz.title}', quiz=quiz)
         
-        return redirect('quiz_result', pk=result.pk)
+        return redirect(quiz_result_url(request, quiz, result))
     token = signing.dumps([request.user.pk, quiz.pk, str(uuid4())], salt='quiz-attempt')
     return render(request, 'core/quiz_detail.html', {'quiz': quiz, 'questions': questions, 'attempt': token})
 
@@ -549,7 +557,7 @@ def chat_view(request, user_id):
         text = request.POST.get('text', '').strip()
         if text:
             Message.objects.create(chat=chat, sender=request.user, text=text)
-            return redirect('chat_view', user_id=user_id)
+            return redirect(link(request, request.path, parents(request)))
 
     messages_list = list(chat.messages.order_by('sent_at', 'pk'))
     incoming = [m.pk for m in messages_list if not m.is_read and m.sender_id != request.user.pk]

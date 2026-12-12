@@ -1,9 +1,11 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Подборки — Природный дневник{% endblock %}
 
 {% block content %}
+{% breadcrumbs %}
 <div class="nd-page-header">
     <div>
         <h1 class="nd-page-title">Подборки</h1>
@@ -13,7 +15,7 @@
 
 <div class="nd-collections-grid nd-stagger">
     {% for c in collections %}
-    <a href="{% url 'collection_detail' c.pk %}" class="nd-collection-card">
+    <a href="{% follow 'collection_detail' c.pk %}" class="nd-collection-card">
         <div class="nd-collection-image">
             {% if c.image %}
                 <img src="{{ c.image.url }}" alt="{{ c.name }}" loading="lazy">

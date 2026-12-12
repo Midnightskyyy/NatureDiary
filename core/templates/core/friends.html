@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Друзья — Природный дневник{% endblock %}
@@ -15,7 +16,7 @@
 
     <div class="nd-friends-grid">
         {% for f in my_friends %}
-            <a href="{% url 'user_profile' f.user.username %}" class="nd-friend-card">
+            <a href="{% follow 'user_profile' f.user.username %}" class="nd-friend-card">
                 {% if f.user.profile.avatar %}
                     <img src="{{ f.user.profile.avatar.url }}" alt="{{ f.user.username }}" class="nd-friend-avatar">
                 {% else %}

@@ -1,9 +1,11 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}{{ quiz.title }} — Природный дневник{% endblock %}
 
 {% block content %}
+{% breadcrumbs %}
 <div class="nd-quiz-header">
     <h1 class="nd-quiz-title">{{ quiz.title }}</h1>
     <div class="nd-quiz-progress">
@@ -50,6 +52,6 @@
 </form>
 {% else %}<p class="nd-empty-state">В этом тесте пока нет вопросов.</p>{% endif %}
 
-<a href="{% url 'quiz_list' %}" class="nd-btn nd-btn-text nd-mt-4">Отмена</a>
+<a href="{% previous_page 'quiz_list' %}" class="nd-btn nd-btn-text nd-mt-4">Отмена</a>
 {% endblock %}
 

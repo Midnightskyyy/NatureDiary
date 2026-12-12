@@ -1,9 +1,11 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}История баллов — Природный дневник{% endblock %}
 
 {% block content %}
+{% breadcrumbs %}
 <div class="nd-page-header">
     <div>
         <h1 class="nd-page-title">История баллов</h1>

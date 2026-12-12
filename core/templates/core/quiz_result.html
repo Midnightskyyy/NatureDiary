@@ -1,9 +1,11 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Результат — {{ quiz.title }}{% endblock %}
 
 {% block content %}
+{% breadcrumbs %}
 <div class="nd-result">
     <div class="nd-result-icon">
         {% if percentage >= 80 %}
@@ -37,7 +39,7 @@
 
     <div class="nd-result-actions">
         <a href="{% url 'quiz_list' %}" class="nd-btn nd-btn-secondary">← К списку тестов</a>
-        <a href="{% url 'quiz_detail' quiz.pk %}" class="nd-btn nd-btn-primary">Пройти ещё раз</a>
+        <a href="{% follow 'quiz_detail' quiz.pk %}" class="nd-btn nd-btn-primary">Пройти ещё раз</a>
     </div>
 </div>
 

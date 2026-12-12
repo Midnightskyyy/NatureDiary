@@ -1,14 +1,11 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}{{ species.name }} — Природный дневник{% endblock %}
 
 {% block content %}
-<nav class="nd-breadcrumb" aria-label="Хлебные крошки">
-    <a href="{% url 'catalog' %}">Каталог</a>
-    <span class="nd-breadcrumb-separator" aria-hidden="true">/</span>
-    <span>{{ species.name }}</span>
-</nav>
+{% breadcrumbs %}
 
 <div class="nd-species-hero">
     <div class="nd-species-hero-image">
@@ -28,9 +25,9 @@
             <span class="nd-species-hero-meta-item">📅 {{ species.created_at|date:"d M Y" }}</span>
         </div>
         {% include 'core/observed.html' %}
-        {% if observed %}<a class="nd-view-all" href="{% url 'diary' %}">Моих наблюдений: {{ personal_count }} →</a>{% endif %}
+        {% if observed %}<a class="nd-view-all" href="{% follow 'diary' %}">Моих наблюдений: {{ personal_count }} →</a>{% endif %}
         <div class="nd-species-hero-actions">
-            <a href="{% url 'add_observation' %}?species={{ species.pk }}" class="nd-btn nd-btn-primary">Добавить в дневник</a>
+            <a href="{% follow 'add_observation' species=species.pk %}" class="nd-btn nd-btn-primary">Добавить в дневник</a>
         </div>
     </div>
 </div>
@@ -110,6 +107,7 @@
             {{ form.non_field_errors }}{{ form.text.errors }}{{ form.photo.errors }}
             {{ form.text }}
             {{ form.photo }}
+            <small class="nd-file-note" id="id_photo_helptext">{{ form.photo.help_text }}</small>
             <button type="submit" class="nd-btn nd-btn-primary">Добавить сообщение</button>
         </form>
     {% else %}

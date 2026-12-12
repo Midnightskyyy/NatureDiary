@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load navigation %}
 {% load static %}
 
 {% block title %}Поиск: {{ query }} — Природный дневник{% endblock %}
@@ -26,7 +27,7 @@
             <p class="nd-species-card-desc">{{ species.short_description|truncatechars:100 }}</p>
 
                 <div class="nd-species-card-footer">
-                    <a href="{% url 'species_detail' species.pk %}" class="nd-btn nd-btn-primary nd-btn-sm">Подробнее</a>
+                    <a href="{% follow 'species_detail' species.pk %}" class="nd-btn nd-btn-primary nd-btn-sm">Подробнее</a>
                 </div>
             </div>
         </article>

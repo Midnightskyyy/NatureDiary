@@ -385,6 +385,15 @@ if (catalog) {
             if (controller.signal.aborted) return;
             grid.replaceChildren(...doc.getElementById('catalog-grid').children);
             count.textContent = doc.querySelector('.nd-catalog-count').textContent;
+            // Menu actions and the collections link must use the current filters too.
+            const links = '.nd-navbar a[href*="trail="], .nd-page-header a[href*="trail="]';
+            const fresh = new Map(Array.from(doc.querySelectorAll(links), a => {
+                const target = new URL(a.getAttribute('href'), url);
+                return [target.pathname, target.href];
+            }));
+            document.querySelectorAll(links).forEach(a => {
+                if (fresh.has(a.pathname)) a.href = fresh.get(a.pathname);
+            });
             history.replaceState(null, '', url);
         } catch (error) {
             if (!controller.signal.aborted) catalog.requestSubmit();
@@ -400,3 +409,28 @@ window.addEventListener('pageshow', event => {
     if (event.persisted && document.querySelector('.nd-profile-btn')) location.reload();
 });
 })();
+
+// Show upload errors immediately, including in nested replies.
+document.addEventListener('change', event => {
+    const input = event.target;
+    if (!input.matches('input[type="file"][data-image-limit]')) return;
+    const file = input.files[0];
+    if (input.nextElementSibling?.hasAttribute('data-upload-error')) {
+        input.nextElementSibling.remove();
+    }
+    if (!file) return;
+    const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+    let error = '';
+    if (!input.accept.split(',').includes(extension)) error = 'Выберите изображение JPEG, PNG, WebP, HEIC или HEIF.';
+    else if (!file.size) error = 'Выбран пустой файл.';
+    else if (file.size > Number(input.dataset.imageLimit)) error = 'Размер изображения превышает 20 МБ.';
+    if (error) {
+        input.value = '';
+        const notice = document.createElement('span');
+        notice.className = 'nd-auth-error';
+        notice.dataset.uploadError = '';
+        notice.setAttribute('role', 'alert');
+        notice.textContent = error;
+        input.after(notice);
+    }
+});
