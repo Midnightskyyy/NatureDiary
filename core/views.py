@@ -40,9 +40,9 @@ def home(request):
     total_species = Species.objects.count()
     total_users = User.objects.count()
     total_observations = Observation.objects.count()
-    recent_species = Species.objects.order_by('-created_at')[:10]
-    most_observed = Species.objects.order_by('-observation_count')[:10]
-    least_observed = Species.objects.order_by('observation_count')[:10]
+    recent_species = Species.objects.order_by('-created_at')[:9]
+    most_observed = Species.objects.order_by('-observation_count')[:9]
+    least_observed = Species.objects.order_by('observation_count')[:9]
     return render(request, 'core/home.html', {
         'total_species': total_species,
         'total_users': total_users,
@@ -536,25 +536,33 @@ def chat_view(request, user_id):
     friend = get_object_or_404(User, id=user_id)
     if friend == request.user:
         return redirect('chat_list')
-
+    
     list(User.objects.select_for_update().filter(pk__in=[request.user.pk, friend.pk]).order_by('pk'))
+    
     chat = Chat.objects.filter(participants=request.user).filter(participants=friend).first()
     if not chat:
         if not request.user.profile.friends.filter(user=friend).exists():
             return redirect('chat_list')
         chat = Chat.objects.create()
         chat.participants.add(request.user, friend)
-
+    
     if request.method == 'POST':
         text = request.POST.get('text', '').strip()
         if text:
             Message.objects.create(chat=chat, sender=request.user, text=text)
             return redirect('chat_view', user_id=user_id)
-
+    
     messages_list = list(chat.messages.order_by('sent_at', 'pk'))
+    
+    # Отмечаем входящие сообщения как прочитанные
     incoming = [m.pk for m in messages_list if not m.is_read and m.sender_id != request.user.pk]
-    chat.messages.filter(pk__in=incoming).update(is_read=True)
-
+    if incoming:
+        chat.messages.filter(pk__in=incoming).update(is_read=True)
+        # Обновляем локальные объекты для отображения статусов
+        for msg in messages_list:
+            if msg.pk in incoming:
+                msg.is_read = True
+    
     # Список всех чатов для левой панели
     chats_data = []
     for c in request.user.chats.all():
@@ -564,7 +572,7 @@ def chat_view(request, user_id):
         unread = c.unread_count(request.user)
         last_msg = c.last_message()
         chats_data.append({'chat': c, 'other': other, 'unread': unread, 'last_msg': last_msg})
-
+    
     return render(request, 'core/chat.html', {
         'friend': friend,
         'chat': chat,

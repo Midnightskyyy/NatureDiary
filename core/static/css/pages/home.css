@@ -10,6 +10,7 @@ Nature Diary — Home Page Styles
     overflow: hidden;
     margin-bottom: var(--nd-space-10);
     border-radius: var(--nd-radius-xl);
+    border: 1px solid var(--nd-border);
 }
 
 .nd-hero-content {
@@ -288,6 +289,10 @@ Nature Diary — Home Page Styles
 [data-theme="dark"] .nd-view-all { color: var(--nd-green-400); }
 [data-theme="dark"] .nd-view-all:hover { color: var(--nd-green-300); }
 
+[data-theme="dark"] .nd-hero {
+    background: linear-gradient(135deg, var(--nd-green-900) 0%, var(--nd-surface) 100%); 
+}
+
 [data-theme="dark"] .nd-how-it-works {
     background: linear-gradient(180deg, var(--nd-surface) 0%, var(--nd-green-900) 100%);
 }
@@ -354,7 +359,7 @@ Nature Diary — Home Page Styles
 .nd-how-step-icon {
     font-size: 3rem;
     line-height: 1;
-    margin-bottom: var(--nd-space-3);
+    margin-bottom: var(--nd-space-2);
     display: block;
 }
 
@@ -400,7 +405,7 @@ Nature Diary — Home Page Styles
     align-items: center;
     justify-content: center;
     font-size: var(--nd-text-2xl);
-    color: var(--nd-green-300);
+    color: var(--nd-green-500);
     font-weight: var(--nd-weight-bold);
     flex-shrink: 0;
     align-self: center;

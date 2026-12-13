@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Подборки — Природный дневник{% endblock %}
 
@@ -18,7 +18,7 @@
             {% if c.image %}
                 <img src="{{ c.image.url }}" alt="{{ c.name }}" loading="lazy">
             {% else %}
-                <div class="nd-image-fallback nd-image-fallback-lg">📁</div>
+                <div class="nd-image-fallback nd-image-fallback-lg">{% icon 'folder' %}</div>
             {% endif %}
         </div>
         <div class="nd-collection-body">
@@ -31,7 +31,7 @@
     </a>
     {% empty %}
     <div class="nd-empty-state nd-empty-state-full">
-        <span class="nd-empty-state-icon">📁</span>
+        <span class="nd-empty-state-icon">{% icon 'folder' 'nd-icon-2xl' %}</span>
         <h3 class="nd-empty-state-title">Подборок пока нет</h3>
         <p class="nd-empty-state-desc">Будьте первым, кто создаст подборку!</p>
     </div>

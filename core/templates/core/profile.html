@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Профиль — Природный дневник{% endblock %}
 
@@ -16,7 +16,7 @@
 
         <div class="nd-profile-info">
             <h1 class="nd-profile-name">{{ profile_user.username }}</h1>
-            <div class="nd-profile-points">🏆 {{ profile_user.profile.points|default:0 }} баллов</div>
+            <div class="nd-profile-points">{% icon 'trophy' %} {{ profile_user.profile.points|default:0 }} баллов</div>
             {% if is_own_profile %}
                 <div class="nd-profile-actions">
                     <a href="{% url 'edit_profile' %}" class="nd-btn nd-btn-primary">Редактировать профиль</a>
@@ -77,7 +77,7 @@
         </div>
         {% empty %}
         <div class="nd-empty-state nd-empty-state-full">
-            <span class="nd-empty-state-icon">🏆</span>
+            <span class="nd-empty-state-icon">{% icon 'trophy' 'nd-icon-2xl' %}</span>
             <h3 class="nd-empty-state-title">Достижения пока не настроены</h3>
             <p class="nd-empty-state-desc">Выполняйте задания, чтобы получать достижения!</p>
         </div>
@@ -109,21 +109,21 @@
                 {% elif obs.species.image %}
                     <img src="{{ obs.species.image.url }}" alt="{{ obs.species.name }}">
                 {% else %}
-                    <div class="nd-image-fallback">🌿</div>
+                    <div class="nd-image-fallback">{% icon 'leaf' %}</div>
                 {% endif %}
             </div>
             <div class="nd-observation-info">
                 <h3 class="nd-observation-species">{{ obs.species.name }}</h3>
                 <div class="nd-observation-meta">
-                    <span>📍 {{ obs.location|default:"—" }}</span>
-                    <span>📅 {{ obs.observed_at|date:"d M Y" }}</span>
+                    <span>{% icon 'map-pin' 'nd-icon-sm' %} {{ obs.location|default:"—" }}</span>
+                    <span>{% icon 'calendar' 'nd-icon-sm' %} {{ obs.observed_at|date:"d M Y" }}</span>
                 </div>
             </div>
         </a>
         {% endwith %}
     {% else %}
         <div class="nd-empty-state">
-            <span class="nd-empty-state-icon">📝</span>
+            <span class="nd-empty-state-icon">{% icon 'book-open' 'nd-icon-2xl' %}</span>
             <h3 class="nd-empty-state-title">Дневник пуст</h3>
             <p class="nd-empty-state-desc">Добавьте первое наблюдение, чтобы начать свой природный дневник!</p>
             <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
@@ -152,7 +152,7 @@
         </a>
         {% empty %}
         <div class="nd-empty-state nd-empty-state-full">
-            <span class="nd-empty-state-icon">👥</span>
+            <span class="nd-empty-state-icon">{% icon 'users' 'nd-icon-2xl' %}</span>
             <h3 class="nd-empty-state-title">Пока нет друзей</h3>
         </div>
         {% endfor %}

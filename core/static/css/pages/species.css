@@ -95,6 +95,11 @@ Nature Diary — Species Detail Page Styles
     line-height: 1;
 }
 
+.nd-species-hero-actions .nd-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
 /* ---------- Tabs ---------- */
 .nd-tabs {
     display: flex;

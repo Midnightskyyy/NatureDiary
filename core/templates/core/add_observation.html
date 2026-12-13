@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Добавить наблюдение — Природный дневник{% endblock %}
 
@@ -8,29 +8,48 @@
     <div class="nd-auth-container nd-auth-container--medium">
         <div class="nd-auth-card">
             <div class="nd-auth-header">
-                <div class="nd-auth-icon">📷</div>
+                <div class="nd-auth-icon">{% icon 'camera' 'nd-icon-2xl' %}</div>
                 <h1 class="nd-auth-title">Добавить наблюдение</h1>
                 <p class="nd-auth-subtitle">Зафиксируйте встречу с представителем флоры или фауны и получите 15 баллов!</p>
             </div>
 
-            <div class="nd-auth-header" style="margin-top: -16px;">
-                <a href="{% url 'create_species' %}" class="nd-btn nd-btn-text">
+            {% if user.is_authenticated %}
+                <a href="{% url 'create_species' %}" class="nd-btn nd-btn-text nd-mb-5">
                     + Создать новый вид
                 </a>
-            </div>
+            {% endif %}
 
-            <form method="post" class="nd-auth-form" enctype="multipart/form-data">
+            <form method="post" enctype="multipart/form-data" class="nd-auth-form">
                 {% csrf_token %}
 
                 {% for field in form %}
                     <div class="nd-auth-form-group">
                         <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                        {{ field }}
+                        
+                        {% if field.name == 'photo' %}
+                            <div class="nd-file-preview">
+                                <div class="nd-file-preview-input">
+                                    {{ field }}
+                                </div>
+                                <div class="nd-file-preview-container">
+                                    <button type="button" class="nd-file-preview-remove" aria-label="Удалить фото">×</button>
+                                    <img src="" alt="Превью" class="nd-file-preview-image">
+                                    <div class="nd-file-preview-info">
+                                        <span class="nd-file-preview-name"></span>
+                                        <span class="nd-file-preview-size"></span>
+                                    </div>
+                                </div>
+                                <div class="nd-file-preview-error"></div>
+                            </div>
+                        {% else %}
+                            {{ field }}
+                        {% endif %}
+                        
                         {% if field.help_text %}
-                            <div class="nd-auth-error" style="background: var(--nd-surface-alt); color: var(--nd-text-muted); border: none;">{{ field.help_text }}</div>
+                            <small class="nd-text-muted">{{ field.help_text }}</small>
                         {% endif %}
                         {% if field.errors %}
-                            <div class="nd-auth-error">{{ field.errors.0 }}</div>
+                            <div class="nd-field-error">{{ field.errors.0 }}</div>
                         {% endif %}
                     </div>
                 {% endfor %}
@@ -38,9 +57,7 @@
                 <button type="submit" class="nd-auth-btn">Сохранить наблюдение</button>
             </form>
 
-            <div class="nd-auth-footer">
-                <a href="{% url 'catalog' %}" class="nd-auth-footer-link">Отмена</a>
-            </div>
+            <a href="{% url 'catalog' %}" class="nd-auth-footer-link">Отмена</a>
         </div>
     </div>
 </div>

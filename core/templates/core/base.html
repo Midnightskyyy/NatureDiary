@@ -1,4 +1,4 @@
-{% load static %}
+{% load static %}{% load icon_tags %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -35,7 +35,7 @@
     <nav class="nd-navbar" aria-label="Основная навигация">
         <div class="nd-navbar-inner">
             <a href="{% url 'home' %}" class="nd-brand" aria-label="Природный дневник — на главную">
-                <span class="nd-brand-logo" aria-hidden="true">🌿</span>
+                <span class="nd-brand-logo" aria-hidden="true">{% icon 'leaf' 'nd-icon-brand' %}</span>
                 <span class="nd-brand-text">Природный дневник</span>
             </a>
 
@@ -56,8 +56,8 @@
 
             <div class="nd-nav-actions">
                 <button class="nd-theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему">
-                    <span class="theme-icon-light" aria-hidden="true">&#9790;</span>
-                    <span class="theme-icon-dark" style="display: none;" aria-hidden="true">&#9788;</span>
+                    <span class="theme-icon-light" aria-hidden="true">{% icon 'sun' %}</span>
+                    <span class="theme-icon-dark" style="display: none;" aria-hidden="true">{% icon 'moon' %}</span>
                 </button>
 
                 {% if user.is_authenticated %}
@@ -100,7 +100,7 @@
                 {% endif %}
             </div>
 
-            <button class="nd-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">☰</button>
+            <button class="nd-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">{% icon 'bars-3' %}</button>
         </div>
 
         <div class="nd-mobile-menu">
@@ -166,5 +166,6 @@
 
     <script src="{% static 'js/main.js' %}"></script>
     {% block extra_js %}{% endblock %}
-</body>
+<body>
+{% include 'core/icons_sprite.html' %}
 </html>

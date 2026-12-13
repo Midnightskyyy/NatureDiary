@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Результат — {{ quiz.title }}{% endblock %}
 
@@ -7,11 +7,11 @@
 <div class="nd-result">
     <div class="nd-result-icon">
         {% if percentage >= 80 %}
-            🏆
+            <svg class="nd-icon nd-icon--accent"><use href="#trophy"></use></svg>
         {% elif percentage >= 50 %}
-            👍
+            <svg class="nd-icon nd-icon--accent"><use href="#check"></use></svg>
         {% else %}
-            📚
+            <svg class="nd-icon nd-icon--muted"><use href="#book-open"></use></svg>
         {% endif %}
     </div>
     <h1 class="nd-result-title">Результат теста: {{ quiz.title }}</h1>
@@ -54,9 +54,9 @@
                 <div class="nd-review-number">Вопрос {{ forloop.counter }}</div>
                 <div class="nd-review-status">
                     {% if item.is_correct %}
-                        <span class="nd-review-badge nd-review-badge-success">✓ Верно</span>
+                        <span class="nd-review-badge nd-review-badge-success">{% icon 'check' 'nd-icon-sm' %} Верно</span>
                     {% else %}
-                        <span class="nd-review-badge nd-review-badge-error">✗ Неверно</span>
+                        <span class="nd-review-badge nd-review-badge-error">{% icon 'x-mark' 'nd-icon-sm' %} Неверно</span>
                     {% endif %}
                 </div>
             </div>

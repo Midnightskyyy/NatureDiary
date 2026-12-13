@@ -87,7 +87,7 @@ box-shadow: 0 0 0 3px rgb(21 128 61 / 0.2);
 .nd-auth-error {
 color: var(--nd-error-dark);
 font-size: var(--nd-text-sm);
-margin-top: var(--nd-space-2);
+margin-bottom: var(--nd-space-4);
 background: var(--nd-error-bg);
 padding: var(--nd-space-2) var(--nd-space-3);
 border-radius: var(--nd-radius-md);
@@ -284,8 +284,13 @@ FORMS — Password toggle, strength indicator, validation, loading
 }
 
 .nd-field-error::before {
-    content: "⚠";
-    font-size: 14px;
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    -webkit-mask: url("/static/icons/icons.svg#exclamation-triangle") center/contain no-repeat;
+            mask: url("/static/icons/icons.svg#exclamation-triangle") center/contain no-repeat;
 }
 
 .nd-field-success {
@@ -298,8 +303,13 @@ FORMS — Password toggle, strength indicator, validation, loading
 }
 
 .nd-field-success::before {
-    content: "✓";
-    font-weight: 700;
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    -webkit-mask: url("/static/icons/icons.svg#check") center/contain no-repeat;
+            mask: url("/static/icons/icons.svg#check") center/contain no-repeat;
 }
 
 /* ---------- Loading button ---------- */

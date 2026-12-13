@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Вход — Природный дневник{% endblock %}
 
@@ -8,7 +8,7 @@
     <div class="nd-auth-container">
         <div class="nd-auth-card">
             <div class="nd-auth-header">
-                <div class="nd-auth-icon">🌿</div>
+                <div class="nd-auth-icon">{% icon 'leaf' 'nd-icon-2xl' %}</div>
                 <h1 class="nd-auth-title">Вход на сайт</h1>
                 <p class="nd-auth-subtitle">Добро пожаловать в Природный дневник!</p>
             </div>

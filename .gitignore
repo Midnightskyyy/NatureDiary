@@ -5,6 +5,9 @@ venv/
 __pycache__/
 *.pyc
 
+# Мусор
+musor/
+
 # База данных SQLite
 *.sqlite3
 

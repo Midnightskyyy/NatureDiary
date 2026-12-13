@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Удалить наблюдение — Природный дневник{% endblock %}
 
@@ -9,7 +9,7 @@
         <div class="nd-auth-card">
             <div class="nd-auth-header">
                 <div class="nd-auth-icon" style="background: linear-gradient(135deg, var(--nd-error), var(--nd-error-dark));">
-                    ⚠
+                    {% icon 'exclamation-triangle' 'nd-icon-2xl' %}
                 </div>
                 <h1 class="nd-auth-title">Удалить наблюдение?</h1>
                 <p class="nd-auth-subtitle">Вы уверены, что хотите удалить наблюдение "{{ observation.species.name }}"? За это будут списаны баллы.</p>

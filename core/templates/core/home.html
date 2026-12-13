@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Главная — Природный дневник{% endblock %}
 
@@ -8,7 +8,7 @@
 <section class="nd-hero">
     <div class="nd-hero-content">
         <div>
-            <h1 class="nd-hero-title">Добро пожаловать в Природный дневник! 🌿</h1>
+            <h1 class="nd-hero-title">Добро пожаловать в Природный дневник! {% icon 'leaf' 'nd-icon-xl' %}</h1>
             <p class="nd-hero-subtitle">
                 Изучай флору и фауну, делись наблюдениями, проходи тесты и получай достижения.
                 Стань частью сообщества натуралистов!
@@ -47,7 +47,7 @@
 
     <div class="nd-how-steps">
         <a href="{% url 'catalog' %}" class="nd-how-step">
-            <div class="nd-how-step-icon">🔍</div>
+            <div class="nd-how-step-icon">{% icon 'magnifying-glass' 'nd-icon-2xl' %}</div>
             <div class="nd-how-step-number">1</div>
             <h3 class="nd-how-step-title">Найди вид</h3>
             <p class="nd-how-step-desc">
@@ -59,7 +59,7 @@
         <div class="nd-how-connector" aria-hidden="true">→</div>
 
         <a href="{% url 'add_observation' %}" class="nd-how-step">
-            <div class="nd-how-step-icon">📸</div>
+            <div class="nd-how-step-icon">{% icon 'camera' 'nd-icon-2xl' %}</div>
             <div class="nd-how-step-number">2</div>
             <h3 class="nd-how-step-title">Добавь наблюдение</h3>
             <p class="nd-how-step-desc">
@@ -71,7 +71,7 @@
         <div class="nd-how-connector" aria-hidden="true">→</div>
 
         <a href="{% url 'achievements' %}" class="nd-how-step">
-            <div class="nd-how-step-icon">🏆</div>
+            <div class="nd-how-step-icon">{% icon 'trophy' 'nd-icon-2xl' %}</div>
             <div class="nd-how-step-number">3</div>
             <h3 class="nd-how-step-title">Получи достижение</h3>
             <p class="nd-how-step-desc">
@@ -83,7 +83,7 @@
         <div class="nd-how-connector" aria-hidden="true">→</div>
 
         <a href="{% url 'chat_list' %}" class="nd-how-step">
-            <div class="nd-how-step-icon">👥</div>
+            <div class="nd-how-step-icon">{% icon 'users' 'nd-icon-2xl' %}</div>
             <div class="nd-how-step-number">4</div>
             <h3 class="nd-how-step-title">Делись с друзьями</h3>
             <p class="nd-how-step-desc">
@@ -95,7 +95,7 @@
 
     <div class="nd-how-cta">
         <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary nd-btn-lg">
-            🌱 Сделать первое наблюдение
+            {% icon 'sparkles' %} Сделать первое наблюдение
         </a>
     </div>
 </section>
@@ -117,7 +117,7 @@
                 {% if species.image %}
                     <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
                 {% else %}
-                    <div class="nd-image-fallback">🌿</div>
+                    <div class="nd-image-fallback">{% icon 'leaf' 'nd-icon-3xl' %}</div>
                 {% endif %}
             </div>
             <div class="nd-species-body">
@@ -132,7 +132,7 @@
         </a>
         {% empty %}
         <div class="nd-empty-state nd-empty-state-full">
-            <span class="nd-empty-state-icon">🌱</span>
+            <span class="nd-empty-state-icon">{% icon 'sparkles' 'nd-icon-2xl' %}🌱</span>
             <h3 class="nd-empty-state-title">Пока пусто</h3>
             <p class="nd-empty-state-desc">Будьте первым, кто добавит наблюдение!</p>
             <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
@@ -158,7 +158,7 @@
                 {% if species.image %}
                     <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
                 {% else %}
-                    <div class="nd-image-fallback">🌿</div>
+                    <div class="nd-image-fallback">{% icon 'leaf' 'nd-icon-3xl' %}</div>
                 {% endif %}
             </div>
             <div class="nd-species-body">
@@ -172,8 +172,7 @@
             </div>
         </a>
         {% empty %}
-        <div class="nd-empty-state nd-empty-state-full">
-            <span class="nd-empty-state-icon">🌱</span>
+        <div class="nd-empty-state nd-empty-state-full">{% icon 'sparkles' 'nd-icon-2xl' %}
             <h3 class="nd-empty-state-title">Пока нет наблюдений</h3>
             <p class="nd-empty-state-desc">Станьте первым наблюдателем в сообществе.</p>
             <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
@@ -197,7 +196,7 @@
                 {% if species.image %}
                     <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
                 {% else %}
-                    <div class="nd-image-fallback">🌿</div>
+                    <div class="nd-image-fallback">{% icon 'leaf' 'nd-icon-3xl' %}</div>
                 {% endif %}
             </div>
             <div class="nd-species-body">
@@ -212,7 +211,7 @@
         </a>
         {% empty %}
         <div class="nd-empty-state nd-empty-state-full">
-            <span class="nd-empty-state-icon">🌱</span>
+            <span class="nd-empty-state-icon">{% icon 'sparkles' 'nd-icon-2xl' %}</span>
             <h3 class="nd-empty-state-title">Пока нет наблюдений</h3>
             <p class="nd-empty-state-desc">Станьте первым наблюдателем в сообществе.</p>
             <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>

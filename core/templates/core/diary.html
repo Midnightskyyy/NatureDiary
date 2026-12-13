@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Мой дневник — Природный дневник{% endblock %}
 
@@ -31,16 +31,16 @@
             {% elif obs.species.image %}
                 <img src="{{ obs.species.image.url }}" alt="{{ obs.species.name }}" loading="lazy">
             {% else %}
-                <div class="nd-image-fallback">🌿</div>
+                <div class="nd-image-fallback">{% icon 'leaf' %}</div>
             {% endif %}
         </div>
         <div class="nd-observation-info">
             <h3 class="nd-observation-species">{{ obs.species.name }}</h3>
             <div class="nd-observation-meta">
-                <span>📂 {{ obs.species.classification.as_string|default:"—" }}</span>
-                <span>⭐ Редкость: {{ obs.species.rarity }}/10</span>
-                <span>📍 {{ obs.location|default:"Не указано" }}</span>
-                <span>📅 {{ obs.observed_at|date:"d M Y" }}</span>
+                <span>{% icon 'folder' 'nd-icon-sm' %} {{ obs.species.classification.as_string|default:"—" }}</span>
+                <span>{% icon 'star' 'nd-icon-sm' %} Редкость: {{ obs.species.rarity }}/10</span>
+                <span>{% icon 'map-pin' 'nd-icon-sm' %} {{ obs.location|default:"Не указано" }}</span>
+                <span>{% icon 'calendar' 'nd-icon-sm' %} {{ obs.observed_at|date:"d M Y" }}</span>
             </div>
             {% if obs.notes %}
                 <p class="nd-observation-notes">{{ obs.notes|linebreaksbr }}</p>
@@ -53,7 +53,7 @@
     </article>
     {% empty %}
     <div class="nd-empty-state nd-empty-state-full">
-        <span class="nd-empty-state-icon">📝</span>
+        <span class="nd-empty-state-icon">{% icon 'book-open' 'nd-icon-2xl' %}</span>
         <h3 class="nd-empty-state-title">Дневник пуст</h3>
         <p class="nd-empty-state-desc">Добавьте первое наблюдение, чтобы начать свой природный дневник!</p>
         <a href="{% url 'add_observation' %}" class="nd-btn nd-btn-primary">Добавить наблюдение</a>
