@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 {% load navigation %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Каталог — Природный дневник{% endblock %}
 
@@ -72,7 +72,7 @@
             {% if species.image %}
                 <img src="{{ species.image.url }}" alt="{{ species.name }}" loading="lazy">
             {% else %}
-                <div class="nd-image-fallback">🌿</div>
+                <div class="nd-image-fallback">{% icon 'leaf' 'nd-icon-3xl' %}</div>
             {% endif %}
         </div>
         <div class="nd-species-card-body">
@@ -88,7 +88,7 @@
     </a>
     {% empty %}
     <div class="nd-empty-state nd-empty-state-full">
-        <span class="nd-empty-state-icon">🔍</span>
+        <span class="nd-empty-state-icon">{% icon 'magnifying-glass' 'nd-icon-2xl' %}</span>
         <h3 class="nd-empty-state-title">Ничего не найдено</h3>
         <p class="nd-empty-state-desc">Попробуйте изменить фильтры или поисковый запрос</p>
         <a href="{% reset_filters %}" class="nd-btn nd-btn-primary">Сбросить фильтры</a>

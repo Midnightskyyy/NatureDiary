@@ -41,9 +41,9 @@ def home(request):
     total_species = Species.objects.count()
     total_users = User.objects.count()
     total_observations = Observation.objects.count()
-    recent_species = Species.objects.order_by('-created_at')[:10]
-    most_observed = Species.objects.order_by('-observation_count')[:10]
-    least_observed = Species.objects.order_by('observation_count')[:10]
+    recent_species = Species.objects.order_by('-created_at')[:9]
+    most_observed = Species.objects.order_by('-observation_count')[:9]
+    least_observed = Species.objects.order_by('observation_count')[:9]
     return render(request, 'core/home.html', {
         'total_species': total_species,
         'total_users': total_users,
@@ -560,8 +560,12 @@ def chat_view(request, user_id):
             return redirect(link(request, request.path, parents(request)))
 
     messages_list = list(chat.messages.order_by('sent_at', 'pk'))
-    incoming = [m.pk for m in messages_list if not m.is_read and m.sender_id != request.user.pk]
-    chat.messages.filter(pk__in=incoming).update(is_read=True)
+    incoming = {m.pk for m in messages_list if not m.is_read and m.sender_id != request.user.pk}
+    if incoming:
+        chat.messages.filter(pk__in=incoming).update(is_read=True)
+        for msg in messages_list:
+            if msg.pk in incoming:
+                msg.is_read = True
 
     # Список всех чатов для левой панели
     chats_data = []

@@ -408,29 +408,295 @@ document.querySelectorAll('.nd-filter-panel:not([data-catalog]) select[name]').f
 window.addEventListener('pageshow', event => {
     if (event.persisted && document.querySelector('.nd-profile-btn')) location.reload();
 });
-})();
 
-// Show upload errors immediately, including in nested replies.
-document.addEventListener('change', event => {
-    const input = event.target;
-    if (!input.matches('input[type="file"][data-image-limit]')) return;
-    const file = input.files[0];
-    if (input.nextElementSibling?.hasAttribute('data-upload-error')) {
-        input.nextElementSibling.remove();
+function initPasswordStrength() {
+    const passwordInput = document.getElementById('id_password1');
+    const strengthContainer = document.querySelector('.nd-password-strength');
+    const strengthText = strengthContainer?.querySelector('.nd-password-strength-text');
+    
+    if (!passwordInput || !strengthContainer) return;
+    
+    function calculateStrength(password) {
+        let score = 0;
+        const feedback = [];
+        
+        if (!password) {
+            return { score: 0, text: '' };
+        }
+        
+        // Длина пароля
+        if (password.length >= 6) {
+            score++;
+            feedback.push('✓ Хорошая длина');
+        } else {
+            feedback.push('✗ Минимум 6 символов');
+        }
+        
+        // Наличие цифр
+        if (/\d/.test(password)) {
+            score++;
+            feedback.push('✓ Есть цифры');
+        } else {
+            feedback.push('✗ Добавьте цифры');
+        }
+        
+        // Буквы разного регистра
+        if (/[a-z]/.test(password) && /[A-Z]/.test(password)) {
+            score++;
+            feedback.push('✓ Верхний и нижний регистр');
+        } else {
+            feedback.push('✗ Используйте разные регистры');
+        }
+        
+        // Спецсимволы
+        if (/[^a-zA-Z0-9]/.test(password)) {
+            score++;
+            feedback.push('✓ Спецсимволы');
+        } else {
+            feedback.push('✗ Добавьте спецсимволы');
+        }
+        
+        // Текст подсказки
+        let text = '';
+        if (score === 0) text = 'Очень слабый';
+        else if (score === 1) text = 'Слабый';
+        else if (score === 2) text = 'Средний';
+        else if (score === 3) text = 'Хороший';
+        else if (score === 4) text = 'Отличный';
+        
+        return { score, text, feedback };
     }
-    if (!file) return;
-    const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
-    let error = '';
-    if (!input.accept.split(',').includes(extension)) error = 'Выберите изображение JPEG, PNG, WebP, HEIC или HEIF.';
-    else if (!file.size) error = 'Выбран пустой файл.';
-    else if (file.size > Number(input.dataset.imageLimit)) error = 'Размер изображения превышает 20 МБ.';
-    if (error) {
-        input.value = '';
-        const notice = document.createElement('span');
-        notice.className = 'nd-auth-error';
-        notice.dataset.uploadError = '';
-        notice.setAttribute('role', 'alert');
-        notice.textContent = error;
-        input.after(notice);
+    
+    function updateStrength() {
+        const password = passwordInput.value;
+        const { score, text } = calculateStrength(password);
+        
+        strengthContainer.setAttribute('data-strength', score);
+        if (strengthText) {
+            strengthText.textContent = text;
+        }
     }
+    
+    passwordInput.addEventListener('input', updateStrength);
+    
+    // Инициализация при загрузке (если поле уже заполнено)
+    updateStrength();
+}
+
+// ============================================================
+// 13. ПЕРЕКЛЮЧАТЕЛЬ ВИДИМОСТИ ПАРОЛЯ
+// ============================================================
+function initPasswordToggle() {
+    const toggleButtons = document.querySelectorAll('.nd-password-toggle');
+    
+    toggleButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const wrap = btn.closest('.nd-password-wrap');
+            const input = wrap?.querySelector('input');
+            if (!input) return;
+            
+            const icon = btn.querySelector('use');
+            const isPassword = input.type === 'password';
+            
+            input.type = isPassword ? 'text' : 'password';
+            btn.setAttribute('aria-label', isPassword ? 'Скрыть пароль' : 'Показать пароль');
+            if (icon) icon.setAttribute('href', isPassword ? '#eye' : '#eye-slash');
+        });
+    });
+}
+
+// Запуск после загрузки DOM
+document.addEventListener('DOMContentLoaded', () => {
+    initPasswordStrength();
+    initPasswordToggle();
 });
+
+// ============================================================
+// 14. ПРЕВЬЮ ЗАГРУЖАЕМЫХ ИЗОБРАЖЕНИЙ
+// ============================================================
+function initFilePreviews() {
+    const previewContainers = document.querySelectorAll('.nd-file-preview');
+    
+    previewContainers.forEach(container => {
+        const input = container.querySelector('input[type="file"]');
+        const previewBox = container.querySelector('.nd-file-preview-container');
+        const previewImage = container.querySelector('.nd-file-preview-image');
+        const previewName = container.querySelector('.nd-file-preview-name');
+        const previewSize = container.querySelector('.nd-file-preview-size');
+        const removeBtn = container.querySelector('.nd-file-preview-remove');
+        const errorBox = container.querySelector('.nd-file-preview-error');
+        
+        if (!input || !previewBox) return;
+        
+        // Максимальный размер файла (10 МБ)
+        let objectURL;
+        errorBox.setAttribute('role', 'alert');
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Б';
+            const k = 1024;
+            const sizes = ['Б', 'КБ', 'МБ', 'ГБ'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+        
+        function resetPreview() {
+            if (objectURL) URL.revokeObjectURL(objectURL);
+            objectURL = null;
+            previewImage.removeAttribute('src');
+            previewBox.classList.remove('has-image');
+            errorBox.classList.remove('show');
+            errorBox.textContent = '';
+        }
+
+        function hidePreview() {
+            resetPreview();
+            input.value = '';
+            input.focus();
+        }
+
+        input.addEventListener('change', () => {
+            resetPreview();
+            const file = input.files[0];
+            if (!file) return;
+            const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+            let error = '';
+            if (!input.accept.split(',').includes(ext)) error = 'Выберите JPEG, PNG, WebP, HEIC или HEIF.';
+            else if (!file.size) error = 'Выбран пустой файл.';
+            else if (file.size > Number(input.dataset.imageLimit)) error = 'Размер изображения превышает 20 МБ.';
+            if (error) {
+                input.value = '';
+                errorBox.textContent = error;
+                errorBox.classList.add('show');
+                return;
+            }
+            previewName.textContent = file.name;
+            previewSize.textContent = formatFileSize(file.size);
+            previewBox.classList.add('has-image');
+            previewImage.hidden = false;
+            objectURL = URL.createObjectURL(file);
+            previewImage.onerror = () => {
+                if (!objectURL) return;
+                previewImage.hidden = true;
+                previewSize.textContent += ' · Предпросмотр недоступен в этом браузере';
+            };
+            previewImage.src = objectURL;
+        });
+
+        if (removeBtn) {
+            removeBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                hidePreview();
+            });
+        }
+    });
+}
+
+// Запуск после загрузки DOM
+document.addEventListener('DOMContentLoaded', () => {
+    initFilePreviews();
+});
+
+// ============================================================
+// 15. КНОПКА "ВНИЗ" В ЧАТЕ
+// ============================================================
+function initChatScrollDown() {
+    const chatMessages = document.getElementById('chat-messages');
+    const scrollDownBtn = document.getElementById('chat-scroll-down');
+    const unreadBadge = document.getElementById('chat-unread-badge');
+    
+    if (!chatMessages || !scrollDownBtn) return;
+    
+    const SCROLL_THRESHOLD = 150; // Расстояние от низа, при котором кнопка скрывается
+    let unreadCount = 0;
+    
+    // Проверяем, находится ли пользователь внизу чата
+    function isAtBottom() {
+        const threshold = SCROLL_THRESHOLD;
+        return chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < threshold;
+    }
+    
+    // Обновление видимости кнопки
+    function updateButtonVisibility() {
+        if (isAtBottom()) {
+            scrollDownBtn.setAttribute('hidden', '');
+            unreadCount = 0;
+            if (unreadBadge) {
+                unreadBadge.setAttribute('hidden', '');
+                unreadBadge.textContent = '0';
+            }
+        } else {
+            scrollDownBtn.removeAttribute('hidden');
+        }
+    }
+    
+    // Плавная прокрутка вниз
+    function scrollToBottom(smooth = true) {
+        chatMessages.scrollTo({
+            top: chatMessages.scrollHeight,
+            behavior: smooth ? 'smooth' : 'auto'
+        });
+    }
+    
+    // Обработчик скролла
+    let scrollTimeout;
+    chatMessages.addEventListener('scroll', () => {
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+            updateButtonVisibility();
+        }, 50);
+    });
+    
+    // Обработчик клика по кнопке
+    scrollDownBtn.addEventListener('click', () => {
+        scrollToBottom(true);
+        // Сбрасываем счётчик непрочитанных
+        unreadCount = 0;
+        if (unreadBadge) {
+            unreadBadge.setAttribute('hidden', '');
+        }
+    });
+    
+    // Наблюдатель за новыми сообщениями (MutationObserver)
+    const observer = new MutationObserver((mutations) => {
+        let hasNewMessages = false;
+        
+        for (const mutation of mutations) {
+            if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+                hasNewMessages = true;
+                break;
+            }
+        }
+        
+        if (hasNewMessages) {
+            if (isAtBottom()) {
+                // Если пользователь внизу — автопрокрутка
+                scrollToBottom(false);
+            } else {
+                // Если пользователь не внизу — увеличиваем счётчик
+                unreadCount++;
+                if (unreadBadge) {
+                    unreadBadge.removeAttribute('hidden');
+                    unreadBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+                }
+            }
+        }
+    });
+    
+    observer.observe(chatMessages, {
+        childList: true,
+        subtree: false
+    });
+    
+    // Инициализация: если чат не внизу, показываем кнопку
+    setTimeout(() => {
+        updateButtonVisibility();
+    }, 100);
+}
+
+// Запуск после загрузки DOM
+document.addEventListener('DOMContentLoaded', () => {
+    initChatScrollDown();
+});
+
+})();

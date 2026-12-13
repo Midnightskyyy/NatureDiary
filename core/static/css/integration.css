@@ -144,9 +144,4 @@
     .nd-nav-actions > a.nd-btn-primary { display: none; }
 }
 .nd-profile-info .nd-profile-name { display: block; max-width: none; white-space: normal; overflow-wrap: anywhere; }
-
-.nd-breadcrumb { flex-wrap: wrap; overflow-wrap: anywhere; }
-.nd-breadcrumb > * { min-width: 0; }
-.nd-chat-message-time { display: block; font-variant-numeric: tabular-nums; }
-.nd-file-note { display: block; color: var(--nd-text-muted); font-size: var(--nd-text-sm); line-height: 1.4; }
-.nd-discussion-form input[type="file"] { max-width: 100%; min-width: 0; }
+.nd-file-preview-image[hidden], .nd-chat-scroll-down-badge[hidden] { display: none; }

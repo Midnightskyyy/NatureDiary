@@ -1,22 +1,28 @@
 {% extends 'core/base.html' %}
 {% load navigation %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Чат с {{ friend.username }} — Природный дневник{% endblock %}
 
 {% block content %}
 {% breadcrumbs %}
 <div class="nd-chat-layout">
+    <!-- Левая панель: список чатов -->
     <aside class="nd-chat-sidebar">
         <div class="nd-chat-list">
             {% for item in chats_data %}
-                <a href="{% follow 'chat_view' item.other.id %}" class="nd-chat-item {% if item.other.id == friend.id %}active{% endif %}">
+                <a href="{% follow 'chat_view' item.other.id %}" 
+                   class="nd-chat-item {% if item.other.id == friend.id %}active{% endif %}">
                     {% if item.other.profile.avatar %}
-                        <img src="{{ item.other.profile.avatar.url }}" alt="{{ item.other.username }}" class="nd-chat-avatar">
+                        <img src="{{ item.other.profile.avatar.url }}" 
+                             alt="{{ item.other.username }}" 
+                             class="nd-chat-avatar">
                     {% else %}
-                        <img src="https://ui-avatars.com/api/?name={{ item.other.username }}&background=6c757d&color=fff&size=40" alt="" class="nd-chat-avatar">
+                        <img src="https://ui-avatars.com/api/?name={{ item.other.username }}&background=6c757d&color=fff&size=40" 
+                             alt="{{ item.other.username }}" 
+                             class="nd-chat-avatar">
                     {% endif %}
-
+                    
                     <div class="nd-chat-info">
                         <strong>{{ item.other.username }}</strong>
                         {% if item.last_msg %}
@@ -30,48 +36,94 @@
                     {% endif %}
                 </a>
             {% empty %}
-                <div class="nd-empty-state" style="padding: var(--nd-space-4);">
-                    <p class="nd-text-muted nd-text-sm">Нет чатов</p>
+                <div class="nd-empty-state">
+                    <span class="nd-empty-state-icon">{% icon 'chat-bubble-left-ellipsis' 'nd-icon-2xl' %}</span>
+                    <p class="nd-empty-state-title">Нет чатов</p>
                 </div>
             {% endfor %}
         </div>
     </aside>
 
-    <div class="nd-chat-window">
-        <div class="nd-chat-header">
+    <!-- Правая часть: окно чата -->
+    <section class="nd-chat-window">
+        <!-- Шапка чата -->
+        <header class="nd-chat-header">
             <a href="{% follow 'user_profile' friend.username %}" class="nd-chat-header-user">
                 {% if friend.profile.avatar %}
-                    <img src="{{ friend.profile.avatar.url }}" alt="" class="nd-chat-avatar nd-chat-header-avatar">
+                    <img src="{{ friend.profile.avatar.url }}" 
+                         alt="{{ friend.username }}" 
+                         class="nd-chat-avatar nd-chat-header-avatar">
                 {% else %}
-                    <img src="https://ui-avatars.com/api/?name={{ friend.username }}&background=6c757d&color=fff&size=40" alt="" class="nd-chat-avatar nd-chat-header-avatar">
+                    <img src="https://ui-avatars.com/api/?name={{ friend.username }}&background=6c757d&color=fff&size=40" 
+                         alt="{{ friend.username }}" 
+                         class="nd-chat-avatar nd-chat-header-avatar">
                 {% endif %}
                 <h2 class="nd-chat-header-name">{{ friend.username }}</h2>
             </a>
-        </div>
+        </header>
 
+        <!-- Сообщения -->
         <div class="nd-chat-messages" id="chat-messages">
             {% for msg in messages_list %}
-                <div class="nd-chat-message {% if msg.sender == request.user %}own{% endif %}">
-                    {% include "core/message_time.html" with sent=msg.sent_at %}
-                    <div class="nd-chat-bubble">{{ msg.text }}</div>
+                <div class="nd-chat-message {% if msg.sender == user %}own{% endif %}">
+                    <div class="nd-chat-bubble">
+                        {{ msg.text }}
+                    </div>
+                    <div class="nd-chat-message-footer">
+                        {% include "core/message_time.html" with sent=msg.sent_at %}
+                        {% if msg.sender == user %}
+                            <span class="nd-chat-status {% if msg.is_read %}read{% else %}sent{% endif %}" 
+                                  aria-label="{% if msg.is_read %}Прочитано{% else %}Отправлено{% endif %}">
+                                {% if msg.is_read %}
+                                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 8l4 4L13 4"/>
+                                        <path d="M5 8l4 4L17 4"/>
+                                    </svg>
+                                {% else %}
+                                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 8l4 4L13 4"/>
+                                    </svg>
+                                {% endif %}
+                            </span>
+                        {% endif %}
+                    </div>
                 </div>
             {% empty %}
-                <div class="nd-empty-state" style="padding: var(--nd-space-8);">
-                    <p class="nd-text-muted">Начните общение первым!</p>
+                <div class="nd-empty-state">
+                    <span class="nd-empty-state-icon">💬</span>
+                    <p class="nd-empty-state-title">Начните общение первым!</p>
                 </div>
             {% endfor %}
         </div>
 
+        <!-- Кнопка "Вниз" -->
+        <button type="button" 
+                class="nd-chat-scroll-down" 
+                id="chat-scroll-down" 
+                aria-label="Прокрутить к новым сообщениям"
+                hidden>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6"/>
+            </svg>
+            <span class="nd-chat-scroll-down-badge" id="chat-unread-badge" hidden>0</span>
+        </button>
+
+        <!-- Форма отправки -->
         <form method="post" class="nd-chat-input">
             {% csrf_token %}
             <div class="nd-chat-input-row">
-                <input type="text" name="text" placeholder="Введите сообщение..." required>
-                <button type="submit" class="nd-btn nd-btn-primary">Отправить</button>
+                <input type="text" 
+                       name="text" 
+                       placeholder="Напишите сообщение..." 
+                       autocomplete="off" 
+                       required>
+                <button type="submit" class="nd-btn nd-btn-primary">
+                    Отправить
+                </button>
             </div>
         </form>
-    </div>
+    </section>
 </div>
 
 
 {% endblock %}
-

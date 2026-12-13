@@ -349,6 +349,266 @@ so no external rule can ever make text match the background. */
 .nd-image-fallback-sm { font-size: 1.5rem; }
 .nd-image-fallback-lg { font-size: 3rem; }
 
+/* ============================================================
+ICONS — SVG-спрайт иконки
+------------------------------------------------------------
+Стилизация (толщина, цвет, заливка) полностью управляется CSS.
+В SVG-символах НЕТ атрибутов stroke/stroke-width/fill,
+поэтому эти классы работают без !important.
+
+Базовый класс:      .nd-icon       (1em, stroke 1.5, currentColor)
+Размеры:            .nd-icon-sm/md/lg/xl/2xl/3xl
+Толщина:            .nd-icon--thin / --bold / --heavy
+Заливка:            .nd-icon--solid (fill + stroke) / --filled (только fill)
+Цвет:               через color родителя или утилиты (.nd-icon--accent и т.п.)
+Акцентные точки:    .nd-icon-dot — всегда залиты currentColor
+============================================================ */
+
+.nd-icon,
+.nd-icon-sm,
+.nd-icon-md,
+.nd-icon-lg,
+.nd-icon-xl,
+.nd-icon-2xl,
+.nd-icon-3xl,
+.nd-icon-brand {
+    display: inline-block;
+    vertical-align: -0.125em;
+    flex-shrink: 0;
+    /* базовые параметры обводки — работают на всех размерах */
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: inherit;
+}
+
+/* Базовый класс (1em — наследует размер шрифта) */
+.nd-icon {
+    width: 1em;
+    height: 1em;
+}
+
+/* Размеры (px) */
+.nd-icon-sm  { width: 16px; height: 16px; }
+.nd-icon-md  { width: 20px; height: 20px; }
+.nd-icon-lg  { width: 24px; height: 24px; }
+.nd-icon-xl  { width: 32px; height: 32px; }
+.nd-icon-2xl { width: 48px; height: 48px; }
+.nd-icon-3xl { width: 64px; height: 64px; }
+
+/* ---------- Толщина линий ---------- */
+.nd-icon--thin  { stroke-width: 1;   }
+.nd-icon--bold  { stroke-width: 2;   }
+.nd-icon--heavy { stroke-width: 2.5; }
+/* для мелких размеров чуть толще, чтобы линии не «слипались» */
+.nd-icon-sm.nd-icon--thin { stroke-width: 1.25; }
+.nd-icon-sm.nd-icon--bold { stroke-width: 2.25; }
+
+/* ---------- Заливка ---------- */
+/* solid: залитая фигура с обводкой того же цвета */
+.nd-icon--solid {
+    fill: currentColor;
+    stroke: currentColor;
+}
+/* filled: только заливка, без обводки */
+.nd-icon--filled {
+    fill: currentColor;
+    stroke: none;
+}
+
+/* ---------- Акцентные залитые точки ----------
+   Используется в camera (точка) и trophy (звезда).
+   Всегда залиты текущим цветом, независимо от режима иконки. */
+.nd-icon .nd-icon-dot,
+.nd-icon-sm .nd-icon-dot,
+.nd-icon-md .nd-icon-dot,
+.nd-icon-lg .nd-icon-dot,
+.nd-icon-xl .nd-icon-dot,
+.nd-icon-2xl .nd-icon-dot,
+.nd-icon-3xl .nd-icon-dot,
+.nd-icon-brand .nd-icon-dot {
+    fill: currentColor;
+    stroke: none;
+}
+
+/* ---------- Цветовые утилиты (опционально) ---------- */
+.nd-icon--accent { color: var(--nd-green-btn); }
+.nd-icon--muted  { color: var(--nd-text-muted); }
+.nd-icon--subtle { color: var(--nd-text-subtle); }
+.nd-icon--inverse{ color: var(--nd-text-inverse); }
+
+/* ---------- Логотип ---------- */
+.nd-icon-brand {
+    width: 20px;
+    height: 20px;
+    stroke: #ffffff;
+}
+
+/* ============================================================
+FILE PREVIEW — превью загружаемых изображений
+============================================================ */
+.nd-file-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nd-space-3);
+}
+
+.nd-file-preview-input {
+    position: relative;
+}
+
+.nd-file-preview-input input[type="file"] {
+    width: 100%;
+    padding: var(--nd-space-3) var(--nd-space-4);
+    font-size: var(--nd-text-sm);
+    border: 2px dashed var(--nd-border-strong);
+    border-radius: var(--nd-radius-md);
+    background: var(--nd-surface-alt);
+    color: var(--nd-text);
+    cursor: pointer;
+    transition: border-color var(--nd-transition-fast), background var(--nd-transition-fast);
+}
+
+.nd-file-preview-input input[type="file"]:hover {
+    border-color: var(--nd-green-btn);
+    background: var(--nd-hover-bg);
+}
+
+.nd-file-preview-input input[type="file"]::file-selector-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nd-space-2);
+    padding: var(--nd-space-2) var(--nd-space-4);
+    margin-right: var(--nd-space-3);
+    background: var(--nd-green-btn);
+    color: var(--nd-text-inverse);
+    border: none;
+    border-radius: var(--nd-radius-sm);
+    font-size: var(--nd-text-sm);
+    font-weight: var(--nd-weight-medium);
+    cursor: pointer;
+    transition: background var(--nd-transition-fast);
+}
+
+.nd-file-preview-input input[type="file"]::file-selector-button:hover {
+    background: var(--nd-green-btn-hover);
+}
+
+.nd-file-preview-container {
+    position: relative;
+    display: none;
+    border-radius: var(--nd-radius-lg);
+    overflow: hidden;
+    background: var(--nd-surface-alt);
+    border: 1px solid var(--nd-border);
+    max-width: 400px;
+    animation: nd-scale-in var(--nd-transition-bounce) both;
+}
+
+.nd-file-preview-container.has-image {
+    display: block;
+}
+
+.nd-file-preview-image {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    display: block;
+}
+
+.nd-file-preview-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--nd-space-2) var(--nd-space-3);
+    background: var(--nd-surface);
+    border-top: 1px solid var(--nd-border);
+    font-size: var(--nd-text-xs);
+    color: var(--nd-text-muted);
+}
+
+.nd-file-preview-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-right: var(--nd-space-2);
+}
+
+.nd-file-preview-size {
+    flex-shrink: 0;
+    color: var(--nd-text-subtle);
+}
+
+.nd-file-preview-remove {
+    position: absolute;
+    top: var(--nd-space-2);
+    right: var(--nd-space-2);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.6);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--nd-radius-full);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    backdrop-filter: blur(4px);
+    transition: background var(--nd-transition-fast), transform var(--nd-transition-fast);
+    z-index: 2;
+}
+
+.nd-file-preview-remove:hover {
+    background: var(--nd-error);
+    transform: scale(1.1);
+}
+
+.nd-file-preview-error {
+    display: none;
+    padding: var(--nd-space-2) var(--nd-space-3);
+    background: var(--nd-error-bg);
+    color: var(--nd-error-dark);
+    border: 1px solid var(--nd-error-border);
+    border-radius: var(--nd-radius-md);
+    font-size: var(--nd-text-sm);
+    margin-top: var(--nd-space-2);
+}
+
+.nd-file-preview-error.show {
+    display: block;
+    animation: nd-shake 0.3s ease-in-out;
+}
+
+/* Dark theme */
+[data-theme="dark"] .nd-file-preview-input input[type="file"] {
+    background: var(--nd-surface-alt);
+    border-color: var(--nd-border-strong);
+}
+
+[data-theme="dark"] .nd-file-preview-remove {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+[data-theme="dark"] .nd-file-preview-error {
+    color: var(--nd-error);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .nd-file-preview-container {
+        max-width: 100%;
+    }
+    
+    .nd-file-preview-image {
+        max-height: 250px;
+    }
+}
+
 /* ---------- Points ---------- */
 .nd-points-positive {
     color: var(--nd-green-btn);

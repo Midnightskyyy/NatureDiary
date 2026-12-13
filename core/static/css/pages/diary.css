@@ -60,9 +60,22 @@ Nature Diary — Diary Page Styles
 .nd-observation-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--nd-space-4);
+    gap: var(--nd-space-2) var(--nd-space-4);
     font-size: var(--nd-text-sm);
     color: var(--nd-text-muted);
+}
+
+/* Классификация — всегда на отдельной строке */
+.nd-observation-meta > span:first-child {
+    width: 100%;
+    margin-bottom: 2px;
+}
+
+/* Иконки внутри мета — inline, чтобы текст не уезжал */
+.nd-observation-meta svg {
+    display: inline-block;
+    vertical-align: -0.125em;
+    flex-shrink: 0;
 }
 
 .nd-observation-notes {

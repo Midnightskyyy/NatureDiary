@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Регистрация — Природный дневник{% endblock %}
 
@@ -8,7 +8,9 @@
     <div class="nd-auth-container">
         <div class="nd-auth-card">
             <div class="nd-auth-header">
-                <div class="nd-auth-icon">👤</div>
+                <div class="nd-auth-icon">
+                    {% icon 'user' 'nd-icon-2xl' %}
+                </div>
                 <h1 class="nd-auth-title">Регистрация</h1>
                 <p class="nd-auth-subtitle">Создайте аккаунт и начните изучать природу!</p>
             </div>
@@ -20,7 +22,7 @@
                     <label for="id_username">Имя пользователя</label>
                     {{ form.username }}
                     {% if form.username.errors %}
-                        <div class="nd-auth-error">{{ form.username.errors.0 }}</div>
+                        <div class="nd-field-error">{{ form.username.errors.0 }}</div>
                     {% endif %}
                 </div>
 
@@ -28,29 +30,40 @@
                     <label for="id_email">Email</label>
                     {{ form.email }}
                     {% if form.email.errors %}
-                        <div class="nd-auth-error">{{ form.email.errors.0 }}</div>
+                        <div class="nd-field-error">{{ form.email.errors.0 }}</div>
                     {% endif %}
                 </div>
 
                 <div class="nd-auth-form-group">
                     <label for="id_password1">Пароль</label>
-                    {{ form.password1 }}
-                    <div class="nd-password-strength" data-strength="0" id="password-strength">
+                    <div class="nd-password-wrap">
+                        {{ form.password1 }}
+                        <button type="button" class="nd-password-toggle" aria-label="Показать пароль">
+                            <span class="theme-icon-light">{% icon 'eye-slash' %}</span>
+                        </button>
+                    </div>
+                    <!-- ИНДИКАТОР СИЛЫ ПАРОЛЯ -->
+                    <div class="nd-password-strength" data-strength="0">
                         <div class="nd-password-strength-bar">
                             <div class="nd-password-strength-fill"></div>
                         </div>
-                        <div class="nd-password-strength-text" id="password-strength-text"></div>
+                        <div class="nd-password-strength-text"></div>
                     </div>
                     {% if form.password1.errors %}
-                        <div class="nd-auth-error">{{ form.password1.errors.0 }}</div>
+                        <div class="nd-field-error">{{ form.password1.errors.0 }}</div>
                     {% endif %}
                 </div>
 
                 <div class="nd-auth-form-group">
                     <label for="id_password2">Подтверждение пароля</label>
-                    {{ form.password2 }}
+                    <div class="nd-password-wrap">
+                        {{ form.password2 }}
+                        <button type="button" class="nd-password-toggle" aria-label="Показать пароль">
+                            <span class="theme-icon-light">{% icon 'eye-slash' %}</span>
+                        </button>
+                    </div>
                     {% if form.password2.errors %}
-                        <div class="nd-auth-error">{{ form.password2.errors.0 }}</div>
+                        <div class="nd-field-error">{{ form.password2.errors.0 }}</div>
                     {% endif %}
                 </div>
 

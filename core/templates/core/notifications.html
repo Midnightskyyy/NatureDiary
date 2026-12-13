@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 {% load navigation %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Оповещения — Природный дневник{% endblock %}
 
@@ -31,7 +31,7 @@
             </div>
         {% empty %}
             <div class="nd-empty-state">
-                <span class="nd-empty-state-icon">📭</span>
+                <span class="nd-empty-state-icon">{% icon 'inbox' 'nd-icon-2xl' %}</span>
                 <h3 class="nd-empty-state-title">Нет новых запросов</h3>
                 <p class="nd-empty-state-desc">Здесь появятся входящие заявки в друзья.</p>
             </div>
@@ -60,7 +60,7 @@
             </div>
         {% empty %}
             <div class="nd-empty-state">
-                <span class="nd-empty-state-icon">💬</span>
+                <span class="nd-empty-state-icon">{% icon 'chat-bubble-left-ellipsis' 'nd-icon-2xl' %}</span>
                 <h3 class="nd-empty-state-title">Нет новых ответов</h3>
                 <p class="nd-empty-state-desc">Когда кто-то ответит на ваше сообщение, вы увидите это здесь.</p>
             </div>

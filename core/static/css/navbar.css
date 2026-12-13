@@ -561,7 +561,7 @@ Nature Diary — Navigation Bar
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 992px) {
+@media (max-width: 1160px) {
     .nd-navbar-inner > .nd-nav-links,
     .nd-navbar-inner > .nd-nav-search {
         display: none;
@@ -598,10 +598,14 @@ FINAL LOCK — имя пользователя в навбаре.
     transform: translateY(-3px);
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1160px) {
     .nd-navbar .nd-navbar-inner .nd-nav-actions .nd-dropdown .nd-profile-btn .nd-profile-name,
     .nd-navbar .nd-profile-btn .nd-profile-name,
     .nd-navbar .nd-profile-name {
         display: none;
     }
+}
+@media (max-width: 540px) {
+    .nd-navbar-inner .nd-brand-text { display: none; }
+    .nd-nav-actions > a.nd-btn-primary { display: none; }
 }

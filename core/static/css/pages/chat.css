@@ -234,3 +234,177 @@ Nature Diary — Chat Page Styles
     .nd-chat-message { max-width: 85%; }
     .nd-chat-layout { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+CHAT — Кнопка "Вниз" и статусы сообщений
+============================================================ */
+
+/* ---------- Контейнер сообщений (позиционирование для кнопки) ---------- */
+.nd-chat-window {
+    position: relative;
+}
+
+/* ---------- Футер сообщения (время + статус) ---------- */
+.nd-chat-message-footer {
+    display: flex;
+    align-items: center;
+    gap: var(--nd-space-2);
+    margin-top: var(--nd-space-1);
+}
+
+.nd-chat-message.own .nd-chat-message-footer {
+    justify-content: flex-end;
+}
+
+/* ---------- Статусы сообщений (галочки) ---------- */
+.nd-chat-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    transition: color var(--nd-transition-fast);
+}
+
+.nd-chat-status svg {
+    display: block;
+}
+
+/* Одна галочка — отправлено (серая) */
+.nd-chat-status.sent {
+    color: var(--nd-text-subtle);
+}
+
+/* Две галочки — прочитано (зелёная) */
+.nd-chat-status.read {
+    color: var(--nd-green-btn);
+}
+
+/* Анимация появления статуса */
+.nd-chat-status {
+    animation: nd-fade-in var(--nd-transition-fast) both;
+}
+
+/* ---------- Кнопка "Вниз" ---------- */
+.nd-chat-scroll-down {
+    position: absolute;
+    right: var(--nd-space-4);
+    bottom: calc(var(--nd-space-4) + 60px);
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-border);
+    border-radius: var(--nd-radius-full);
+    box-shadow: var(--nd-shadow-lg);
+    color: var(--nd-text);
+    cursor: pointer;
+    transition: background var(--nd-transition-fast), 
+                transform var(--nd-transition-fast), 
+                box-shadow var(--nd-transition-fast),
+                opacity var(--nd-transition-base),
+                visibility var(--nd-transition-base);
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(0.9);
+}
+
+.nd-chat-scroll-down:not([hidden]) {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.nd-chat-scroll-down:hover {
+    background: var(--nd-hover-bg);
+    border-color: var(--nd-green-400);
+    color: var(--nd-green-btn);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: var(--nd-shadow-xl);
+}
+
+.nd-chat-scroll-down:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.nd-chat-scroll-down:focus-visible {
+    outline: 2px solid var(--nd-green-500);
+    outline-offset: 2px;
+}
+
+.nd-chat-scroll-down svg {
+    display: block;
+    transition: transform var(--nd-transition-fast);
+}
+
+.nd-chat-scroll-down:hover svg {
+    transform: translateY(2px);
+}
+
+/* ---------- Бейдж непрочитанных на кнопке "Вниз" ---------- */
+.nd-chat-scroll-down-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    background: var(--nd-error);
+    color: #ffffff;
+    border-radius: var(--nd-radius-full);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px var(--nd-surface);
+    animation: nd-pulse 2s ease-in-out infinite;
+}
+
+/* ---------- Анимация появления новых сообщений ---------- */
+.nd-chat-message {
+    animation: nd-fade-in-up var(--nd-transition-base) both;
+}
+
+/* ---------- Dark theme ---------- */
+[data-theme="dark"] .nd-chat-scroll-down {
+    background: var(--nd-surface);
+    border-color: var(--nd-border-strong);
+}
+
+[data-theme="dark"] .nd-chat-scroll-down:hover {
+    background: var(--nd-hover-bg);
+    border-color: var(--nd-green-400);
+}
+
+[data-theme="dark"] .nd-chat-status.sent {
+    color: var(--nd-text-subtle);
+}
+
+[data-theme="dark"] .nd-chat-status.read {
+    color: var(--nd-green-400);
+}
+
+[data-theme="dark"] .nd-chat-scroll-down-badge {
+    box-shadow: 0 0 0 2px var(--nd-surface);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .nd-chat-scroll-down {
+        right: var(--nd-space-3);
+        bottom: calc(var(--nd-space-3) + 60px);
+        width: 40px;
+        height: 40px;
+    }
+    
+    .nd-chat-scroll-down-badge {
+        min-width: 18px;
+        height: 18px;
+        font-size: 10px;
+    }
+}

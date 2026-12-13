@@ -1,94 +1,145 @@
 {% extends 'core/base.html' %}
 {% load navigation %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}{{ species.name }} — Природный дневник{% endblock %}
 
 {% block content %}
 {% breadcrumbs %}
 
+
+<!-- Hero-секция -->
 <div class="nd-species-hero">
     <div class="nd-species-hero-image">
         {% if species.image %}
             <img src="{{ species.image.url }}" alt="{{ species.name }}">
         {% else %}
-            <div class="nd-image-fallback nd-image-fallback-lg">🌿</div>
+            <div class="nd-image-fallback">{% icon 'leaf' 'nd-icon-3xl' %}</div>
         {% endif %}
-        <div class="nd-species-hero-badge">Редкость {{ species.rarity }}/10</div>
+        <div class="nd-species-hero-badge">
+            Редкость {{ species.rarity }}/10
+        </div>
     </div>
 
     <div class="nd-species-hero-info">
         <h1 class="nd-species-hero-name">{{ species.name }}</h1>
+        
         <div class="nd-species-hero-meta">
-            <span class="nd-species-hero-meta-item">📂 {{ species.category.name }}</span>
-            <span class="nd-species-hero-meta-item">👁️ {{ species.observation_count }} наблюдений</span>
-            <span class="nd-species-hero-meta-item">📅 {{ species.created_at|date:"d M Y" }}</span>
+            <span class="nd-species-hero-meta-item">{% icon 'folder' 'nd-icon-sm' %} {{ species.category.name }}</span>
+            <span class="nd-species-hero-meta-item">{% icon 'eye' 'nd-icon-sm' %} {{ species.observation_count }} наблюдений</span>
+            <span class="nd-species-hero-meta-item">{% icon 'calendar' 'nd-icon-sm' %} {{ species.created_at|date:"d M Y" }}</span>
         </div>
-        {% include 'core/observed.html' %}
-        {% if observed %}<a class="nd-view-all" href="{% follow 'diary' %}">Моих наблюдений: {{ personal_count }} →</a>{% endif %}
+
+        <div class="nd-species-hero-meta">
+            {% include 'core/observed.html' %}
+            {% if observed %}
+                <a href="{% follow 'diary' %}" class="nd-species-hero-meta-item" style="text-decoration: none; color: var(--nd-green-btn);">
+                    Моих наблюдений: {{ personal_count }} →
+                </a>
+            {% endif %}
+        </div>
+
         <div class="nd-species-hero-actions">
-            <a href="{% follow 'add_observation' species=species.pk %}" class="nd-btn nd-btn-primary">Добавить в дневник</a>
+            <a href="{% follow 'add_observation' species=species.pk %}" class="nd-btn nd-btn-primary">
+                {% icon 'camera' %} Добавить в дневник
+            </a>
         </div>
     </div>
 </div>
 
+<!-- Табы -->
 <div class="nd-tabs" role="tablist">
-    <button class="nd-tab active" role="tab" aria-selected="true" data-tab="description">Описание</button>
-    <button class="nd-tab" role="tab" aria-selected="false" data-tab="classification">Классификация</button>
-    <button class="nd-tab" role="tab" aria-selected="false" data-tab="range">Ареал</button>
+    <button class="nd-tab active" data-tab="tab-description" role="tab" aria-selected="true">
+        Описание
+    </button>
+    <button class="nd-tab" data-tab="tab-classification" role="tab" aria-selected="false">
+        Классификация
+    </button>
+    <button class="nd-tab" data-tab="tab-range" role="tab" aria-selected="false">
+        Ареал
+    </button>
 </div>
 
-<div class="nd-tab-panel active" id="description" role="tabpanel">
+<!-- Контент табов -->
+<div id="tab-description" class="nd-tab-panel active" role="tabpanel">
     <div class="nd-info-section">
         <h2 class="nd-info-section-title">Описание</h2>
         <div class="nd-description">
             {{ species.full_description|default:species.short_description|linebreaks }}
-            <p class="nd-text-muted nd-text-sm nd-mt-4">Редкость по шкале дневника: 0–2 — обычная встреча, 3–4 — важны место или сезон, 5–6 — скрытный вид или узкий ареал, 7–10 — очень редкие виды.</p>
         </div>
+        {% if species.rarity %}
+            <p class="nd-text-muted nd-text-sm nd-mt-4">
+                {% icon 'light-bulb' %} Редкость по шкале дневника: 0–2 — обычная встреча, 3–4 — важны место или сезон, 
+                5–6 — скрытный вид или узкий ареал, 7–10 — очень редкие виды.
+            </p>
+        {% endif %}
     </div>
 </div>
 
-<div class="nd-tab-panel" id="classification" role="tabpanel">
+<div id="tab-classification" class="nd-tab-panel" role="tabpanel">
     <div class="nd-info-section">
         <h2 class="nd-info-section-title">Классификация</h2>
         <table class="nd-classification-table">
-            <tr><td>Царство</td><td>{{ species.classification.kingdom|default:"—" }}</td></tr>
-            <tr><td>Тип/Отдел</td><td>{{ species.classification.phylum|default:"—" }}</td></tr>
-            <tr><td>Класс</td><td>{{ species.classification.class_name|default:"—" }}</td></tr>
-            <tr><td>Отряд/Порядок</td><td>{{ species.classification.order|default:"—" }}</td></tr>
-            <tr><td>Семейство</td><td>{{ species.classification.family|default:"—" }}</td></tr>
-            <tr><td>Род</td><td>{{ species.classification.genus|default:"—" }}</td></tr>
-            <tr><td>Вид</td><td>{{ species.classification.species_name|default:"—" }}</td></tr>
+            <tbody>
+                <tr>
+                    <th>Царство</th>
+                    <td>{{ species.classification.kingdom|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Тип/Отдел</th>
+                    <td>{{ species.classification.phylum|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Класс</th>
+                    <td>{{ species.classification.class_name|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Отряд/Порядок</th>
+                    <td>{{ species.classification.order|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Семейство</th>
+                    <td>{{ species.classification.family|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Род</th>
+                    <td>{{ species.classification.genus|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Вид</th>
+                    <td>{{ species.classification.species_name|default:"—" }}</td>
+                </tr>
+            </tbody>
         </table>
     </div>
 </div>
 
-<div class="nd-tab-panel" id="range" role="tabpanel">
+<div id="tab-range" class="nd-tab-panel" role="tabpanel">
     <div class="nd-info-section">
         <h2 class="nd-info-section-title">Ареал обитания</h2>
-
-        <h3>Континенты</h3>
-        <div class="nd-range-list">
+        
+        <h3 class="nd-text-lg nd-font-semibold nd-mb-3">{% icon 'globe-americas' %} Континенты</h3>
+        <div class="nd-range-list nd-mb-5">
             {% for c in species.continents.all %}
-                <span class="nd-range-badge">🌍 {{ c.name }}</span>
+                <span class="nd-range-badge">{% icon 'globe-americas' 'nd-icon-sm' %} {{ c.name }}</span>
             {% empty %}
                 <span class="nd-text-muted">Данные не указаны</span>
             {% endfor %}
         </div>
 
-        <h3 class="nd-mt-4">Среды обитания</h3>
-        <div class="nd-range-list">
+        <h3 class="nd-text-lg nd-font-semibold nd-mb-3">{% icon 'tree' %} Среды обитания</h3>
+        <div class="nd-range-list nd-mb-5">
             {% for h in species.habitats.all %}
-                <span class="nd-range-badge">🌿 {{ h.name }}</span>
+                <span class="nd-range-badge">{% icon 'tree' 'nd-icon-sm' %} {{ h.name }}</span>
             {% empty %}
                 <span class="nd-text-muted">Данные не указаны</span>
             {% endfor %}
         </div>
 
-        <h3 class="nd-mt-4">Страны</h3>
+        <h3 class="nd-text-lg nd-font-semibold nd-mb-3">{% icon 'flag' %} Страны</h3>
         <div class="nd-range-list">
             {% for c in species.countries.all %}
-                <span class="nd-range-badge">🏳️ {{ c.name }}</span>
+                <span class="nd-range-badge">{% icon 'flag' 'nd-icon-sm' %} {{ c.name }}</span>
             {% empty %}
                 <span class="nd-text-muted">Данные не указаны</span>
             {% endfor %}
@@ -96,33 +147,73 @@
     </div>
 </div>
 
-<section class="nd-discussion">
+<!-- Обсуждение -->
+<div class="nd-discussion">
     <div class="nd-discussion-header">
-        <h2 class="nd-discussion-title">Обсуждение</h2>
+        <h2 class="nd-discussion-title">{% icon 'chat-bubble-left-ellipsis' %} Обсуждение</h2>
     </div>
-
+    
     {% if user.is_authenticated %}
         <form method="post" enctype="multipart/form-data" class="nd-discussion-form">
             {% csrf_token %}
-            {{ form.non_field_errors }}{{ form.text.errors }}{{ form.photo.errors }}
-            {{ form.text }}
-            {{ form.photo }}
-            <small class="nd-file-note" id="id_photo_helptext">{{ form.photo.help_text }}</small>
-            <button type="submit" class="nd-btn nd-btn-primary">Добавить сообщение</button>
+            
+            {% if form.non_field_errors %}
+                <div class="nd-field-error">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+            
+            <div class="nd-auth-form-group">
+                <label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>
+                {{ form.text }}
+                {% if form.text.errors %}
+                    <div class="nd-field-error">{{ form.text.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="nd-auth-form-group">
+                <label for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>
+                
+                <!-- ПРЕВЬЮ ИЗОБРАЖЕНИЯ -->
+                <div class="nd-file-preview">
+                    <div class="nd-file-preview-input">
+                        {{ form.photo }}
+                        <small class="nd-file-note" id="id_photo_helptext">{{ form.photo.help_text }}</small>
+                    </div>
+                    <div class="nd-file-preview-container">
+                        <button type="button" class="nd-file-preview-remove" aria-label="Удалить фото">×</button>
+                        <img alt="Предпросмотр" class="nd-file-preview-image">
+                        <div class="nd-file-preview-info">
+                            <span class="nd-file-preview-name"></span>
+                            <span class="nd-file-preview-size"></span>
+                        </div>
+                    </div>
+                    <div class="nd-file-preview-error"></div>
+                </div>
+                
+                {% if form.photo.errors %}
+                    <div class="nd-field-error">{{ form.photo.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="nd-btn nd-btn-primary">
+                {% icon 'paper-airplane' %} Добавить сообщение
+            </button>
         </form>
     {% else %}
-        <div class="nd-empty-state">
-            <p>Войдите, чтобы оставить сообщение.</p>
+        <div class="nd-auth-error">
+            {% icon 'lock-closed' %} <a href="{% url 'login' %}?next={{ request.path|urlencode }}">Войдите</a>, чтобы оставить сообщение.
         </div>
     {% endif %}
 
-    {% for post in discussion_posts %}
-        {% include "core/discussion_post.html" %}
-    {% empty %}
-        <div class="nd-empty-state">
-            <p>Пока нет сообщений.</p>
-        </div>
-    {% endfor %}
-</section>
+    <div class="nd-discussion-posts nd-stagger">
+        {% for post in discussion_posts %}
+            {% include "core/discussion_post.html" with post=post %}
+        {% empty %}
+            <div class="nd-empty-state">
+                {% icon 'chat-bubble-left-ellipsis' 'nd-icon-2xl' %}
+                <h3 class="nd-empty-state-title">Пока нет сообщений</h3>
+                <p class="nd-empty-state-desc">Будьте первым, кто поделится наблюдением или задаст вопрос!</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
 {% endblock %}
-

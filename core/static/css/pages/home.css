@@ -10,14 +10,15 @@ Nature Diary — Home Page Styles
     overflow: hidden;
     margin-bottom: var(--nd-space-10);
     border-radius: var(--nd-radius-xl);
+    border: 1px solid var(--nd-border);
 }
 
 .nd-hero-content {
     position: relative;
     z-index: 2;
-    max-width: 600px;
-    display: flex;
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(0, 610px) minmax(180px, 1fr);
+    gap: var(--nd-space-6);
     align-items: center;
     padding: var(--nd-space-10) var(--nd-space-6);
 }
@@ -76,15 +77,21 @@ Nature Diary — Home Page Styles
 }
 
 .nd-hero-visual {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 400px;
-    height: 400px;
-    opacity: 0.6;
+    display: grid;
+    place-items: center;
     pointer-events: none;
-    animation: nd-float 6s ease-in-out infinite;
+    color: var(--nd-green-btn);
+    background: radial-gradient(closest-side, rgba(74, 222, 128, .15), transparent);
 }
+.nd-hero-leaf {
+    width: min(100%, 236px);
+    height: clamp(165px, 19vw, 236px);
+    fill: rgba(74, 222, 128, .08);
+    stroke-width: .85;
+    opacity: .8;
+}
+.nd-hero-title { text-wrap: balance; }
+[data-theme="dark"] .nd-hero-subtitle { color: #cfdfda; }
 
 /* ---------- Stats ---------- */
 .nd-stats {
@@ -288,6 +295,10 @@ Nature Diary — Home Page Styles
 [data-theme="dark"] .nd-view-all { color: var(--nd-green-400); }
 [data-theme="dark"] .nd-view-all:hover { color: var(--nd-green-300); }
 
+[data-theme="dark"] .nd-hero {
+    background: linear-gradient(135deg, var(--nd-green-900) 0%, var(--nd-surface) 100%); 
+}
+
 [data-theme="dark"] .nd-how-it-works {
     background: linear-gradient(180deg, var(--nd-surface) 0%, var(--nd-green-900) 100%);
 }
@@ -354,7 +365,7 @@ Nature Diary — Home Page Styles
 .nd-how-step-icon {
     font-size: 3rem;
     line-height: 1;
-    margin-bottom: var(--nd-space-3);
+    margin-bottom: var(--nd-space-2);
     display: block;
 }
 
@@ -400,7 +411,7 @@ Nature Diary — Home Page Styles
     align-items: center;
     justify-content: center;
     font-size: var(--nd-text-2xl);
-    color: var(--nd-green-300);
+    color: var(--nd-green-500);
     font-weight: var(--nd-weight-bold);
     flex-shrink: 0;
     align-self: center;
@@ -424,7 +435,8 @@ Nature Diary — Home Page Styles
 }
 
 @media (max-width: 768px) {
-    .nd-hero { padding: var(--nd-space-6) 0; }
+    .nd-hero-content { display: block; padding: var(--nd-space-8) var(--nd-space-5); text-align: center; }
+    .nd-hero-actions { justify-content: center; }
     .nd-hero-title { font-size: var(--nd-text-3xl); }
     .nd-hero-visual { display: none; }
     .nd-stats {
@@ -464,5 +476,19 @@ Nature Diary — Home Page Styles
     .nd-hero-cta {
         width: 100%;
         justify-content: center;
+    }
+}
+.nd-hero-subtitle { text-wrap: balance; }
+@media (max-width: 480px) {
+    .nd-hero .nd-hero-cta { padding-inline: 6px; font-size: clamp(14px, 4vw, 16px); white-space: nowrap; }
+    .nd-hero-title { font-size: clamp(23px, 7vw, 30px); }
+}
+@media (max-width: 480px) {
+    .nd-how-cta .nd-btn-lg {
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+        padding-inline: var(--nd-space-3);
+        font-size: var(--nd-text-base);
     }
 }

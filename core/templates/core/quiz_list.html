@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 {% load navigation %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Тесты — Природный дневник{% endblock %}
 
@@ -35,7 +35,7 @@
             {% if item.quiz.image %}
                 <img src="{{ item.quiz.image.url }}" alt="{{ item.quiz.title }}" loading="lazy">
             {% else %}
-                <div class="nd-image-fallback nd-image-fallback-lg">📝</div>
+                <div class="nd-image-fallback nd-image-fallback-lg">{% icon 'book-open' %}</div>
             {% endif %}
         </div>
         <div class="nd-quiz-card-body">
@@ -57,7 +57,7 @@
     </a>
     {% empty %}
     <div class="nd-empty-state nd-empty-state-full">
-        <span class="nd-empty-state-icon">📝</span>
+        <span class="nd-empty-state-icon">{% icon 'book-open' 'nd-icon-2xl' %}</span>
         <h3 class="nd-empty-state-title">Тесты не найдены</h3>
         <p class="nd-empty-state-desc">Скоро появятся новые тесты!</p>
     </div>

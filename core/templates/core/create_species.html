@@ -1,21 +1,21 @@
 {% extends 'core/base.html' %}
 {% load navigation %}
-{% load static %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Создать новый организм — Природный дневник{% endblock %}
 
 {% block content %}
 {% breadcrumbs %}
 <div class="nd-auth-page nd-auth-page--compact">
-    <div class="nd-auth-container nd-auth-container--wide">
+    <div class="nd-auth-container nd-auth-container--medium">
         <div class="nd-auth-card">
             <div class="nd-auth-header">
-                <div class="nd-auth-icon">🌱</div>
+                <div class="nd-auth-icon">{% icon 'sparkles' 'nd-icon-2xl' %}</div>
                 <h1 class="nd-auth-title">Создать новый организм</h1>
                 <p class="nd-auth-subtitle">Добавьте новый вид в каталог и помогите сообществу!</p>
             </div>
 
-            <form method="post" class="nd-auth-form" enctype="multipart/form-data">
+            <form method="post" enctype="multipart/form-data" class="nd-auth-form">
                 {% csrf_token %}
 
                 {% for field in form %}
@@ -24,12 +24,32 @@
                             {% include 'core/area_field.html' %}
                         {% else %}
                             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {{ field }}
-                        {% if field.help_text %}<small class="nd-file-note" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+                            
+                            {% if field.name == 'image' %}
+                                <div class="nd-file-preview">
+                                    <div class="nd-file-preview-input">
+                                        {{ field }}
+                                    </div>
+                                    <div class="nd-file-preview-container">
+                                        <button type="button" class="nd-file-preview-remove" aria-label="Удалить фото">×</button>
+                                        <img alt="Предпросмотр" class="nd-file-preview-image">
+                                        <div class="nd-file-preview-info">
+                                            <span class="nd-file-preview-name"></span>
+                                            <span class="nd-file-preview-size"></span>
+                                        </div>
+                                    </div>
+                                    <div class="nd-file-preview-error"></div>
+                                </div>
+                            {% else %}
+                                {{ field }}
+                            {% endif %}
                         {% endif %}
                         
+                        {% if field.help_text %}
+                            <small class="nd-file-note" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>
+                        {% endif %}
                         {% if field.errors %}
-                            <div class="nd-auth-error">{{ field.errors.0 }}</div>
+                            <div class="nd-field-error">{{ field.errors.0 }}</div>
                         {% endif %}
                     </div>
                 {% endfor %}

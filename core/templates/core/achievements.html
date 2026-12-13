@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
-{% load static %}
 {% load navigation %}
+{% load static %}{% load icon_tags %}
 
 {% block title %}Достижения — Природный дневник{% endblock %}
 
@@ -16,7 +16,7 @@
     {% for ach in achievements %}
         <div class="nd-achievement-card {% if ach.id not in user_achievements %}locked{% endif %} nd-animate-fade-up">
             {% if ach.id in user_achievements %}
-                <div class="nd-achievement-badge" aria-label="Получено">✓</div>
+                <div class="nd-achievement-badge" aria-label="Получено">{% icon 'check' %}</div>
             {% endif %}
 
             <span class="nd-achievement-icon" aria-hidden="true">{{ ach.icon }}</span>
@@ -34,7 +34,7 @@
         </div>
     {% empty %}
         <div class="nd-empty-state nd-empty-state-full">
-            <span class="nd-empty-state-icon">🏆</span>
+            <span class="nd-empty-state-icon">{% icon 'trophy' 'nd-icon-2xl' %}</span>
             <h3 class="nd-empty-state-title">Достижения пока не настроены</h3>
             <p class="nd-empty-state-desc">Скоро появятся новые достижения!</p>
         </div>
