@@ -27,8 +27,9 @@
         </a>
     {% empty %}
         <div class="nd-empty-state nd-empty-state-full">
-            <span class="nd-empty-state-icon">🔍</span>
-            <h3 class="nd-empty-state-title">Ничего не найдено</h3>
+            <span class="nd-empty-state-icon">{% icon 'magnifying-glass' 'nd-icon-2xl' %}</span>
+            <h3 class="nd-empty-state-title">Ничего не найдено</h3>            
+            <p class="nd-empty-state-desc">Попробуйте изменить поисковый запрос</p>
         </div>
     {% endfor %}
 </div>

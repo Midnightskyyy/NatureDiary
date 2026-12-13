@@ -90,7 +90,7 @@
                 </div>
             {% empty %}
                 <div class="nd-empty-state">
-                    <span class="nd-empty-state-icon">💬</span>
+                    <span class="nd-empty-state-icon">{% icon 'chat-bubble-left-ellipsis' 'nd-icon-2xl' %}</span>
                     <p class="nd-empty-state-title">Начните общение первым!</p>
                 </div>
             {% endfor %}
@@ -124,6 +124,7 @@
         </form>
     </section>
 </div>
-
-
+<a href="{% url 'chat_list' %}" class="nd-btn nd-btn-text nd-mt-4">
+    {% icon 'arrow-left' 'nd-icon-sm' %} Назад к списку чатов
+</a>
 {% endblock %}

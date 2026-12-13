@@ -1,0 +1,69 @@
+.nd-footer {
+    text-align: left;
+    flex-shrink: 0;
+    margin-top: auto;
+    background: var(--nd-surface);
+    border-top: 1px solid var(--nd-border);
+    padding: var(--nd-space-8) 0 var(--nd-space-5);
+    color: var(--nd-text-muted);
+    font-size: var(--nd-text-sm);
+    line-height: 1.6;
+}
+.nd-footer-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr .9fr 1.25fr;
+    gap: clamp(24px, 4vw, 64px);
+}
+.nd-footer p { max-width: 35ch; margin: 0; color: inherit; }
+.nd-footer h2 {
+    margin: 0 0 12px;
+    font: 650 1rem/1.5 var(--nd-font-display);
+    color: var(--nd-text);
+}
+.nd-footer a, .nd-footer a:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+    text-decoration: none;
+}
+.nd-footer .nd-footer-brand {
+    margin: -6px 0 12px;
+    font: 700 1.125rem/1.25 var(--nd-font-display);
+    color: var(--nd-text);
+}
+.nd-footer nav { display: flex; flex-direction: column; align-items: flex-start; }
+.nd-footer nav a + a { margin-top: 8px; }
+.nd-footer .nd-footer-email {
+    margin-top: 12px;
+    color: var(--nd-green-btn);
+    font-weight: 600;
+}
+.nd-footer a:hover, .nd-footer a:focus-visible {
+    color: var(--nd-green-btn-hover);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.nd-footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+    padding-top: 18px;
+    border-top: 1px solid var(--nd-border);
+}
+@media (max-width: 920px) {
+    .nd-footer-grid { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+    .nd-footer-contact { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 620px) {
+    .nd-footer { padding-top: 32px; }
+    .nd-footer-grid { grid-template-columns: 1.1fr 1fr; gap: 24px 12px; }
+    .nd-footer-intro, .nd-footer-contact { grid-column: 1 / -1; grid-row: auto; }
+    .nd-footer p { max-width: 48ch; }
+    .nd-footer-bottom { font-size: .8125rem; margin-top: 24px; }
+    .nd-footer h2 { font-size: .9375rem; }
+}
+

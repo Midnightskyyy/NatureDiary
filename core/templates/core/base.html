@@ -28,9 +28,10 @@
     <link rel="stylesheet" href="{% static 'css/pages/collections.css' %}">
 
     <link rel="stylesheet" href="{% static 'css/integration.css' %}">
+    <link rel="stylesheet" href="{% static 'css/footer.css' %}?v=1">
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body id="page-top">
     <a href="#main-content" class="skip-link">Перейти к основному содержимому</a>
 
     <nav class="nd-navbar" aria-label="Основная навигация">
@@ -161,7 +162,42 @@
 
     <footer class="nd-footer">
         <div class="nd-container">
-            <p>© 2026 Природный дневник. Контакт: student@example.com</p>
+            <div class="nd-footer-grid">
+                <div class="nd-footer-intro">
+                    <a class="nd-footer-brand" href="{% url 'home' %}">
+                        <span class="nd-brand-logo">{% icon 'leaf' 'nd-icon-brand' %}</span>
+                        Природный дневник
+                    </a>
+                    <p>Узнавайте виды, отмечайте встречи с ними в дневнике и делитесь наблюдениями с другими любителями природы.</p>
+                </div>
+                <nav aria-label="Изучение природы">
+                    <h2>Изучайте природу</h2>
+                    <a href="{% url 'catalog' %}">Каталог видов</a>
+                    <a href="{% url 'collections' %}">Подборки</a>
+                    <a href="{% url 'quiz_list' %}">Тесты</a>
+                </nav>
+                <nav aria-label="Личные разделы">
+                    <h2>Моя активность</h2>
+                    <a href="{% url 'diary' %}">Наблюдения</a>
+                    <a href="{% url 'achievements' %}">Достижения</a>
+                    <a href="{% url 'chat_list' %}">Общение</a>
+                </nav>
+                <div class="nd-footer-contact">
+                    <h2>Обратная связь</h2>
+                    <p>Заметили ошибку в описании вида или хотите предложить идею? Напишите нам.</p>
+                    <a class="nd-footer-email" href="mailto:nature_diary@yandex.ru">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2.5" y="4.5" width="19" height="15" rx="3"/>
+                            <path d="m3 6 9 7 9-7"/>
+                        </svg>
+                        nature_diary@yandex.ru
+                    </a>
+                </div>
+            </div>
+            <div class="nd-footer-bottom">
+                <span>© {% now "Y" %} Природный дневник</span>
+                <a href="#page-top">Наверх {% icon 'arrow-up' 'nd-icon-sm' %}</a>
+            </div>
         </div>
     </footer>
 
